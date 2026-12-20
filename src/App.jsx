@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Disc3, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Sparkles, Volume2, Waves } from 'lucide-react';
+import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Sparkles, Volume2, Waves } from 'lucide-react';
 
 const demoLyrics = [
   { time: 0, text: 'Let the night carry us away' },
@@ -23,33 +23,53 @@ const moods = [
 
 function formatTime(value) {
   if (!Number.isFinite(value)) return '0:00';
-  const minutes = Math.floor(value / 60);
-  const seconds = Math.floor(value % 60).toString().padStart(2, '0');
-  return minutes + ':' + seconds;
+  return Math.floor(value / 60) + ':' + Math.floor(value % 60).toString().padStart(2, '0');
+}
+
+function parseLrc(source) {
+  const rows = [];
+  for (const rawLine of source.replace(/\uFEFF/g, '').split(/\r?\n/)) {
+    const matches = [...rawLine.matchAll(/\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]/g)];
+    if (!matches.length) continue;
+    const text = rawLine.replace(/\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]/g, '').trim();
+    if (!text) continue;
+    for (const match of matches) {
+      rows.push({ time: Number(match[1]) * 60 + Number(match[2]), text });
+    }
+  }
+  return rows.sort((a, b) => a.time - b.time);
 }
 
 export default function App() {
   const audioRef = useRef(null);
   const fileRef = useRef(null);
+  const lrcRef = useRef(null);
   const lyricsBoxRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const analyserRef = useRef(null);
+  const sourceRef = useRef(null);
+  const animationRef = useRef(null);
   const [file, setFile] = useState(null);
   const [fileUrl, setFileUrl] = useState('');
+  const [lyrics, setLyrics] = useState(demoLyrics);
+  const [lyricsSource, setLyricsSource] = useState('Illustrative demo');
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
   const [mood, setMood] = useState('dreamy');
   const [manualMood, setManualMood] = useState(false);
-  const [audioLevel, setAudioLevel] = useState(0.18);
+  const [audioLevel, setAudioLevel] = useState(0.12);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [message, setMessage] = useState('');
 
   const activeIndex = useMemo(() => {
-    let index = 0;
-    for (let i = 0; i < demoLyrics.length; i += 1) {
-      if (currentTime >= demoLyrics[i].time) index = i;
+    let index = -1;
+    for (let i = 0; i < lyrics.length; i += 1) {
+      if (currentTime >= lyrics[i].time) index = i;
     }
     return index;
-  }, [currentTime]);
+  }, [currentTime, lyrics]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -68,27 +88,60 @@ export default function App() {
   }, [fileUrl]);
 
   useEffect(() => {
-    if (!fileUrl) return;
+    if (!fileUrl) return undefined;
     return () => URL.revokeObjectURL(fileUrl);
   }, [fileUrl]);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (audio) audio.volume = volume;
+    if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      if (playing) setAudioLevel(0.12 + Math.random() * 0.72);
-      else setAudioLevel(0.12 + Math.random() * 0.12);
-    }, 180);
-    return () => window.clearInterval(interval);
-  }, [playing]);
 
   useEffect(() => {
     const active = lyricsBoxRef.current?.querySelector('.lyric-line.active');
     active?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [activeIndex]);
+
+  useEffect(() => () => {
+    if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') audioContextRef.current.close();
+  }, []);
+
+  const startAudioAnalysis = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      setMessage('Audio visualizer is not supported in this browser. Playback still works.');
+      return;
+    }
+    try {
+      if (!audioContextRef.current) {
+        const context = new AudioContextClass();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.82;
+        const source = context.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(context.destination);
+        audioContextRef.current = context;
+        analyserRef.current = analyser;
+        sourceRef.current = source;
+      }
+      await audioContextRef.current.resume();
+      const analyser = analyserRef.current;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const sample = () => {
+        analyser.getByteFrequencyData(data);
+        const average = data.reduce((sum, value) => sum + value, 0) / (data.length * 255);
+        setAudioLevel(Math.max(0.035, Math.min(1, average * 2.5)));
+        animationRef.current = requestAnimationFrame(sample);
+      };
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      sample();
+    } catch {
+      setMessage('Could not start audio analysis. You can still listen to the selected file.');
+    }
+  };
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -99,12 +152,16 @@ export default function App() {
     if (playing) {
       audio.pause();
       setPlaying(false);
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
     } else {
       try {
+        await startAudioAnalysis();
         await audio.play();
         setPlaying(true);
+        setMessage('');
       } catch {
         setPlaying(false);
+        setMessage('The audio could not be played. Try another file format.');
       }
     }
   };
@@ -113,14 +170,35 @@ export default function App() {
     const selected = event.target.files?.[0];
     if (!selected) return;
     if (!selected.type.startsWith('audio/')) {
-      window.alert('Please choose an audio file.');
+      setMessage('Please choose a valid audio file.');
       return;
     }
     if (fileUrl) URL.revokeObjectURL(fileUrl);
     setFile(selected);
     setFileUrl(URL.createObjectURL(selected));
     setCurrentTime(0);
+    setDuration(0);
     setPlaying(false);
+    setMessage('');
+    event.target.value = '';
+  };
+
+  const loadLyrics = async (event) => {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    try {
+      const parsed = parseLrc(await selected.text());
+      if (!parsed.length) {
+        setMessage('No timestamped lines found. Please use a standard .lrc file.');
+      } else {
+        setLyrics(parsed);
+        setLyricsSource(selected.name);
+        setMessage(parsed.length + ' timed lyric lines loaded.');
+      }
+    } catch {
+      setMessage('Could not read that lyrics file.');
+    }
+    event.target.value = '';
   };
 
   const seek = (event) => {
@@ -162,19 +240,19 @@ export default function App() {
           <p>Your music, brought to life through lyrics and cinematic worlds that move with the sound.</p>
           <div className="hero-actions">
             <button className="primary-button" onClick={() => fileRef.current?.click()}><FolderOpen size={17} /> Choose a song</button>
-            <span className="format-note">MP3 · WAV · M4A · FLAC*</span>
+            <span className="format-note">AUDIO FILE · LOCAL PLAYBACK</span>
           </div>
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className="visual-stage" aria-label="Animated mood visual">
+        <div className="visual-stage" aria-label="Audio-reactive mood visual">
           <div className="visual-grain" />
           <div className="orb orb-back" />
-          <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.17})` }} />
+          <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
           <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
-          <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.15 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
+          <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.12 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
         </div>
       </section>
 
@@ -183,7 +261,7 @@ export default function App() {
           <div className="section-heading"><span><Disc3 size={16} /> THE LISTENING ROOM</span><span className="subtle-label">YOUR LOCAL MUSIC</span></div>
           <div className="track-info">
             <div className="cover-art"><div className="cover-orb" /><AudioLines size={29} /></div>
-            <div className="track-copy"><span className="track-kicker">{file ? 'NOW PLAYING' : 'READY WHEN YOU ARE'}</span><h2>{file ? file.name.replace(/\.[^/.]+$/, '') : 'Choose your first song'}</h2><p>{file ? 'Local audio file' : 'Select an audio file to begin your journey'}</p></div>
+            <div className="track-copy"><span className="track-kicker">{file ? 'NOW PLAYING' : 'READY WHEN YOU ARE'}</span><h2>{file ? file.name.replace(/\.[^/.]+$/, '') : 'Choose your first song'}</h2><p>{file ? 'Local audio file · stays on this device' : 'Select an audio file to begin your journey'}</p></div>
           </div>
           <div className="timeline"><span>{formatTime(currentTime)}</span><input aria-label="Track progress" type="range" min="0" max={duration || 100} value={Math.min(currentTime, duration || 100)} onChange={seek} style={{ '--progress': `${duration ? (currentTime / duration) * 100 : 0}%` }} /><span>{formatTime(duration)}</span></div>
           <div className="transport">
@@ -192,28 +270,36 @@ export default function App() {
             <button className="icon-button" onClick={() => jump(10)} aria-label="Forward ten seconds"><SkipForward size={19} /></button>
             <div className="volume-control"><Volume2 size={16} /><input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /></div>
           </div>
-          <div className="player-footnote"><Headphones size={14} /> Audio stays in your browser; no upload required.</div>
+          <div className="player-footnote"><Headphones size={14} /> Audio is processed locally in your browser.</div>
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
 
         <div className="lyrics-card">
-          <div className="section-heading"><span><Mic2 size={16} /> LIVE LYRICS</span><span className="sync-pill"><span /> TIMESTAMP DEMO</span></div>
+          <div className="section-heading"><span><Mic2 size={16} /> LIVE LYRICS</span><span className="sync-pill"><span /> {lyricsSource === 'Illustrative demo' ? 'DEMO TIMESTAMPS' : 'LRC SYNC'}</span></div>
           <div className="lyrics-window" ref={lyricsBoxRef}>
-            {demoLyrics.map((line, index) => <p key={line.time} className={`lyric-line ${index === activeIndex ? 'active' : ''} ${index < activeIndex ? 'past' : ''}`}>{line.text}</p>)}
+            {lyrics.map((line, index) => <p key={line.time + '-' + index} className={`lyric-line ${index === activeIndex ? 'active' : ''} ${index < activeIndex ? 'past' : ''} ${index > activeIndex ? 'future' : ''}`}>{line.text}</p>)}
+            {activeIndex < 0 && <p className="lyrics-wait">Lyrics will begin with the track.</p>}
           </div>
-          <p className="lyrics-disclaimer">Demo lyrics are illustrative, not lyrics detected from your selected song.</p>
+          <div className="lyrics-tools">
+            <button className="secondary-button" onClick={() => lrcRef.current?.click()}><FileText size={14} /> Load .LRC lyrics</button>
+            <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
+            <span>{lyricsSource}</span>
+          </div>
+          <p className="lyrics-disclaimer">{lyricsSource === 'Illustrative demo' ? 'These are sample lines. Load your own timestamped .lrc file to sync lyrics to your song.' : 'Lyrics are synced using timestamps from your selected LRC file.'}</p>
         </div>
       </section>
 
+      {message && <p className="status-message" role="status">{message}</p>}
+
       <section className="mood-section">
-        <div className="mood-heading"><div><div className="eyebrow"><Sparkles size={13} /> SET THE ATMOSPHERE</div><h2>Choose your <em>feeling.</em></h2></div><p>Pick a visual direction. Later, LYRIC FLOW can suggest a world from the audio itself.</p></div>
+        <div className="mood-heading"><div><div className="eyebrow"><Sparkles size={13} /> SET THE ATMOSPHERE</div><h2>Choose your <em>feeling.</em></h2></div><p>Choose a visual direction. The orb and sound bars now react to the actual audio signal.</p></div>
         <div className="mood-grid">
           {moods.map((item) => <button key={item.id} className={`mood-tile ${item.className} ${mood === item.id ? 'selected' : ''}`} onClick={() => { setMood(item.id); setManualMood(true); }}><span className="mood-swatch" /><span><strong>{item.label}</strong><small>{item.note}</small></span><span className="mood-check">{mood === item.id ? '✓' : '+'}</span></button>)}
         </div>
-        {manualMood && <p className="mood-feedback">Atmosphere changed to <strong>{currentMood.label}</strong>. Audio-driven mood analysis is planned for a later build.</p>}
+        {manualMood && <p className="mood-feedback">Atmosphere set to <strong>{currentMood.label}</strong>. Automatic mood interpretation is a later feature.</p>}
       </section>
 
-      <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><Waves size={16} /></span><span>LYRIC<span className="brand-light">FLOW</span></span></a><span>MADE TO FEEL, NOT JUST HEAR.</span><span>EARLY ACCESS · 0.1.0</span></footer>
+      <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><Waves size={16} /></span><span>LYRIC<span className="brand-light">FLOW</span></span></a><span>MADE TO FEEL, NOT JUST HEAR.</span><span>EARLY ACCESS · 0.2.0</span></footer>
     </main>
   );
 }
