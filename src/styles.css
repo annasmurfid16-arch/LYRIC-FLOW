@@ -8,3 +8,11 @@
 .lyrics-wait{font-size:12px;color:#7d7588;text-align:center}
 .lyric-line.future{opacity:.62}
 .status-message{max-width:1240px;margin:14px auto 0;padding:10px 13px;border:1px solid rgba(var(--accent-rgb),.22);border-radius:9px;background:rgba(var(--accent-rgb),.06);color:#cfc3e2;font-size:11px;position:relative;z-index:1}
+
+
+.lyrics-lookup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 10px}
+.lyrics-lookup input{min-width:0;width:100%;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.045);color:#f4f0f8;padding:9px 11px;font-size:11px;outline:none}
+.lyrics-lookup input:focus{border-color:var(--accent)}
+.lyrics-lookup input::placeholder{color:#777181}
+.lyrics-lookup-status{grid-column:1/-1;color:#8f879b;font-size:10px;line-height:1.5}
+@media(max-width:640px){.lyrics-lookup{grid-template-columns:1fr}}
