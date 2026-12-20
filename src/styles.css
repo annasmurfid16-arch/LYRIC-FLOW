@@ -125,3 +125,8 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .studio-audio-picker strong{font-size:10px;color:#e9e1f4}
 .studio-audio-picker small{font-size:9px;color:#91899e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
 @media(max-width:580px){.studio-audio-picker{align-items:flex-start;flex-direction:column}.studio-audio-picker small{max-width:100%}}
+
+/* AI audio-to-lyrics conversion */
+.studio-convert{justify-self:start;background:rgba(var(--accent-rgb),.18);border-color:rgba(var(--accent-rgb),.55);padding:10px 14px}
+.studio-convert:disabled{opacity:.55;cursor:wait}
+.studio-note[role="status"]{padding:8px 10px;border-radius:8px;background:rgba(var(--accent-rgb),.07);overflow-wrap:anywhere}
