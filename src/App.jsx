@@ -1,6 +1,6 @@
 import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Sparkles, Volume2, Waves } from 'lucide-react';
+import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
 
 const demoLyrics = [
   { time: 0, text: 'Let the night carry us away' },
@@ -41,6 +41,52 @@ function parseLrc(source) {
   return rows.sort((a, b) => a.time - b.time);
 }
 
+
+const CINEMATIC_DB = 'lyric-flow-cinematic';
+const CINEMATIC_STORE = 'clips';
+
+function openCinematicDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(CINEMATIC_DB, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(CINEMATIC_STORE, { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveCinematicClip(clip) {
+  const db = await openCinematicDB();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(CINEMATIC_STORE, 'readwrite');
+    tx.objectStore(CINEMATIC_STORE).put(clip);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
+async function readCinematicClips() {
+  const db = await openCinematicDB();
+  const clips = await new Promise((resolve, reject) => {
+    const request = db.transaction(CINEMATIC_STORE, 'readonly').objectStore(CINEMATIC_STORE).getAll();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return clips;
+}
+
+async function deleteCinematicClip(id) {
+  const db = await openCinematicDB();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(CINEMATIC_STORE, 'readwrite');
+    tx.objectStore(CINEMATIC_STORE).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
 export default function App() {
   const audioRef = useRef(null);
   const fileRef = useRef(null);
@@ -67,6 +113,10 @@ export default function App() {
   const [trackArtist, setTrackArtist] = useState('');
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
+  const cinematicInputRef = useRef(null);
+  const [cinematicClips, setCinematicClips] = useState([]);
+  const [clipsLoading, setClipsLoading] = useState(true);
+  const [clipMessage, setClipMessage] = useState('');
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -283,6 +333,62 @@ export default function App() {
     }
   };
 
+
+  const addCinematicClips = async (event) => {
+    const selected = Array.from(event.target.files || []);
+    const videos = selected.filter((item) => item.type === 'video/mp4' || item.name.toLowerCase().endsWith('.mp4'));
+    if (!videos.length) {
+      setClipMessage('Pilih file video MP4 terlebih dahulu.');
+      event.target.value = '';
+      return;
+    }
+    try {
+      const added = [];
+      for (const video of videos) {
+        const clip = {
+          id: (window.crypto?.randomUUID?.() || `clip-${Date.now()}-${Math.random().toString(16).slice(2)}`),
+          name: video.name,
+          mood,
+          blob: video,
+          addedAt: Date.now(),
+        };
+        await saveCinematicClip(clip);
+        added.push({ ...clip, url: URL.createObjectURL(video) });
+      }
+      setCinematicClips((current) => [...current, ...added]);
+      setClipMessage(`${added.length} klip MP4 berhasil ditambahkan dan disimpan di browser ini.`);
+    } catch {
+      setClipMessage('Gagal menyimpan klip. Coba file yang lebih kecil atau periksa ruang penyimpanan browser.');
+    }
+    event.target.value = '';
+  };
+
+  const changeClipMood = async (id, nextMood) => {
+    const clip = cinematicClips.find((item) => item.id === id);
+    if (!clip) return;
+    const updated = { ...clip, mood: nextMood };
+    try {
+      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, blob: updated.blob, addedAt: updated.addedAt });
+      setCinematicClips((current) => current.map((item) => item.id === id ? updated : item));
+    } catch {
+      setClipMessage('Mood klip gagal disimpan.');
+    }
+  };
+
+  const removeCinematicClip = async (id) => {
+    try {
+      await deleteCinematicClip(id);
+      setCinematicClips((current) => {
+        const removed = current.find((item) => item.id === id);
+        if (removed?.url) URL.revokeObjectURL(removed.url);
+        return current.filter((item) => item.id !== id);
+      });
+      setClipMessage('Klip dihapus dari koleksi browser.');
+    } catch {
+      setClipMessage('Klip gagal dihapus.');
+    }
+  };
+
   const currentMood = moods.find((item) => item.id === mood) || moods[0];
 
   return (
@@ -385,11 +491,36 @@ export default function App() {
       {message && <p className="status-message" role="status">{message}</p>}
 
       <section className="mood-section">
-        <div className="mood-heading"><div><div className="eyebrow"><Sparkles size={13} /> CINEMATIC MODE</div><h2>Choose the <em>story mood.</em></h2></div><p>Choose the emotional direction for your song. Video scenes during instrumental gaps will be added in the next stage.</p></div>
+        <div className="mood-heading"><div><div className="eyebrow"><Sparkles size={13} /> CINEMATIC MODE</div><h2>Choose the <em>story mood.</em></h2></div><p>Build a reusable library of MP4 scenes. Assign each clip a mood so it can be selected for the right atmosphere.</p></div>
         <div className="mood-grid">
           {moods.map((item) => <button key={item.id} className={`mood-tile ${item.className} ${mood === item.id ? 'selected' : ''}`} onClick={() => { setMood(item.id); setManualMood(true); }}><span className="mood-swatch" /><span><strong>{item.label}</strong><small>{item.note}</small></span><span className="mood-check">{mood === item.id ? '✓' : '+'}</span></button>)}
         </div>
         {manualMood && <p className="mood-feedback">Atmosphere set to <strong>{currentMood.label}</strong>. Automatic mood interpretation is a later feature.</p>}
+
+        <div className="cinematic-library">
+          <div className="cinematic-library-head">
+            <div><span className="library-kicker">YOUR VIDEO COLLECTION</span><h3>Cinematic clip library</h3><p>Upload MP4 scenes and group them by mood. Your collection stays in this browser on this device.</p></div>
+            <button className="secondary-button" onClick={() => cinematicInputRef.current?.click()}><FolderOpen size={14} /> Add MP4 clips</button>
+            <input ref={cinematicInputRef} type="file" accept="video/mp4,.mp4" multiple hidden onChange={addCinematicClips} />
+          </div>
+          {clipMessage && <p className="clip-status" role="status">{clipMessage}</p>}
+          {clipsLoading ? <p className="clip-empty">Loading your saved clips…</p> : cinematicClips.length === 0 ? (
+            <div className="clip-empty"><FilmIcon /><strong>No cinematic clips yet</strong><span>Add a few MP4 videos to start building your scene library.</span></div>
+          ) : (
+            <div className="clip-grid">
+              {cinematicClips.map((clip) => <article className="clip-card" key={clip.id}>
+                <video src={clip.url} controls preload="metadata" />
+                <div className="clip-card-info"><strong title={clip.name}>{clip.name}</strong><div className="clip-card-actions">
+                  <select aria-label={`Mood for ${clip.name}`} value={clip.mood} onChange={(event) => changeClipMood(clip.id, event.target.value)}>
+                    {moods.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                  </select>
+                  <button type="button" onClick={() => removeCinematicClip(clip.id)} aria-label={`Remove ${clip.name}`}>Remove</button>
+                </div></div>
+              </article>)}
+            </div>
+          )}
+          <p className="library-note">MP4 files are stored locally in your browser (IndexedDB), not uploaded to a server. Automatic playback during instrumental gaps is the next development step.</p>
+        </div>
       </section>
 
       <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><Waves size={16} /></span><span>LYRIC<span className="brand-light">FLOW</span></span></a><span>MADE TO FEEL, NOT JUST HEAR.</span><span>EARLY ACCESS · 0.2.0</span></footer>
