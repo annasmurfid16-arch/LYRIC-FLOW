@@ -93,3 +93,6 @@
 /* Keep visible gaps between individually animated lyric words */
 .code-word{margin-right:.28em}
 .code-word:last-child{margin-right:0}
+
+/* Prevent browser scroll anchoring from moving the whole page as lyrics update */
+html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{overflow-anchor:none}
