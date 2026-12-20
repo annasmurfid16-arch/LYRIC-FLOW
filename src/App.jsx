@@ -316,7 +316,11 @@ export default function App() {
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
           <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? '♪' : 'Choose a song'}</div>
           {activeIndex >= 0 && activeIndex % 4 !== 0 && (
-            <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`}>
+            <div
+              key={activeIndex}
+              className={`lyric-edit-overlay edit-style-${activeIndex % 4}`}
+              style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}
+            >
               <span className="edit-kicker">LYRIC MOMENT</span>
               <strong>{lyrics[activeIndex].text}</strong>
             </div>
