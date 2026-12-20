@@ -314,18 +314,13 @@ export default function App() {
           <div className="visual-grain" />
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
-          <div className="orb-lyric-book" aria-live="polite">
-            <div className="lyric-book-kicker">NOW PLAYING · LYRICS</div>
-            <div className="lyric-book-lines">
-              {lyrics.slice(Math.max(0, activeIndex - 1), Math.min(lyrics.length, Math.max(0, activeIndex - 1) + 4)).map((line, index) => {
-                const lineIndex = Math.max(0, activeIndex - 1) + index;
-                const effect = lineIndex === activeIndex ? ['normal', 'zoom', 'neon', 'glitch', 'sweep'][Math.abs(activeIndex) % 5] : '';
-                return <p key={line.time + '-' + lineIndex} className={`book-line ${lineIndex === activeIndex ? 'current' : lineIndex < activeIndex ? 'previous' : 'next'} ${lineIndex === activeIndex && effect !== 'normal' ? `lyric-fx-${effect}` : ''}`}>{line.text}</p>;
-              })}
-              {activeIndex < 0 && <p className="book-line next">{playing ? '♪ Waiting for lyrics…' : 'Choose a song to begin'}</p>}
+          <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? '♪' : 'Choose a song'}</div>
+          {activeIndex >= 0 && activeIndex % 4 !== 0 && (
+            <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`}>
+              <span className="edit-kicker">LYRIC MOMENT</span>
+              <strong>{lyrics[activeIndex].text}</strong>
             </div>
-            <div className="lyric-book-progress">{activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '—'} <span>/</span> {String(lyrics.length).padStart(2, '0')}</div>
-          </div>
+          )}
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
           <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
