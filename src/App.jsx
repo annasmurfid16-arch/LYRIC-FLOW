@@ -16,10 +16,10 @@ const demoLyrics = [
 ];
 
 const moods = [
-  { id: 'dreamy', label: 'Dreamy', note: 'Floating through memories', className: 'mood-dreamy' },
-  { id: 'melancholy', label: 'Melancholic', note: 'A quiet night in the rain', className: 'mood-melancholy' },
-  { id: 'romantic', label: 'Romantic', note: 'Golden hour, endless warmth', className: 'mood-romantic' },
-  { id: 'electric', label: 'Electric', note: 'Move with every heartbeat', className: 'mood-electric' },
+  { id: 'romantic', label: 'Romantic', note: 'Warm moments and togetherness', className: 'mood-romantic' },
+  { id: 'sad', label: 'Sad', note: 'Loneliness, rain and heartbreak', className: 'mood-melancholy' },
+  { id: 'nostalgic', label: 'Nostalgic', note: 'Memories and moments from the past', className: 'mood-dreamy' },
+  { id: 'hopeful', label: 'Hopeful', note: 'New beginnings and brighter days', className: 'mood-electric' },
 ];
 
 function formatTime(value) {
@@ -312,7 +312,7 @@ export default function App() {
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
           <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? '♪' : 'Choose a song'}</div>
-          {activeIndex >= 0 && mood === 'melancholy' && (
+          {activeIndex >= 0 && mood === 'sad' && (
             <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
               <div className="code-window-top">
                 <span className="code-window-dots"><i /><i /><i /></span>
@@ -385,7 +385,7 @@ export default function App() {
       {message && <p className="status-message" role="status">{message}</p>}
 
       <section className="mood-section">
-        <div className="mood-heading"><div><div className="eyebrow"><Sparkles size={13} /> SET THE ATMOSPHERE</div><h2>Choose your <em>feeling.</em></h2></div><p>Choose a visual direction. The orb and sound bars now react to the actual audio signal.</p></div>
+        <div className="mood-heading"><div><div className="eyebrow"><Sparkles size={13} /> CINEMATIC MODE</div><h2>Choose the <em>story mood.</em></h2></div><p>Choose the emotional direction for your song. Video scenes during instrumental gaps will be added in the next stage.</p></div>
         <div className="mood-grid">
           {moods.map((item) => <button key={item.id} className={`mood-tile ${item.className} ${mood === item.id ? 'selected' : ''}`} onClick={() => { setMood(item.id); setManualMood(true); }}><span className="mood-swatch" /><span><strong>{item.label}</strong><small>{item.note}</small></span><span className="mood-check">{mood === item.id ? '✓' : '+'}</span></button>)}
         </div>
