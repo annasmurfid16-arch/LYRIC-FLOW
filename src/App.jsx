@@ -63,6 +63,10 @@ export default function App() {
   const [audioLevel, setAudioLevel] = useState(0.12);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [message, setMessage] = useState('');
+  const [trackTitle, setTrackTitle] = useState('');
+  const [trackArtist, setTrackArtist] = useState('');
+  const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
+  const [lyricsLoading, setLyricsLoading] = useState(false);
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -92,6 +96,46 @@ export default function App() {
     if (!fileUrl) return undefined;
     return () => URL.revokeObjectURL(fileUrl);
   }, [fileUrl]);
+
+  useEffect(() => {
+    if (!fileUrl || !duration || !trackTitle.trim() || !trackArtist.trim()) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      if (cancelled) return;
+      setLyricsLoading(true);
+      setLyricsStatus('Searching synced lyrics online…');
+      try {
+        const params = new URLSearchParams({ track_name: trackTitle.trim(), artist_name: trackArtist.trim(), duration: String(Math.round(duration)) });
+        let response = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
+        let result = response.ok ? await response.json() : null;
+        if (!result?.syncedLyrics) {
+          const searchParams = new URLSearchParams({ track_name: trackTitle.trim(), artist_name: trackArtist.trim() });
+          const searchResponse = await fetch(`https://lrclib.net/api/search?${searchParams.toString()}`);
+          const matches = searchResponse.ok ? await searchResponse.json() : [];
+          const timed = Array.isArray(matches) ? matches.filter((item) => item.syncedLyrics) : [];
+          result = timed.sort((a, b) => Math.abs((a.duration || 0) - duration) - Math.abs((b.duration || 0) - duration))[0] || null;
+        }
+        if (cancelled) return;
+        if (result?.syncedLyrics) {
+          const parsed = parseLrc(result.syncedLyrics);
+          if (parsed.length) {
+            setLyrics(parsed);
+            setLyricsSource(`${result.trackName || trackTitle} — ${result.artistName || trackArtist}`);
+            setLyricsStatus(`Synced lyrics found · ${parsed.length} lines`);
+          } else {
+            setLyricsStatus('A lyrics match was found, but it has no usable timestamps.');
+          }
+        } else {
+          setLyricsStatus('No synced lyrics found. Check the title and artist, then try again.');
+        }
+      } catch {
+        if (!cancelled) setLyricsStatus('Could not reach the lyrics service. Check your internet connection.');
+      } finally {
+        if (!cancelled) setLyricsLoading(false);
+      }
+    }, 350);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [fileUrl, duration, trackTitle, trackArtist]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
@@ -176,6 +220,18 @@ export default function App() {
     }
     if (fileUrl) URL.revokeObjectURL(fileUrl);
     setFile(selected);
+    const baseName = selected.name.replace(/\\.[^/.]+$/, '');
+    const nameParts = baseName.split(/\\s+-\\s+/);
+    if (nameParts.length >= 2) {
+      setTrackTitle(nameParts.slice(0, -1).join(' - '));
+      setTrackArtist(nameParts[nameParts.length - 1]);
+    } else {
+      setTrackTitle(baseName);
+      setTrackArtist('');
+    }
+    setLyrics(demoLyrics);
+    setLyricsSource('Illustrative demo');
+    setLyricsStatus('Reading audio duration before searching…');
     setFileUrl(URL.createObjectURL(selected));
     setCurrentTime(0);
     setDuration(0);
@@ -277,6 +333,11 @@ export default function App() {
 
         <div className="lyrics-card">
           <div className="section-heading"><span><Mic2 size={16} /> LIVE LYRICS</span><span className="sync-pill"><span /> {lyricsSource === 'Illustrative demo' ? 'DEMO TIMESTAMPS' : 'LRC SYNC'}</span></div>
+          <div className="lyrics-lookup">
+            <input aria-label="Song title" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Song title" />
+            <input aria-label="Artist" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Artist name" />
+            <span className="lyrics-lookup-status">{lyricsLoading ? 'Searching…' : lyricsStatus}</span>
+          </div>
           <div className="lyrics-window" ref={lyricsBoxRef}>
             {lyrics.map((line, index) => <p key={line.time + '-' + index} className={`lyric-line ${index === activeIndex ? 'active' : ''} ${index < activeIndex ? 'past' : ''} ${index > activeIndex ? 'future' : ''}`}>{line.text}</p>)}
             {activeIndex < 0 && <p className="lyrics-wait">Lyrics will begin with the track.</p>}
