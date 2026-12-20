@@ -315,7 +315,22 @@ export default function App() {
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
           <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? '♪' : 'Choose a song'}</div>
-          {activeIndex >= 0 && activeIndex % 4 !== 0 && (
+          {activeIndex >= 0 && mood === 'melancholy' && (
+            <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
+              <div className="code-window-top">
+                <span className="code-window-dots"><i /><i /><i /></span>
+                <span>unsent-feelings.js</span>
+                <span className="code-window-live">LIVE</span>
+              </div>
+              <div className="code-window-body">
+                <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
+                <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text}"</span><span className="code-cursor" /></div>
+                <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
+              </div>
+              <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
+            </div>
+          )}
+          {activeIndex >= 0 && mood !== 'melancholy' && activeIndex % 4 !== 0 && (
             <div
               key={activeIndex}
               className={`lyric-edit-overlay edit-style-${activeIndex % 4}`}
