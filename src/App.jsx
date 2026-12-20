@@ -314,6 +314,7 @@ export default function App() {
           <div className="visual-grain" />
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
+          <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? "♪" : "Choose a song"}</div>
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
           <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
@@ -350,7 +351,6 @@ export default function App() {
             {lyrics.map((line, index) => <p key={line.time + '-' + index} className={`lyric-line ${index === activeIndex ? 'active' : ''} ${index < activeIndex ? 'past' : ''} ${index > activeIndex ? 'future' : ''}`}>{line.text}</p>)}
             {activeIndex < 0 && <p className="lyrics-wait">Lyrics will begin with the track.</p>}
           </div>
-          <div className="lyric-now" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : 'Waiting for the first lyric…'}</div>
           <div className="lyrics-tools">
             <button className="secondary-button" onClick={() => lrcRef.current?.click()}><FileText size={14} /> Load .LRC lyrics</button>
             <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
