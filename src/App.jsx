@@ -104,7 +104,7 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
-  const [mood, setMood] = useState('dreamy');
+  const [mood, setMood] = useState('romantic');
   const [manualMood, setManualMood] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0.12);
   const [isFullscreen, setIsFullscreen] = useState(false);
