@@ -80,13 +80,16 @@ export default function App() {
     const audio = audioRef.current;
     if (!audio) return;
     const onTime = () => setCurrentTime(audio.currentTime || 0);
+    const onSeeked = () => setCurrentTime(audio.currentTime || 0);
     const onDuration = () => setDuration(audio.duration || 0);
     const onEnded = () => setPlaying(false);
     audio.addEventListener('timeupdate', onTime);
+    audio.addEventListener('seeked', onSeeked);
     audio.addEventListener('loadedmetadata', onDuration);
     audio.addEventListener('ended', onEnded);
     return () => {
       audio.removeEventListener('timeupdate', onTime);
+      audio.removeEventListener('seeked', onSeeked);
       audio.removeEventListener('loadedmetadata', onDuration);
       audio.removeEventListener('ended', onEnded);
     };
@@ -98,18 +101,22 @@ export default function App() {
   }, [fileUrl]);
 
   useEffect(() => {
-    if (!fileUrl || !duration || !trackTitle.trim() || !trackArtist.trim()) return;
+    if (!fileUrl || !duration || !trackTitle.trim()) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       if (cancelled) return;
       setLyricsLoading(true);
       setLyricsStatus('Searching synced lyrics online…');
       try {
-        const params = new URLSearchParams({ track_name: trackTitle.trim(), artist_name: trackArtist.trim(), duration: String(Math.round(duration)) });
-        let response = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
-        let result = response.ok ? await response.json() : null;
+        let result = null;
+        if (trackArtist.trim()) {
+          const params = new URLSearchParams({ track_name: trackTitle.trim(), artist_name: trackArtist.trim(), duration: String(Math.round(duration)) });
+          const response = await fetch(`https://lrclib.net/api/get?${params.toString()}`);
+          result = response.ok ? await response.json() : null;
+        }
         if (!result?.syncedLyrics) {
-          const searchParams = new URLSearchParams({ track_name: trackTitle.trim(), artist_name: trackArtist.trim() });
+          const searchParams = new URLSearchParams({ track_name: trackTitle.trim() });
+          if (trackArtist.trim()) searchParams.set('artist_name', trackArtist.trim());
           const searchResponse = await fetch(`https://lrclib.net/api/search?${searchParams.toString()}`);
           const matches = searchResponse.ok ? await searchResponse.json() : [];
           const timed = Array.isArray(matches) ? matches.filter((item) => item.syncedLyrics) : [];
@@ -120,7 +127,8 @@ export default function App() {
           const parsed = parseLrc(result.syncedLyrics);
           if (parsed.length) {
             setLyrics(parsed);
-            setLyricsSource(`${result.trackName || trackTitle} — ${result.artistName || trackArtist}`);
+            setLyricsSource(`${result.trackName || trackTitle} — ${result.artistName || trackArtist || 'artist matched automatically'}`);
+            if (!trackArtist.trim() && result.artistName) setTrackArtist(result.artistName);
             setLyricsStatus(`Synced lyrics found · ${parsed.length} lines`);
           } else {
             setLyricsStatus('A lyrics match was found, but it has no usable timestamps.');
@@ -342,6 +350,7 @@ export default function App() {
             {lyrics.map((line, index) => <p key={line.time + '-' + index} className={`lyric-line ${index === activeIndex ? 'active' : ''} ${index < activeIndex ? 'past' : ''} ${index > activeIndex ? 'future' : ''}`}>{line.text}</p>)}
             {activeIndex < 0 && <p className="lyrics-wait">Lyrics will begin with the track.</p>}
           </div>
+          <div className="lyric-now" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : 'Waiting for the first lyric…'}</div>
           <div className="lyrics-tools">
             <button className="secondary-button" onClick={() => lrcRef.current?.click()}><FileText size={14} /> Load .LRC lyrics</button>
             <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
