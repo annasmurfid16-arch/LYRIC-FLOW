@@ -118,3 +118,10 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .studio-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .studio-apply{background:rgba(var(--accent-rgb),.17)}
 @media(max-width:580px){.lyric-studio{padding:11px}.studio-line{grid-template-columns:20px minmax(0,1fr) 38px 43px;gap:5px}.studio-line input{font-size:10px;padding:7px 6px}}
+
+
+.studio-audio-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid rgba(var(--accent-rgb),.22);border-radius:9px;background:rgba(var(--accent-rgb),.055)}
+.studio-audio-picker>div{display:grid;gap:4px;min-width:0}
+.studio-audio-picker strong{font-size:10px;color:#e9e1f4}
+.studio-audio-picker small{font-size:9px;color:#91899e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+@media(max-width:580px){.studio-audio-picker{align-items:flex-start;flex-direction:column}.studio-audio-picker small{max-width:100%}}
