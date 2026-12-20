@@ -149,15 +149,7 @@ export default function App() {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
-  useEffect(() => {
-    const container = lyricsBoxRef.current;
-    const active = container?.querySelector('.lyric-line.active');
-    if (!container || !active) return;
-    const containerRect = container.getBoundingClientRect();
-    const activeRect = active.getBoundingClientRect();
-    const targetTop = container.scrollTop + activeRect.top - containerRect.top - (container.clientHeight / 2) + (activeRect.height / 2);
-    container.scrollTo({ top: targetTop, behavior: 'smooth' });
-  }, [activeIndex]);
+  // Intentionally do not auto-scroll the document or lyric panel when the active line changes.
 
   useEffect(() => () => {
     if (animationRef.current) cancelAnimationFrame(animationRef.current);
