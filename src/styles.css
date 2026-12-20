@@ -47,3 +47,22 @@
 @keyframes lyricGlitchHit{0%{transform:translateX(0);text-shadow:none}12%{transform:translateX(-4px);text-shadow:3px 0 #ff3c9e,-3px 0 #35d9ff}24%{transform:translateX(4px);text-shadow:-3px 0 #ff3c9e,3px 0 #35d9ff}36%{transform:translateX(-2px);text-shadow:2px 0 #ff3c9e,-2px 0 #35d9ff}52%,100%{transform:translateX(0);text-shadow:0 0 18px rgba(var(--accent-rgb),.65)}}
 @keyframes lyricSweepIn{0%{opacity:0;transform:translateX(48px) skewX(-14deg);filter:blur(5px);letter-spacing:4px}35%{opacity:1;transform:translateX(-5px) skewX(0);filter:blur(0);letter-spacing:1px;text-shadow:0 0 25px var(--accent)}65%,100%{opacity:1;transform:translateX(0);letter-spacing:normal}}
 @media(prefers-reduced-motion:reduce){.book-line.lyric-fx-zoom,.book-line.lyric-fx-neon,.book-line.lyric-fx-glitch,.book-line.lyric-fx-sweep{animation:none}}
+
+
+/* Short cinematic lyric edits that burst in, then clear back to the calm orb lyric */
+.orb-lyric{position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);width:min(230px,66%);padding:8px 10px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:clamp(12px,1.15vw,16px);font-weight:700;line-height:1.4;text-align:center;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 22px rgba(var(--accent-rgb),.8);pointer-events:none}
+.lyric-edit-overlay{position:absolute;z-index:8;left:50%;top:46%;width:min(560px,94%);min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 28px;text-align:center;pointer-events:none;animation:editFadeReturn 2.1s cubic-bezier(.18,.72,.25,1) forwards}
+.lyric-edit-overlay strong{font-family:'Space Grotesk',sans-serif;font-size:clamp(25px,3.2vw,48px);font-weight:800;line-height:1.02;letter-spacing:-1.8px;text-wrap:balance}
+.edit-kicker{font-size:8px;letter-spacing:3px;color:#fff;opacity:.75}
+.edit-style-1{background:radial-gradient(ellipse,rgba(var(--accent-rgb),.22),transparent 70%);text-shadow:0 0 22px var(--accent)}
+.edit-style-1 strong{color:#fff;text-shadow:0 0 8px #fff,0 0 24px var(--accent),0 0 48px var(--accent);animation:editNeon .8s ease-in-out 2 alternate}
+.edit-style-2{width:min(620px,100%);background:linear-gradient(110deg,transparent,rgba(8,8,15,.94) 15%,rgba(8,8,15,.94) 85%,transparent);border-block:1px solid rgba(255,255,255,.25);transform:translate(-50%,-50%) perspective(500px) rotateX(12deg);animation:editBlockReturn 2.1s ease forwards}
+.edit-style-2 strong{color:#fff;text-transform:uppercase;letter-spacing:-2px;text-shadow:3px 3px 0 rgba(var(--accent-rgb),.85),-2px -2px 0 rgba(255,55,145,.55);animation:editBlockPop .55s cubic-bezier(.15,1.5,.4,1) both}
+.edit-style-3 strong{color:#fff;text-shadow:3px 0 #ff3c9e,-3px 0 #35d9ff,0 0 25px var(--accent);animation:editGlitchBurst .75s steps(2,end) 2}
+@keyframes editFadeReturn{0%{opacity:0;filter:blur(12px);transform:translate(-50%,-42%) scale(.7)}13%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.04)}65%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}100%{opacity:0;filter:blur(8px);transform:translate(-50%,-58%) scale(1.12)}}
+@keyframes editNeon{from{transform:scale(.92)}to{transform:scale(1.08)}}
+@keyframes editBlockPop{from{opacity:0;transform:scale(1.5) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes editBlockReturn{0%,100%{opacity:0}12%,72%{opacity:1}}
+@keyframes editGlitchBurst{0%,100%{transform:translateX(0) skewX(0)}20%{transform:translateX(-5px) skewX(-5deg)}40%{transform:translateX(5px) skewX(4deg)}60%{transform:translateX(-2px)}}
+@media(max-width:580px){.lyric-edit-overlay{width:100%;padding:16px}.lyric-edit-overlay strong{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.lyric-edit-overlay,.lyric-edit-overlay *{animation:none!important;opacity:1}}
