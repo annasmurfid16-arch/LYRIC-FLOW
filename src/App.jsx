@@ -50,6 +50,7 @@ export default function App() {
   const analyserRef = useRef(null);
   const sourceRef = useRef(null);
   const animationRef = useRef(null);
+  const transcriberRef = useRef(null);
   const [file, setFile] = useState(null);
   const [fileUrl, setFileUrl] = useState('');
   const [lyrics, setLyrics] = useState(demoLyrics);
@@ -70,6 +71,8 @@ export default function App() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioDraft, setStudioDraft] = useState('');
   const [studioLines, setStudioLines] = useState([]);
+  const [transcribing, setTranscribing] = useState(false);
+  const [transcriptionStatus, setTranscriptionStatus] = useState('');
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -266,6 +269,49 @@ export default function App() {
     event.target.value = '';
   };
 
+  const transcribeAudio = async () => {
+    if (!file) { setMessage('Pilih file audio terlebih dahulu.'); return; }
+    if (transcribing) return;
+    setTranscribing(true);
+    setTranscriptionStatus('Menyiapkan AI transkripsi…');
+    try {
+      if (!transcriberRef.current) {
+        const { pipeline, env } = await import('@huggingface/transformers');
+        env.allowLocalModels = false;
+        setTranscriptionStatus('Mengunduh model Whisper (pertama kali bisa cukup besar)…');
+        transcriberRef.current = await pipeline('automatic-speech-recognition', 'Xenova/whisper-small', { dtype: 'q8' });
+      }
+      setTranscriptionStatus('Mengenali vokal dan menyusun timestamp…');
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error('Browser tidak mendukung pemrosesan audio.');
+      const context = new AudioContextClass();
+      try {
+        const decoded = await context.decodeAudioData(await file.arrayBuffer());
+        const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+        const source = offline.createBufferSource(); source.buffer = decoded; source.connect(offline.destination); source.start(0);
+        const audioBuffer = await offline.startRendering();
+        const result = await transcriberRef.current(audioBuffer.getChannelData(0), { chunk_length_s: 30, stride_length_s: 5, return_timestamps: 'word' });
+        const chunks = Array.isArray(result?.chunks) ? result.chunks : [];
+        const words = chunks.map((chunk) => ({ text: String(chunk.text || '').trim(), time: Array.isArray(chunk.timestamp) && Number.isFinite(chunk.timestamp[0]) ? chunk.timestamp[0] : null })).filter((item) => item.text);
+        const lines = []; let current = [];
+        for (const word of words) {
+          current.push(word);
+          if (current.length >= 7 || /[.!?,;:]$/.test(word.text)) {
+            lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null }); current = [];
+          }
+        }
+        if (current.length) lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null });
+        if (!lines.length && result?.text?.trim()) result.text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).forEach((text) => lines.push({ text: text.trim(), time: null }));
+        if (!lines.length) throw new Error('AI belum berhasil mengenali lirik dari audio ini.');
+        setStudioLines(lines); setStudioDraft(lines.map((line) => line.text).join('\n'));
+        setTranscriptionStatus('Selesai · ' + lines.length + ' baris terdeteksi. Periksa dan koreksi hasilnya.');
+        setMessage('Transkripsi selesai. Timestamp awal dibuat otomatis dari pengenalan kata.');
+      } finally { await context.close(); }
+    } catch (error) {
+      setTranscriptionStatus('Transkripsi gagal. ' + (error?.message || 'Coba lagi.'));
+      setMessage('AI belum bisa memproses audio ini. Pastikan koneksi internet stabil dan coba lagi.');
+    } finally { setTranscribing(false); }
+  };
   const prepareStudioLines = () => {
     const lines = studioDraft.split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
     if (!lines.length) { setMessage('Masukkan lirik terlebih dahulu, satu baris untuk setiap bagian.'); return; }
@@ -421,8 +467,10 @@ export default function App() {
                 <div><strong>{file ? "Audio ready" : "No audio selected"}</strong><small>{file ? file.name : "Choose the song you want to transcribe and sync."}</small></div>
                 <button className="secondary-button" onClick={() => fileRef.current?.click()}>{file ? "Change audio" : "Choose audio"}</button>
               </div>
-              <textarea className="studio-input" value={studioDraft} onChange={(event) => setStudioDraft(event.target.value)} placeholder={"Paste or type lyrics here, one line per row..."} rows={4} />
-              <p className="studio-note">Automatic audio transcription needs a transcription service connection. For now, paste the transcript here, edit it, then sync each line to your audio.</p>
+              <button className="secondary-button studio-convert" onClick={transcribeAudio} disabled={!file || transcribing}><AudioLines size={14} /> {transcribing ? 'Converting audio…' : 'Convert Audio to Lyrics'}</button>
+              {transcriptionStatus && <p className="studio-note" role="status">{transcriptionStatus}</p>}
+              <textarea className="studio-input" value={studioDraft} onChange={(event) => setStudioDraft(event.target.value)} placeholder={"AI transcript will appear here. You can edit it, or paste your own lyrics..."} rows={4} />
+              <p className="studio-note">Whisper AI runs in your browser. The model downloads the first time; song vocals may need manual correction.</p>
               <button className="secondary-button studio-prepare" onClick={prepareStudioLines}>Prepare lyric lines</button>
               {studioLines.length > 0 && <div className="studio-line-list">{studioLines.map((line, index) => (
                 <div className="studio-line" key={index}><span className="studio-line-number">{String(index + 1).padStart(2, "0")}</span>
