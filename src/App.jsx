@@ -319,7 +319,8 @@ export default function App() {
             <div className="lyric-book-lines">
               {lyrics.slice(Math.max(0, activeIndex - 1), Math.min(lyrics.length, Math.max(0, activeIndex - 1) + 4)).map((line, index) => {
                 const lineIndex = Math.max(0, activeIndex - 1) + index;
-                return <p key={line.time + '-' + lineIndex} className={lineIndex === activeIndex ? 'book-line current' : lineIndex < activeIndex ? 'book-line previous' : 'book-line next'}>{line.text}</p>;
+                const effect = lineIndex === activeIndex ? ['normal', 'zoom', 'neon', 'glitch', 'sweep'][Math.abs(activeIndex) % 5] : '';
+                return <p key={line.time + '-' + lineIndex} className={`book-line ${lineIndex === activeIndex ? 'current' : lineIndex < activeIndex ? 'previous' : 'next'} ${lineIndex === activeIndex && effect !== 'normal' ? `lyric-fx-${effect}` : ''}`}>{line.text}</p>;
               })}
               {activeIndex < 0 && <p className="book-line next">{playing ? '♪ Waiting for lyrics…' : 'Choose a song to begin'}</p>}
             </div>
