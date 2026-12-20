@@ -96,3 +96,25 @@
 
 /* Prevent browser scroll anchoring from moving the whole page as lyrics update */
 html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{overflow-anchor:none}
+
+
+/* LYRIC STUDIO — lightweight custom transcript and timestamp editor */
+.lyric-studio{margin-top:15px;padding:15px;border:1px solid rgba(var(--accent-rgb),.25);border-radius:12px;background:rgba(8,7,14,.42);display:grid;gap:11px}
+.studio-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.studio-heading>div{display:grid;gap:4px}
+.studio-heading strong{font-size:10px;letter-spacing:1.5px;color:#e9e1f4}
+.studio-heading small,.studio-note{font-size:9px;line-height:1.6;color:#91899e}
+.studio-close{border:0;background:transparent;color:#a69caf;font-size:22px;cursor:pointer}
+.studio-input,.studio-line input{min-width:0;width:100%;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.045);color:#f4f0f8;padding:10px 11px;font:inherit;font-size:11px;outline:none;resize:vertical}
+.studio-input:focus,.studio-line input:focus{border-color:var(--accent)}
+.studio-note{margin:0}
+.studio-prepare{justify-self:start}
+.studio-line-list{display:grid;gap:7px;max-height:240px;overflow:auto}
+.studio-line{display:grid;grid-template-columns:25px minmax(0,1fr) 43px 48px;align-items:center;gap:7px}
+.studio-line-number,.studio-time{font-size:9px;color:#91899e;font-variant-numeric:tabular-nums;text-align:center}
+.studio-line input{padding:8px}
+.studio-sync{border:1px solid rgba(var(--accent-rgb),.35);border-radius:7px;background:rgba(var(--accent-rgb),.1);color:#e9e1f4;padding:7px 5px;font-size:9px;cursor:pointer}
+.studio-sync:hover,.studio-apply:hover{background:rgba(var(--accent-rgb),.2)}
+.studio-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.studio-apply{background:rgba(var(--accent-rgb),.17)}
+@media(max-width:580px){.lyric-studio{padding:11px}.studio-line{grid-template-columns:20px minmax(0,1fr) 38px 43px;gap:5px}.studio-line input{font-size:10px;padding:7px 6px}}
