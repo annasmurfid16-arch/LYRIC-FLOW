@@ -417,6 +417,10 @@ export default function App() {
           {studioOpen && (
             <div className="lyric-studio">
               <div className="studio-heading"><div><strong>MAKE YOUR OWN LYRICS</strong><small>One lyric line per row.</small></div><button className="studio-close" onClick={() => setStudioOpen(false)}>×</button></div>
+              <div className="studio-audio-picker">
+                <div><strong>{file ? "Audio ready" : "No audio selected"}</strong><small>{file ? file.name : "Choose the song you want to transcribe and sync."}</small></div>
+                <button className="secondary-button" onClick={() => fileRef.current?.click()}>{file ? "Change audio" : "Choose audio"}</button>
+              </div>
               <textarea className="studio-input" value={studioDraft} onChange={(event) => setStudioDraft(event.target.value)} placeholder={"Paste or type lyrics here, one line per row..."} rows={4} />
               <p className="studio-note">Automatic audio transcription needs a transcription service connection. For now, paste the transcript here, edit it, then sync each line to your audio.</p>
               <button className="secondary-button studio-prepare" onClick={prepareStudioLines}>Prepare lyric lines</button>
