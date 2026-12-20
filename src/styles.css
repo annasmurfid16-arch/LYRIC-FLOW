@@ -97,3 +97,25 @@
 /* Prevent browser scroll anchoring from moving the whole page as lyrics update */
 html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{overflow-anchor:none}
 
+
+
+/* Cinematic MP4 library */
+.cinematic-library{margin-top:24px;padding:20px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.025)}
+.cinematic-library-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.cinematic-library-head h3{font-family:'Space Grotesk',sans-serif;font-size:18px;margin:5px 0}
+.cinematic-library-head p,.library-note{font-size:10px;line-height:1.6;color:#827b8d;margin:0}
+.library-kicker{font-size:8px;letter-spacing:2px;color:var(--accent)}
+.clip-status{font-size:10px;color:var(--accent);margin:14px 0 0}
+.clip-empty{min-height:145px;margin-top:16px;border:1px dashed rgba(255,255,255,.14);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8b8397;text-align:center;font-size:10px}
+.clip-empty strong{color:#e9e2f0;font-size:12px}
+.clip-empty svg{width:22px;height:22px;color:var(--accent)}
+.clip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:17px}
+.clip-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(0,0,0,.18)}
+.clip-card video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#08070c}
+.clip-card-info{padding:10px}
+.clip-card-info>strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;margin-bottom:9px}
+.clip-card-actions{display:flex;align-items:center;gap:8px}
+.clip-card-actions select{min-width:0;flex:1;padding:7px;border:1px solid rgba(255,255,255,.13);border-radius:7px;background:#211c2b;color:#eee8f5;font-size:10px}
+.clip-card-actions button{border:0;background:transparent;color:#c28b9b;font-size:9px;cursor:pointer}
+.library-note{margin-top:14px}
+@media(max-width:580px){.cinematic-library{padding:14px}.cinematic-library-head{align-items:flex-start;flex-direction:column}.cinematic-library-head .secondary-button{width:100%;justify-content:center}.clip-grid{grid-template-columns:1fr}}
