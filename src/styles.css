@@ -35,3 +35,15 @@
 .lyric-book-progress{font-size:7px;letter-spacing:2px;color:#777181;text-align:center;margin-top:10px}
 .lyric-book-progress span{padding:0 5px;color:var(--accent)}
 @media(max-width:580px){.orb-lyric-book{width:min(330px,90%);min-height:150px;padding:15px 17px 10px}.lyric-book-lines{gap:5px;min-height:75px}.book-line{font-size:11px}.book-line.previous{font-size:9px}}
+
+
+/* Kinetic lyric moments: brief edits that settle back to the normal lyric page */
+.book-line.lyric-fx-zoom{animation:lyricZoomHit 1.15s cubic-bezier(.16,1,.3,1) both}
+.book-line.lyric-fx-neon{animation:lyricNeonFlash 1.25s ease-out both}
+.book-line.lyric-fx-glitch{animation:lyricGlitchHit 1.05s steps(1,end) both}
+.book-line.lyric-fx-sweep{animation:lyricSweepIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lyricZoomHit{0%{opacity:.25;transform:scale(.35);filter:blur(8px);letter-spacing:-3px}28%{opacity:1;transform:scale(1.22);filter:blur(0);letter-spacing:1px;text-shadow:0 0 28px var(--accent)}58%{transform:scale(.96)}100%{opacity:1;transform:scale(1.035);filter:none;letter-spacing:normal}}
+@keyframes lyricNeonFlash{0%,100%{text-shadow:0 0 0 transparent;filter:none}18%{color:#fff;text-shadow:0 0 5px #fff,0 0 22px var(--accent),0 0 42px var(--accent);filter:brightness(1.7)}45%{text-shadow:0 0 12px var(--accent),0 0 30px var(--accent)}}
+@keyframes lyricGlitchHit{0%{transform:translateX(0);text-shadow:none}12%{transform:translateX(-4px);text-shadow:3px 0 #ff3c9e,-3px 0 #35d9ff}24%{transform:translateX(4px);text-shadow:-3px 0 #ff3c9e,3px 0 #35d9ff}36%{transform:translateX(-2px);text-shadow:2px 0 #ff3c9e,-2px 0 #35d9ff}52%,100%{transform:translateX(0);text-shadow:0 0 18px rgba(var(--accent-rgb),.65)}}
+@keyframes lyricSweepIn{0%{opacity:0;transform:translateX(48px) skewX(-14deg);filter:blur(5px);letter-spacing:4px}35%{opacity:1;transform:translateX(-5px) skewX(0);filter:blur(0);letter-spacing:1px;text-shadow:0 0 25px var(--accent)}65%,100%{opacity:1;transform:translateX(0);letter-spacing:normal}}
+@media(prefers-reduced-motion:reduce){.book-line.lyric-fx-zoom,.book-line.lyric-fx-neon,.book-line.lyric-fx-glitch,.book-line.lyric-fx-sweep{animation:none}}
