@@ -150,8 +150,13 @@ export default function App() {
   }, [volume]);
 
   useEffect(() => {
-    const active = lyricsBoxRef.current?.querySelector('.lyric-line.active');
-    active?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const container = lyricsBoxRef.current;
+    const active = container?.querySelector('.lyric-line.active');
+    if (!container || !active) return;
+    const containerRect = container.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const targetTop = container.scrollTop + activeRect.top - containerRect.top - (container.clientHeight / 2) + (activeRect.height / 2);
+    container.scrollTo({ top: targetTop, behavior: 'smooth' });
   }, [activeIndex]);
 
   useEffect(() => () => {
