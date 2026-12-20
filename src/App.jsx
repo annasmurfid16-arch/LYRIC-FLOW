@@ -314,7 +314,17 @@ export default function App() {
           <div className="visual-grain" />
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
-          <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? "♪" : "Choose a song"}</div>
+          <div className="orb-lyric-book" aria-live="polite">
+            <div className="lyric-book-kicker">NOW PLAYING · LYRICS</div>
+            <div className="lyric-book-lines">
+              {lyrics.slice(Math.max(0, activeIndex - 1), Math.min(lyrics.length, Math.max(0, activeIndex - 1) + 4)).map((line, index) => {
+                const lineIndex = Math.max(0, activeIndex - 1) + index;
+                return <p key={line.time + '-' + lineIndex} className={lineIndex === activeIndex ? 'book-line current' : lineIndex < activeIndex ? 'book-line previous' : 'book-line next'}>{line.text}</p>;
+              })}
+              {activeIndex < 0 && <p className="book-line next">{playing ? '♪ Waiting for lyrics…' : 'Choose a song to begin'}</p>}
+            </div>
+            <div className="lyric-book-progress">{activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '—'} <span>/</span> {String(lyrics.length).padStart(2, '0')}</div>
+          </div>
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
           <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
