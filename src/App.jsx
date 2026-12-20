@@ -220,8 +220,8 @@ export default function App() {
     }
     if (fileUrl) URL.revokeObjectURL(fileUrl);
     setFile(selected);
-    const baseName = selected.name.replace(/\\.[^/.]+$/, '');
-    const nameParts = baseName.split(/\\s+-\\s+/);
+    const baseName = selected.name.replace(/\.[^/.]+$/, '');
+    const nameParts = baseName.split(/\s+-\s+/);
     if (nameParts.length >= 2) {
       setTrackTitle(nameParts.slice(0, -1).join(' - '));
       setTrackArtist(nameParts[nameParts.length - 1]);
