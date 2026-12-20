@@ -1,3 +1,4 @@
+import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Sparkles, Volume2, Waves } from 'lucide-react';
 
