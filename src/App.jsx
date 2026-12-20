@@ -67,6 +67,9 @@ export default function App() {
   const [trackArtist, setTrackArtist] = useState('');
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioDraft, setStudioDraft] = useState('');
+  const [studioLines, setStudioLines] = useState([]);
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -263,6 +266,38 @@ export default function App() {
     event.target.value = '';
   };
 
+  const prepareStudioLines = () => {
+    const lines = studioDraft.split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!lines.length) { setMessage('Masukkan lirik terlebih dahulu, satu baris untuk setiap bagian.'); return; }
+    setStudioLines(lines.map((text) => ({ text, time: null })));
+    setMessage(lines.length + ' baris lirik siap disinkronkan.');
+  };
+
+  const syncStudioLine = (index) => {
+    const audio = audioRef.current;
+    if (!audio || !fileUrl) { setMessage('Pilih audio terlebih dahulu.'); return; }
+    setStudioLines((current) => current.map((line, lineIndex) => lineIndex === index ? { ...line, time: audio.currentTime } : line));
+  };
+
+  const applyStudioLyrics = () => {
+    const timed = studioLines.filter((line) => Number.isFinite(line.time)).sort((a, b) => a.time - b.time);
+    if (!timed.length) { setMessage('Sinkronkan minimal satu baris terlebih dahulu.'); return; }
+    setLyrics(timed); setLyricsSource('My own lyrics'); setLyricsStatus(timed.length + ' custom lyric lines loaded');
+    setStudioOpen(false); setMessage(timed.length + ' baris lirik berhasil dimasukkan ke LIVE LYRICS.');
+  };
+
+  const exportStudioLrc = () => {
+    const timed = studioLines.filter((line) => Number.isFinite(line.time)).sort((a, b) => a.time - b.time);
+    if (!timed.length) { setMessage('Belum ada timestamp untuk diekspor.'); return; }
+    const content = timed.map((line) => {
+      const minutes = Math.floor(line.time / 60).toString().padStart(2, '0');
+      const seconds = (line.time % 60).toFixed(2).padStart(5, '0');
+      return '[' + minutes + ':' + seconds + ']' + line.text;
+    }).join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = (trackTitle || 'custom-lyrics') + '.lrc'; anchor.click(); URL.revokeObjectURL(url);
+  };
   const seek = (event) => {
     const next = Number(event.target.value);
     if (audioRef.current) audioRef.current.currentTime = next;
@@ -375,9 +410,24 @@ export default function App() {
           </div>
           <div className="lyrics-tools">
             <button className="secondary-button" onClick={() => lrcRef.current?.click()}><FileText size={14} /> Load .LRC lyrics</button>
+            <button className="secondary-button" onClick={() => setStudioOpen((open) => !open)}><Mic2 size={14} /> Create my lyrics</button>
             <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
             <span>{lyricsSource}</span>
           </div>
+          {studioOpen && (
+            <div className="lyric-studio">
+              <div className="studio-heading"><div><strong>MAKE YOUR OWN LYRICS</strong><small>One lyric line per row.</small></div><button className="studio-close" onClick={() => setStudioOpen(false)}>×</button></div>
+              <textarea className="studio-input" value={studioDraft} onChange={(event) => setStudioDraft(event.target.value)} placeholder={"Paste or type lyrics here, one line per row..."} rows={4} />
+              <p className="studio-note">Automatic audio transcription needs a transcription service connection. For now, paste the transcript here, edit it, then sync each line to your audio.</p>
+              <button className="secondary-button studio-prepare" onClick={prepareStudioLines}>Prepare lyric lines</button>
+              {studioLines.length > 0 && <div className="studio-line-list">{studioLines.map((line, index) => (
+                <div className="studio-line" key={index}><span className="studio-line-number">{String(index + 1).padStart(2, "0")}</span>
+                  <input aria-label={"Lyric line " + (index + 1)} value={line.text} onChange={(event) => setStudioLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, text: event.target.value } : item))} />
+                  <span className="studio-time">{line.time === null ? "--:--" : formatTime(line.time)}</span><button className="studio-sync" onClick={() => syncStudioLine(index)}>Sync</button></div>
+              ))}</div>}
+              <div className="studio-actions"><button className="secondary-button" onClick={exportStudioLrc}>Export .LRC</button><button className="secondary-button studio-apply" onClick={applyStudioLyrics}>Use in LIVE LYRICS</button></div>
+            </div>
+          )}
           <p className="lyrics-disclaimer">{lyricsSource === 'Illustrative demo' ? 'These are sample lines. Load your own timestamped .lrc file to sync lyrics to your song.' : 'Lyrics are synced using timestamps from your selected LRC file.'}</p>
         </div>
       </section>
