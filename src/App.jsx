@@ -51,6 +51,7 @@ export default function App() {
   const sourceRef = useRef(null);
   const animationRef = useRef(null);
   const transcriberRef = useRef(null);
+  const transcriptionWorkerRef = useRef(null);
   const [file, setFile] = useState(null);
   const [fileUrl, setFileUrl] = useState('');
   const [lyrics, setLyrics] = useState(demoLyrics);
@@ -273,45 +274,57 @@ export default function App() {
     if (!file) { setMessage('Pilih file audio terlebih dahulu.'); return; }
     if (transcribing) return;
     setTranscribing(true);
-    setTranscriptionStatus('Menyiapkan AI transkripsi…');
+    setTranscriptionStatus('Menyiapkan audio…');
     try {
-      if (!transcriberRef.current) {
-        const { pipeline, env } = await import('@huggingface/transformers');
-        env.allowLocalModels = false;
-        setTranscriptionStatus('Mengunduh model Whisper (pertama kali bisa cukup besar)…');
-        transcriberRef.current = await pipeline('automatic-speech-recognition', 'Xenova/whisper-small', { dtype: 'q8' });
-      }
-      setTranscriptionStatus('Mengenali vokal dan menyusun timestamp…');
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) throw new Error('Browser tidak mendukung pemrosesan audio.');
       const context = new AudioContextClass();
+      let samples;
       try {
         const decoded = await context.decodeAudioData(await file.arrayBuffer());
         const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
-        const source = offline.createBufferSource(); source.buffer = decoded; source.connect(offline.destination); source.start(0);
+        const source = offline.createBufferSource();
+        source.buffer = decoded; source.connect(offline.destination); source.start(0);
         const audioBuffer = await offline.startRendering();
-        const result = await transcriberRef.current(audioBuffer.getChannelData(0), { chunk_length_s: 30, stride_length_s: 5, return_timestamps: 'word' });
-        const chunks = Array.isArray(result?.chunks) ? result.chunks : [];
-        const words = chunks.map((chunk) => ({ text: String(chunk.text || '').trim(), time: Array.isArray(chunk.timestamp) && Number.isFinite(chunk.timestamp[0]) ? chunk.timestamp[0] : null })).filter((item) => item.text);
-        const lines = []; let current = [];
-        for (const word of words) {
-          current.push(word);
-          if (current.length >= 7 || /[.!?,;:]$/.test(word.text)) {
-            lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null }); current = [];
-          }
-        }
-        if (current.length) lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null });
-        if (!lines.length && result?.text?.trim()) result.text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).forEach((text) => lines.push({ text: text.trim(), time: null }));
-        if (!lines.length) throw new Error('AI belum berhasil mengenali lirik dari audio ini.');
-        setStudioLines(lines); setStudioDraft(lines.map((line) => line.text).join('\n'));
-        setTranscriptionStatus('Selesai · ' + lines.length + ' baris terdeteksi. Periksa dan koreksi hasilnya.');
-        setMessage('Transkripsi selesai. Timestamp awal dibuat otomatis dari pengenalan kata.');
+        samples = audioBuffer.getChannelData(0);
       } finally { await context.close(); }
+      setTranscriptionStatus('AI berjalan di proses terpisah agar halaman tetap responsif…');
+      const worker = new Worker(new URL('./transcribe.worker.js', import.meta.url), { type: 'module' });
+      transcriptionWorkerRef.current = worker;
+      const result = await new Promise((resolve, reject) => {
+        worker.onmessage = (event) => {
+          const data = event.data || {};
+          if (data.type === 'progress') setTranscriptionStatus(data.message);
+          if (data.type === 'done') resolve(data.result);
+          if (data.type === 'error') reject(new Error(data.message));
+        };
+        worker.onerror = (event) => reject(new Error(event.message || 'Worker AI gagal dijalankan.'));
+        worker.postMessage({ audio: samples }, [samples.buffer]);
+      });
+      worker.terminate(); transcriptionWorkerRef.current = null;
+      const chunks = Array.isArray(result?.chunks) ? result.chunks : [];
+      const words = chunks.map((chunk) => ({ text: String(chunk.text || '').trim(), time: Array.isArray(chunk.timestamp) && Number.isFinite(chunk.timestamp[0]) ? chunk.timestamp[0] : null })).filter((item) => item.text);
+      const lines = []; let current = [];
+      for (const word of words) {
+        current.push(word);
+        if (current.length >= 7 || /[.!?,;:]$/.test(word.text)) {
+          lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null }); current = [];
+        }
+      }
+      if (current.length) lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null });
+      if (!lines.length && result?.text?.trim()) result.text.trim().split(/(?<=[.!?])\\s+/).filter(Boolean).forEach((text) => lines.push({ text: text.trim(), time: null }));
+      if (!lines.length) throw new Error('AI belum berhasil mengenali lirik dari audio ini.');
+      setStudioLines(lines); setStudioDraft(lines.map((line) => line.text).join('\\n'));
+      setTranscriptionStatus('Selesai · ' + lines.length + ' baris terdeteksi. Periksa dan koreksi hasilnya.');
+      setMessage('Transkripsi selesai. Periksa kembali lirik dan timestamp-nya.');
     } catch (error) {
+      if (transcriptionWorkerRef.current) transcriptionWorkerRef.current.terminate();
+      transcriptionWorkerRef.current = null;
       setTranscriptionStatus('Transkripsi gagal. ' + (error?.message || 'Coba lagi.'));
-      setMessage('AI belum bisa memproses audio ini. Pastikan koneksi internet stabil dan coba lagi.');
+      setMessage('Transkripsi gagal. Halaman tetap bisa digunakan untuk mengedit lirik manual.');
     } finally { setTranscribing(false); }
   };
+
   const prepareStudioLines = () => {
     const lines = studioDraft.split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
     if (!lines.length) { setMessage('Masukkan lirik terlebih dahulu, satu baris untuk setiap bagian.'); return; }
