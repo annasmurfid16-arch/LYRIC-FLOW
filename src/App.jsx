@@ -324,7 +324,7 @@ export default function App() {
               </div>
               <div className="code-window-body">
                 <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
-                <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text}"</span><span className="code-cursor" /></div>
+                <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text.split(' ').map((word, index, words) => <span key={index} className="code-word" style={{ '--word-delay': `${index * 0.16}s` }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}"</span><span className="code-cursor" /></div>
                 <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
               </div>
               <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
