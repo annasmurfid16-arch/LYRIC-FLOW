@@ -50,8 +50,6 @@ export default function App() {
   const analyserRef = useRef(null);
   const sourceRef = useRef(null);
   const animationRef = useRef(null);
-  const transcriberRef = useRef(null);
-  const transcriptionWorkerRef = useRef(null);
   const [file, setFile] = useState(null);
   const [fileUrl, setFileUrl] = useState('');
   const [lyrics, setLyrics] = useState(demoLyrics);
@@ -69,11 +67,6 @@ export default function App() {
   const [trackArtist, setTrackArtist] = useState('');
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
-  const [studioOpen, setStudioOpen] = useState(false);
-  const [studioDraft, setStudioDraft] = useState('');
-  const [studioLines, setStudioLines] = useState([]);
-  const [transcribing, setTranscribing] = useState(false);
-  const [transcriptionStatus, setTranscriptionStatus] = useState('');
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -270,93 +263,6 @@ export default function App() {
     event.target.value = '';
   };
 
-  const transcribeAudio = async () => {
-    if (!file) { setMessage('Pilih file audio terlebih dahulu.'); return; }
-    if (transcribing) return;
-    setTranscribing(true);
-    setTranscriptionStatus('Menyiapkan audio…');
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) throw new Error('Browser tidak mendukung pemrosesan audio.');
-      const context = new AudioContextClass();
-      let samples;
-      try {
-        const decoded = await context.decodeAudioData(await file.arrayBuffer());
-        const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
-        const source = offline.createBufferSource();
-        source.buffer = decoded; source.connect(offline.destination); source.start(0);
-        const audioBuffer = await offline.startRendering();
-        samples = audioBuffer.getChannelData(0);
-      } finally { await context.close(); }
-      setTranscriptionStatus('AI berjalan di proses terpisah agar halaman tetap responsif…');
-      const worker = new Worker(new URL('./transcribe.worker.js', import.meta.url), { type: 'module' });
-      transcriptionWorkerRef.current = worker;
-      const result = await new Promise((resolve, reject) => {
-        worker.onmessage = (event) => {
-          const data = event.data || {};
-          if (data.type === 'progress') setTranscriptionStatus(data.message);
-          if (data.type === 'done') resolve(data.result);
-          if (data.type === 'error') reject(new Error(data.message));
-        };
-        worker.onerror = (event) => reject(new Error(event.message || 'Worker AI gagal dijalankan.'));
-        worker.postMessage({ audio: samples }, [samples.buffer]);
-      });
-      worker.terminate(); transcriptionWorkerRef.current = null;
-      const chunks = Array.isArray(result?.chunks) ? result.chunks : [];
-      const words = chunks.map((chunk) => ({ text: String(chunk.text || '').trim(), time: Array.isArray(chunk.timestamp) && Number.isFinite(chunk.timestamp[0]) ? chunk.timestamp[0] : null })).filter((item) => item.text);
-      const lines = []; let current = [];
-      for (const word of words) {
-        current.push(word);
-        if (current.length >= 7 || /[.!?,;:]$/.test(word.text)) {
-          lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null }); current = [];
-        }
-      }
-      if (current.length) lines.push({ text: current.map((item) => item.text).join(' ').trim(), time: current.find((item) => Number.isFinite(item.time))?.time ?? null });
-      if (!lines.length && result?.text?.trim()) result.text.trim().split(/(?<=[.!?])\\s+/).filter(Boolean).forEach((text) => lines.push({ text: text.trim(), time: null }));
-      if (!lines.length) throw new Error('AI belum berhasil mengenali lirik dari audio ini.');
-      setStudioLines(lines); setStudioDraft(lines.map((line) => line.text).join('\\n'));
-      setTranscriptionStatus('Selesai · ' + lines.length + ' baris terdeteksi. Periksa dan koreksi hasilnya.');
-      setMessage('Transkripsi selesai. Periksa kembali lirik dan timestamp-nya.');
-    } catch (error) {
-      if (transcriptionWorkerRef.current) transcriptionWorkerRef.current.terminate();
-      transcriptionWorkerRef.current = null;
-      setTranscriptionStatus('Transkripsi gagal. ' + (error?.message || 'Coba lagi.'));
-      setMessage('Transkripsi gagal. Halaman tetap bisa digunakan untuk mengedit lirik manual.');
-    } finally { setTranscribing(false); }
-  };
-
-  const prepareStudioLines = () => {
-    const lines = studioDraft.split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    if (!lines.length) { setMessage('Masukkan lirik terlebih dahulu, satu baris untuk setiap bagian.'); return; }
-    setStudioLines(lines.map((text) => ({ text, time: null })));
-    setMessage(lines.length + ' baris lirik siap disinkronkan.');
-  };
-
-  const syncStudioLine = (index) => {
-    const audio = audioRef.current;
-    if (!audio || !fileUrl) { setMessage('Pilih audio terlebih dahulu.'); return; }
-    setStudioLines((current) => current.map((line, lineIndex) => lineIndex === index ? { ...line, time: audio.currentTime } : line));
-  };
-
-  const applyStudioLyrics = () => {
-    const timed = studioLines.filter((line) => Number.isFinite(line.time)).sort((a, b) => a.time - b.time);
-    if (!timed.length) { setMessage('Sinkronkan minimal satu baris terlebih dahulu.'); return; }
-    setLyrics(timed); setLyricsSource('My own lyrics'); setLyricsStatus(timed.length + ' custom lyric lines loaded');
-    setStudioOpen(false); setMessage(timed.length + ' baris lirik berhasil dimasukkan ke LIVE LYRICS.');
-  };
-
-  const exportStudioLrc = () => {
-    const timed = studioLines.filter((line) => Number.isFinite(line.time)).sort((a, b) => a.time - b.time);
-    if (!timed.length) { setMessage('Belum ada timestamp untuk diekspor.'); return; }
-    const content = timed.map((line) => {
-      const minutes = Math.floor(line.time / 60).toString().padStart(2, '0');
-      const seconds = (line.time % 60).toFixed(2).padStart(5, '0');
-      return '[' + minutes + ':' + seconds + ']' + line.text;
-    }).join('\n');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
-    anchor.href = url; anchor.download = (trackTitle || 'custom-lyrics') + '.lrc'; anchor.click(); URL.revokeObjectURL(url);
-  };
   const seek = (event) => {
     const next = Number(event.target.value);
     if (audioRef.current) audioRef.current.currentTime = next;
@@ -469,30 +375,9 @@ export default function App() {
           </div>
           <div className="lyrics-tools">
             <button className="secondary-button" onClick={() => lrcRef.current?.click()}><FileText size={14} /> Load .LRC lyrics</button>
-            <button className="secondary-button" onClick={() => setStudioOpen((open) => !open)}><Mic2 size={14} /> Create my lyrics</button>
             <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
             <span>{lyricsSource}</span>
           </div>
-          {studioOpen && (
-            <div className="lyric-studio">
-              <div className="studio-heading"><div><strong>MAKE YOUR OWN LYRICS</strong><small>One lyric line per row.</small></div><button className="studio-close" onClick={() => setStudioOpen(false)}>×</button></div>
-              <div className="studio-audio-picker">
-                <div><strong>{file ? "Audio ready" : "No audio selected"}</strong><small>{file ? file.name : "Choose the song you want to transcribe and sync."}</small></div>
-                <button className="secondary-button" onClick={() => fileRef.current?.click()}>{file ? "Change audio" : "Choose audio"}</button>
-              </div>
-              <button className="secondary-button studio-convert" onClick={transcribeAudio} disabled={!file || transcribing}><AudioLines size={14} /> {transcribing ? 'Converting audio…' : 'Convert Audio to Lyrics'}</button>
-              {transcriptionStatus && <p className="studio-note" role="status">{transcriptionStatus}</p>}
-              <textarea className="studio-input" value={studioDraft} onChange={(event) => setStudioDraft(event.target.value)} placeholder={"AI transcript will appear here. You can edit it, or paste your own lyrics..."} rows={4} />
-              <p className="studio-note">Whisper AI runs in your browser. The model downloads the first time; song vocals may need manual correction.</p>
-              <button className="secondary-button studio-prepare" onClick={prepareStudioLines}>Prepare lyric lines</button>
-              {studioLines.length > 0 && <div className="studio-line-list">{studioLines.map((line, index) => (
-                <div className="studio-line" key={index}><span className="studio-line-number">{String(index + 1).padStart(2, "0")}</span>
-                  <input aria-label={"Lyric line " + (index + 1)} value={line.text} onChange={(event) => setStudioLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, text: event.target.value } : item))} />
-                  <span className="studio-time">{line.time === null ? "--:--" : formatTime(line.time)}</span><button className="studio-sync" onClick={() => syncStudioLine(index)}>Sync</button></div>
-              ))}</div>}
-              <div className="studio-actions"><button className="secondary-button" onClick={exportStudioLrc}>Export .LRC</button><button className="secondary-button studio-apply" onClick={applyStudioLyrics}>Use in LIVE LYRICS</button></div>
-            </div>
-          )}
           <p className="lyrics-disclaimer">{lyricsSource === 'Illustrative demo' ? 'These are sample lines. Load your own timestamped .lrc file to sync lyrics to your song.' : 'Lyrics are synced using timestamps from your selected LRC file.'}</p>
         </div>
       </section>
