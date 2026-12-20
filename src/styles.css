@@ -88,3 +88,8 @@
 .code-cursor{animation:codeBlink .85s steps(2,end) infinite}
 @keyframes codeWordType{to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.code-word{opacity:1;transform:none;filter:none;animation:none}}
+
+
+/* Keep visible gaps between individually animated lyric words */
+.code-word{margin-right:.28em}
+.code-word:last-child{margin-right:0}
