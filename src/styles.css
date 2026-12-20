@@ -82,3 +82,9 @@
 @keyframes codeEditorIn{from{opacity:0;filter:blur(5px);transform:translate(-50%,-44%) scale(.97)}to{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}}
 @keyframes codeBlink{50%{opacity:0}}
 @media(max-width:580px){.lyric-code-editor{width:96%}.code-window-body{font-size:10px;padding:11px 9px}.code-window-footer{font-size:7px}}
+
+
+.code-word{display:inline-block;opacity:0;transform:translateY(5px);filter:blur(2px);animation:codeWordType .24s ease-out var(--word-delay,0s) forwards}
+.code-cursor{animation:codeBlink .85s steps(2,end) infinite}
+@keyframes codeWordType{to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.code-word{opacity:1;transform:none;filter:none;animation:none}}
