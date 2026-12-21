@@ -6,7 +6,7 @@ let widgetWindow;
 let tray;
 let quitting = false;
 let latestPlayerState = null;
-let expanded = false;
+let expanded = false;\nlet pinned = true;
 
 const isDev = !app.isPackaged;
 const iconPath = path.join(__dirname, 'icon.png');
