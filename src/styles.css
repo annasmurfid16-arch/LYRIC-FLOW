@@ -1681,3 +1681,41 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 @media(max-width:580px){
  .app-shell.mood-sad .romantic-panel{height:440px!important;min-height:440px!important;max-height:440px!important}
 }
+
+ 
+/* Correct mood scope: the Sad theme class in App.jsx is mood-melancholy (not mood-sad). */
+.app-shell.mood-melancholy .mood-right-column>.romantic-panel.mood-lyrics-panel{
+  grid-column:2!important;width:100%!important;min-width:0!important;
+  height:540px!important;min-height:540px!important;max-height:540px!important;
+  position:relative!important;overflow:hidden!important;display:flex!important;
+  flex-direction:column!important;align-items:stretch!important;justify-content:stretch!important;
+  border:1px solid rgba(142,169,202,.32)!important;border-radius:18px!important;
+  background:linear-gradient(160deg,rgba(18,29,45,.97),rgba(8,15,26,.99))!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.38)!important;
+}
+.app-shell.mood-melancholy .mood-right-column>.romantic-panel>.sad-room-chat{
+  position:relative!important;inset:auto!important;transform:none!important;
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;backdrop-filter:none!important;
+}
+.app-shell.mood-melancholy .romantic-panel .sad-room-chat>.romantic-chat-top{height:62px!important;flex:0 0 62px!important;padding:0 18px!important}
+.app-shell.mood-melancholy .romantic-panel .sad-room-chat>.romantic-chat-messages{
+  flex:1 1 auto!important;min-height:0!important;justify-content:flex-end!important;
+  gap:14px!important;padding:24px 18px!important;overflow:hidden!important;
+}
+.app-shell.mood-melancholy .romantic-panel .sad-room-chat>.romantic-scene-picker{height:42px!important;flex:0 0 42px!important}
+.app-shell.mood-melancholy .romantic-panel .sad-room-chat>.romantic-chat-compose{height:44px!important;flex:0 0 44px!important}
+.app-shell.mood-melancholy .romantic-panel .sad-room-chat>.romantic-chat-video,
+.app-shell.mood-melancholy .romantic-panel .sad-room-chat>.romantic-chat-video-shade{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+@media(max-width:850px){
+ .app-shell.mood-melancholy .workspace{grid-template-columns:minmax(0,1fr)!important}
+ .app-shell.mood-melancholy .player-card,.app-shell.mood-melancholy .romantic-panel{grid-column:1!important}
+ .app-shell.mood-melancholy .romantic-panel{height:430px!important;min-height:430px!important;max-height:430px!important}
+}
+@media(max-width:580px){
+ .app-shell.mood-melancholy .romantic-panel{height:440px!important;min-height:440px!important;max-height:440px!important}
+}
