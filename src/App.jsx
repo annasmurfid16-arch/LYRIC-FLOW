@@ -1132,7 +1132,7 @@ export default function App() {
                 </div>
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
-mood === 'sad' ? (
+            ) : mood === 'sad' ? (
               <div className={`romantic-chat sad-room-chat ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={sadTone}>
                 {sadBackgroundClip && <>
                   <video key={sadBackgroundClip.id} className="romantic-chat-video sad-room-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
