@@ -1149,13 +1149,33 @@ export default function App() {
                     const isCurrent = absoluteIndex === activeIndex;
                     const isIncoming = absoluteIndex > 0 && absoluteIndex % 5 === 0;
                     const emotionalSentence = /(i miss you|i still love you|i'm sorry|i am sorry|i can't forget|i cannot forget|you never came|you left|goodbye|wish you were here|without you|never coming back|aku rindu|aku masih sayang|maafkan aku|aku minta maaf|tak bisa lupa|tidak bisa lupa|kau pergi|kamu pergi|selamat tinggal|tanpamu|tanpa kamu|andai kau|andai kamu|tak akan kembali|tidak akan kembali|pura-pura kuat|aku lelah|terlalu sakit)/i.test(line.text);
+                    const lyricText = line.text.toLowerCase();
+                    const codeSnippets = [
+                      { title: 'unsent-feelings.js', lines: ['if (memory === "you") {', '  feelings = "still_here";', '  message.sent = false;', '}'] },
+                      { title: 'midnight-thoughts.js', lines: ['while (night.isQuiet) {', '  thoughts.replay("us");', '  sleep = " postponed ";', '}'] },
+                      { title: 'heart-status.js', lines: ['const heart = getStatus();', 'heart.value = "missing_you";', 'heart.recovered = false;'] },
+                      { title: 'goodbye.exe', lines: ['try {', '  forget("your_voice");', '} catch (memory) {', '  keep(missing_you);', '}'] },
+                      { title: 'apology.txt', lines: ['// things I should have said', 'message = "I am sorry";', 'message.delivered = false;'] },
+                      { title: 'distance.py', lines: ['if distance > 0:', '    longing += 1', '    hope = "maybe someday"'] },
+                      { title: 'memory.cache', lines: ['CACHE["your_laugh"] = "永久";', 'cache.clear("everything");', '// except the memories'] },
+                      { title: 'moving-on.js', lines: ['const tomorrow = new Day();', 'try { let go("us"); }', 'catch { breathe(); }'] }
+                    ];
+                    const codeIndex = /sorry|maaf/i.test(lyricText) ? 4
+                      : /goodbye|selamat tinggal|pergi|left|leave/i.test(lyricText) ? 3
+                      : /miss|rindu|missing/i.test(lyricText) ? 2
+                      : /forget|lupa|memory|kenangan/i.test(lyricText) ? 6
+                      : /night|malam|midnight|sunyi/i.test(lyricText) ? 1
+                      : /distance|jauh|tanpa|without/i.test(lyricText) ? 5
+                      : /move on|ikhlas|relakan|lupakan/i.test(lyricText) ? 7
+                      : Math.abs(absoluteIndex) % codeSnippets.length;
+                    const activeCode = codeSnippets[codeIndex];
                     return (
                       <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row sad-room-chat-row ${isIncoming ? 'chat-left' : 'chat-right'} ${isCurrent ? 'chat-current' : 'chat-previous'} ${emotionalSentence ? 'sad-emotional-sentence' : ''}`}>
                         <span className="romantic-chat-bubble sad-room-chat-bubble">{line.text}</span>
                         {emotionalSentence && isCurrent && (
                           <div className="sad-code-popup" aria-label="Lyric emotion code">
-                            <div className="sad-code-popup-head"><span className="sad-code-dots">● ● ●</span><span>unsent-feelings.js</span><span>LIVE</span></div>
-                            <pre><span className="sad-code-keyword">if</span> (memory === <span className="sad-code-string">"you"</span>) {'{'}{"\n"}  feelings = <span className="sad-code-string">"still_here"</span>;{"\n"}  message.sent = <span className="sad-code-bool">false</span>;{"\n"}{'}'}</pre>
+                            <div className="sad-code-popup-head"><span className="sad-code-dots">● ● ●</span><span>{activeCode.title}</span><span>LIVE</span></div>
+                            <pre>{activeCode.lines.map((codeLine, codeLineIndex) => <span className="sad-code-line" key={codeLineIndex}>{codeLine}</span>)}</pre>
                           </div>
                         )}
                         <small className="sad-message-meta">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}{isCurrent ? ' · now' : ''}</small>
