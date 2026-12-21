@@ -615,50 +615,81 @@ export default function App() {
       setClipMessage('Pilih rentang potongan yang valid.');
       return;
     }
+    if (!window.MediaRecorder) {
+      setClipMessage('Browser ini belum mendukung pemotongan video langsung. Coba Chrome versi terbaru.');
+      return;
+    }
+
     setTrimBusy(true);
-    setClipMessage('Menyiapkan FFmpeg… pemrosesan dilakukan di browser.');
-    let ffmpeg;
+    setClipMessage('Menyiapkan pemotongan video…');
+    let video;
+    let recorder;
+    let stream;
+    let objectUrl;
     try {
-      const [{ FFmpeg }, { fetchFile, toBlobURL }] = await Promise.all([
-        import('@ffmpeg/ffmpeg'),
-        import('@ffmpeg/util'),
-      ]);
-      ffmpeg = new FFmpeg();
-      // Use the single-threaded UMD core. This build does not need a separate
-      // ffmpeg-core.worker.js; requesting that file returns 404 on the CDN.
-      const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-      const [coreURL, wasmURL] = await Promise.all([
-        toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
-        toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
-      ]);
-      await ffmpeg.load({ coreURL, wasmURL });
-      setClipMessage('Memotong video… jangan tutup tab dulu.');
-      await ffmpeg.writeFile('source.mp4', await fetchFile(trimEditor.blob));
-      const exitCode = await ffmpeg.exec([
-        '-ss', trimStart.toFixed(3),
-        '-i', 'source.mp4',
-        '-t', (trimEnd - trimStart).toFixed(3),
-        '-map', '0:v:0',
-        '-map', '0:a?',
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-crf', '23',
-        '-c:a', 'aac',
-        '-movflags', '+faststart',
-        'trimmed.mp4',
-      ]);
-      if (exitCode !== 0) throw new Error(`FFmpeg berhenti dengan kode ${exitCode}`);
-      const data = await ffmpeg.readFile('trimmed.mp4');
-      if (!data || data.length < 1024) throw new Error('Hasil potongan kosong atau terlalu kecil.');
-      const trimmedBlob = new Blob([data], { type: 'video/mp4' });
+      // Use the browser's native MediaRecorder instead of loading FFmpeg/WASM
+      // from a CDN. This avoids the failing ffmpeg-core.js worker import.
+      video = document.createElement('video');
+      video.preload = 'auto';
+      video.playsInline = true;
+      video.muted = false;
+      video.volume = 0;
+      objectUrl = URL.createObjectURL(trimEditor.blob);
+      video.src = objectUrl;
+
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error('Video sumber tidak bisa dibaca browser.'));
+      });
+
+      if (typeof video.captureStream !== 'function' && typeof video.mozCaptureStream !== 'function') {
+        throw new Error('Browser tidak mendukung captureStream. Gunakan Chrome terbaru.');
+      }
+      const capture = video.captureStream || video.mozCaptureStream;
+      video.currentTime = trimStart;
+      await new Promise((resolve, reject) => {
+        video.onseeked = resolve;
+        video.onerror = () => reject(new Error('Gagal menuju titik awal potongan.'));
+      });
+
+      stream = capture.call(video);
+      if (!stream.getVideoTracks().length) throw new Error('Stream video tidak tersedia.');
+      const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+        .find((type) => MediaRecorder.isTypeSupported(type));
+      if (!mimeType) throw new Error('Format rekaman video tidak didukung browser.');
+
+      const chunks = [];
+      recorder = new MediaRecorder(stream, { mimeType });
+      const recorded = new Promise((resolve, reject) => {
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size) chunks.push(event.data);
+        };
+        recorder.onerror = () => reject(new Error('Perekaman potongan video gagal.'));
+        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+      });
+
+      const stopAtEnd = () => {
+        if (video.currentTime >= trimEnd || video.ended) {
+          video.pause();
+          if (recorder.state !== 'inactive') recorder.stop();
+        }
+      };
+      video.addEventListener('timeupdate', stopAtEnd);
+      recorder.start(250);
+      setClipMessage('Sedang merekam bagian yang dipilih… tunggu sampai selesai.');
+      await video.play();
+      const trimmedBlob = await recorded;
+      video.removeEventListener('timeupdate', stopAtEnd);
+      if (trimmedBlob.size < 1024) throw new Error('Hasil potongan kosong. Coba rentang yang lebih panjang.');
+
       const updated = {
         ...trimEditor,
+        name: trimEditor.name.replace(/\\.(mp4|mov|m4v|webm)$/i, '') + '.webm',
         blob: trimmedBlob,
         trimStart: 0,
         trimEnd: null,
         addedAt: Date.now(),
       };
-      // Persist the replacement under the original clip ID before updating the UI.
       await saveCinematicClip(updated);
       const nextUrl = URL.createObjectURL(trimmedBlob);
       setCinematicClips((current) => current.map((item) =>
@@ -668,13 +699,20 @@ export default function App() {
         current?.id === trimEditor.id ? { ...updated, url: nextUrl } : current
       );
       setTrimEditor(null);
-      setClipMessage('Berhasil! Klip lama sudah diganti dengan hasil potongan.');
+      setClipMessage('Berhasil! Klip lama sudah diganti dengan hasil potongan WEBM.');
       window.setTimeout(() => URL.revokeObjectURL(trimEditor.url), 1500);
     } catch (error) {
       const detail = error?.message || String(error);
       setClipMessage(`Gagal mengganti klip: ${detail.slice(0, 180)}`);
     } finally {
-      if (ffmpeg) ffmpeg.terminate();
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      if (stream) stream.getTracks().forEach((track) => track.stop());
+      if (video) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       setTrimBusy(false);
     }
   };
