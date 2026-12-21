@@ -317,6 +317,9 @@ export default function App() {
       timing.until = null;
       return;
     }
+    if (timing.nextAt === null && timing.until === null && !romanticBackgroundClip) {
+      timing.nextAt = currentTime + 5 + Math.random() * 5;
+    }
 
     if (romanticBackgroundClip && timing.until !== null && currentTime >= timing.until) {
       setRomanticBackgroundClip(null);
@@ -332,8 +335,10 @@ export default function App() {
       const candidates = cinematicClips.filter((clip) =>
         clip.mood === 'romantic' && (!clip.songId || clip.songId === savedSongId)
       );
-      if (candidates.length) {
-        const clip = candidates[Math.floor(Math.random() * candidates.length)];
+      const moodFallbacks = cinematicClips.filter((clip) => clip.mood === 'romantic' && !clip.songId);
+      const availableClips = candidates.length ? candidates : moodFallbacks;
+      if (availableClips.length) {
+        const clip = availableClips[Math.floor(Math.random() * availableClips.length)];
         setRomanticBackgroundClip(clip);
         timing.until = currentTime + 8 + Math.random() * 5;
       } else {
@@ -1069,7 +1074,11 @@ export default function App() {
 
             {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /> : (
             mood === 'romantic' ? (
-              <div className="romantic-chat">
+              <div className={`romantic-chat ${romanticBackgroundClip ? 'has-cinematic-bg' : ''}`}>
+                {romanticBackgroundClip && <>
+                  <video key={romanticBackgroundClip.id} className="romantic-chat-video" src={romanticBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
+                  <div className="romantic-chat-video-shade" />
+                </>}
                 <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
                 <div className="romantic-chat-messages">
                   {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
