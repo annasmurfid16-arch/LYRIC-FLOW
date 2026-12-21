@@ -389,3 +389,99 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-romantic .romantic-panel .romantic-chat{flex:1;min-height:0}
 .app-shell.mood-romantic .romantic-panel>.cinematic-stage-video{position:absolute;inset:0;z-index:1}
 @media(max-width:700px){.music-library-list{max-height:110px}.music-library-panel{padding:11px 12px}}
+
+
+/* Unified two-column listening layout for every mood */
+.app-shell .hero{
+  display:block;
+  min-height:unset;
+  max-width:1240px;
+  padding:42px 0 24px;
+}
+.app-shell .hero-copy{max-width:680px}
+.app-shell .workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(330px,.85fr);
+  align-items:stretch;
+  gap:22px;
+  max-width:1240px;
+  margin:0 auto;
+}
+.app-shell .workspace>.player-card{
+  grid-column:1;
+  width:100%;
+  min-width:0;
+  min-height:350px;
+  align-self:start;
+  padding:24px;
+}
+.app-shell .workspace>.mood-lyrics-panel{
+  grid-column:2;
+  width:100%;
+  min-width:0;
+  height:540px;
+  min-height:540px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(20,22,29,.97),rgba(10,11,16,.99));
+  box-shadow:0 22px 65px rgba(0,0,0,.38);
+}
+.app-shell .mood-lyrics-panel .music-library-panel{width:100%}
+.app-shell .mood-lyrics-panel .romantic-chat{position:relative;inset:auto;transform:none;width:100%;max-width:none;height:auto;min-height:0;flex:1;border:0;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none}
+.app-shell .mood-lyrics-panel .romantic-chat-messages{flex:1;justify-content:flex-end;gap:14px;padding:24px 18px}
+.app-shell .mood-lyrics-panel .romantic-chat-row{max-width:88%}
+.app-shell .mood-lyrics-panel .romantic-chat-bubble{font-size:14px;line-height:1.5;padding:12px 15px}
+.app-shell .mood-lyrics-panel .romantic-chat-compose{height:44px}
+.app-shell .mood-lyrics-panel>.cinematic-stage-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center;background:#05040a;opacity:1;filter:none}
+.app-shell .mood-lyrics-panel .music-library-panel{z-index:12}
+.app-shell .mood-lyrics-panel .sad-code-panel,
+.app-shell .mood-lyrics-panel .mood-lyric-display{position:relative;z-index:3;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:26px 24px}
+.app-shell .mood-lyrics-panel .sad-code-panel{margin:20px;border:1px solid rgba(151,164,190,.2);border-radius:13px;overflow:hidden;background:linear-gradient(145deg,rgba(16,20,29,.98),rgba(10,13,20,.98));box-shadow:0 18px 50px rgba(0,0,0,.32)}
+.sad-code-panel .code-window-top{height:42px;flex:none;display:flex;align-items:center;gap:12px;padding:0 13px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:#aeb7c9;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}
+.sad-code-panel .code-window-dots{display:flex;gap:5px}
+.sad-code-panel .code-window-dots i{width:7px;height:7px;border-radius:50%;background:#e17c83}
+.sad-code-panel .code-window-dots i:nth-child(2){background:#d8b46c}
+.sad-code-panel .code-window-dots i:nth-child(3){background:#83bd9b}
+.sad-code-panel .code-window-live{margin-left:auto;color:#df929b;font-size:8px;letter-spacing:1.5px}
+.sad-code-body{display:grid;align-content:center;gap:15px;flex:1;padding:25px 20px;color:#d4d9e5;font:clamp(11px,1.15vw,14px)/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.sad-code-body .code-ln{display:inline-block;width:25px;color:#596579;user-select:none}
+.sad-code-body .code-muted{color:#bd91d8}
+.sad-code-body .code-variable{color:#83b9dc}
+.sad-code-body .code-string{color:#d9b77c}
+.sad-code-body .code-function{color:#8fc7a5}
+.sad-code-active{position:relative;padding:12px 10px;border-left:2px solid #d77f8c;background:rgba(215,127,140,.08);color:#f0c4ca}
+.sad-code-comment{color:#758297;font-size:10px}
+.sad-code-placeholder{color:#d8b77e}
+.sad-code-footer{display:flex;justify-content:space-between;gap:8px;padding:11px 14px;border-top:1px solid rgba(255,255,255,.07);color:#8290a5;font:9px ui-monospace,SFMono-Regular,Consolas,monospace}
+.sad-code-footer span:first-child{color:#8fbea0}
+.sad-code-panel .code-cursor{display:inline-block;width:7px;height:15px;margin-left:4px;vertical-align:middle;background:#d77f8c;animation:codeBlink 1s steps(2,start) infinite}
+@keyframes codeBlink{to{visibility:hidden}}
+.mood-lyric-display{align-items:center;text-align:center;gap:22px}
+.mood-lyric-display-nostalgic{background:radial-gradient(ellipse at center,rgba(129,111,180,.12),transparent 70%)}
+.mood-lyric-display-hopeful{background:radial-gradient(ellipse at center,rgba(111,177,157,.12),transparent 70%)}
+.mood-lyric-kicker{color:var(--accent);font-size:8px;font-weight:700;letter-spacing:2px}
+.mood-lyric-lines{width:100%;display:grid;gap:17px;align-content:center}
+.mood-lyric-lines p{margin:0;color:#8e929e;font-size:clamp(13px,1.3vw,17px);line-height:1.5;transition:all .4s}
+.mood-lyric-lines p.is-active{color:#f4eff2;font-size:clamp(17px,1.8vw,23px);font-weight:650;text-shadow:0 0 24px rgba(255,255,255,.12)}
+.mood-lyric-lines p.is-previous{opacity:.58}
+.mood-lyric-lines .mood-lyric-empty{color:#92909c;font-size:12px}
+.mood-lyric-foot{color:#9a909b;font-size:9px;letter-spacing:.5px}
+.app-shell.mood-sad .mood-lyrics-panel{border-color:rgba(151,164,190,.24);background:linear-gradient(160deg,#171b25,#0c0f17)}
+.app-shell.mood-nostalgic .mood-lyrics-panel{border-color:rgba(175,157,220,.28);background:linear-gradient(160deg,#211c2d,#100f19)}
+.app-shell.mood-hopeful .mood-lyrics-panel{border-color:rgba(133,201,173,.25);background:linear-gradient(160deg,#172923,#0d1717)}
+@media(max-width:900px){
+ .app-shell .workspace{grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:14px}
+ .app-shell .mood-lyrics-panel{height:500px;min-height:500px}
+}
+@media(max-width:700px){
+ .app-shell .hero{padding:32px 0 20px}
+ .app-shell .workspace{grid-template-columns:minmax(0,1fr)}
+ .app-shell .workspace>.player-card,.app-shell .workspace>.mood-lyrics-panel{grid-column:1}
+ .app-shell .mood-lyrics-panel{height:470px;min-height:470px}
+}
