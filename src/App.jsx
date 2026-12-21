@@ -1,6 +1,6 @@
 import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Repeat, Repeat1, ListMusic, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
+import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, AppWindow, Mic2, Pause, Play, SkipBack, SkipForward, Repeat, Repeat1, ListMusic, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
 
 const demoLyrics = [
   { time: 0, text: 'Let the night carry us away' },
@@ -1036,6 +1036,31 @@ export default function App() {
 
   const currentMood = moods.find((item) => item.id === mood) || moods[0];
 
+  useEffect(() => {
+    const desktop = window.lyricFlowDesktop;
+    if (!desktop) return undefined;
+    const activeLyric = activeIndex >= 0 ? lyrics[activeIndex]?.text : '';
+    desktop.send('lyricflow:state', {
+      title: trackTitle || (file?.name || '').replace(/\\.[^/.]+$/, ''),
+      artist: trackArtist,
+      lyric: activeLyric,
+      currentTime,
+      duration,
+      playing,
+      mood,
+    });
+  }, [activeIndex, lyrics, trackTitle, trackArtist, file, currentTime, duration, playing, mood]);
+
+  useEffect(() => {
+    const desktop = window.lyricFlowDesktop;
+    if (!desktop) return undefined;
+    return desktop.onCommand((command) => {
+      if (command?.type === 'toggle-play') togglePlay();
+      if (command?.type === 'next') skipToNextTrack();
+      if (command?.type === 'previous') returnToPreviousTrack();
+    });
+  }, [togglePlay, skipToNextTrack, returnToPreviousTrack]);
+
   return (
     <main className={`app-shell ${currentMood.className} ${isFullscreen ? 'fullscreen-mode' : ''}`}>
       <div className="ambient ambient-one" />
@@ -1043,7 +1068,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark"><Waves size={19} /></span><span>LYRIC<span className="brand-light">FLOW</span></span></a>
         <div className="topbar-center"><span className="live-dot" /> A SPACE TO FEEL THE MUSIC</div>
-        <button className="icon-button top-action" onClick={openFullscreen} aria-label="Toggle fullscreen"><Maximize2 size={17} /></button>
+        <button className="icon-button top-action" onClick={() => window.lyricFlowDesktop?.send('lyricflow:command', { type: 'expand' })} aria-label="Open floating player" title="Open Floating Window"><AppWindow size={17} /></button><button className="icon-button top-action" onClick={openFullscreen} aria-label="Toggle fullscreen"><Maximize2 size={17} /></button>
       </header>
 
       <section className="hero">
