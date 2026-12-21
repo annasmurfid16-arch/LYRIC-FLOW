@@ -964,3 +964,10 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
  }
  .app-shell.mood-hiphop .hiphop-stage{padding:40px 18px 44px}
 }
+
+
+/* Queue transport controls */
+.transport .loop-control{width:34px;height:34px;flex:none;border-radius:50%;color:#9993a5}
+.transport .loop-control.is-active{color:#d5b5ff;background:rgba(180,140,255,.13);box-shadow:0 0 0 1px rgba(180,140,255,.22)}
+.queue-hint{display:flex;align-items:center;gap:7px;margin:9px 0 0 2px;color:#827b8c;font-size:9px;letter-spacing:1.25px;font-weight:700}
+.queue-loop-label{margin-left:auto;color:#b9a0db}
