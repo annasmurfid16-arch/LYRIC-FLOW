@@ -18,8 +18,7 @@ const demoLyrics = [
 const moods = [
   { id: 'romantic', label: 'Romantic', note: 'Warm moments and togetherness', className: 'mood-romantic' },
   { id: 'sad', label: 'Sad', note: 'Loneliness, rain and heartbreak', className: 'mood-melancholy' },
-  { id: 'nostalgic', label: 'Nostalgic', note: 'Memories and moments from the past', className: 'mood-dreamy' },
-  { id: 'hopeful', label: 'Hopeful', note: 'New beginnings and brighter days', className: 'mood-electric' },
+  { id: 'hiphop', label: 'Hip-Hop', note: 'Bold words, rhythm and raw energy', className: 'mood-hiphop' },
 ];
 
 function formatTime(value) {
@@ -949,24 +948,6 @@ export default function App() {
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
         <div className="mood-right-column">
-          <div className="music-library-panel">
-            <div className="music-library-heading">
-              <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
-              <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
-            </div>
-            {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : librarySongs.length === 0 ? (
-              <p className="music-library-empty">Belum ada lagu tersimpan. Tambahkan lagu, cocokkan liriknya, lalu tekan “Simpan ke Library”.</p>
-            ) : (
-              <div className="music-library-list">
-                {librarySongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
-                  <button type="button" className="music-library-play" onClick={() => playLibrarySong(song)} aria-label={`Play ${song.title}`}><Play size={13} fill="currentColor" /></button>
-                  <button type="button" className="music-library-track" onClick={() => playLibrarySong(song)}><strong>{song.title}</strong><small>{song.artist || 'Unknown artist'} · {song.lyrics?.length || 0} lyric lines</small></button>
-                  <button type="button" className="music-library-remove" onClick={() => removeLibrarySong(song.id)} aria-label={`Remove ${song.title}`}>×</button>
-                </div>)}
-              </div>
-            )}
-            {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
-          </div>
           <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
 
             {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /> : (
@@ -1007,6 +988,16 @@ export default function App() {
                 </div>
                 <div className="sad-code-footer"><span>● compiling memories</span><span>{activeIndex >= 0 ? `line ${String(activeIndex + 1).padStart(2,'0')} / ${String(lyrics.length).padStart(2,'0')}` : 'waiting for input'}</span></div>
               </div>
+            ) : mood === 'hiphop' ? (
+              <div className="hiphop-stage">
+                <span className="hiphop-kicker">NOW SPITTING · {formatTime(currentTime)}</span>
+                <div key={activeIndex} className={`hiphop-lyric-line hiphop-layout-${Math.abs(activeIndex) % 5}`}>
+                  {activeIndex >= 0 ? lyrics[activeIndex].text.split(/\\s+/).map((word, wordIndex) => (
+                    <span key={wordIndex} className={`hiphop-word hiphop-word-${(wordIndex + Math.abs(activeIndex)) % 4}`} style={{ '--word-delay': `${wordIndex * 0.075}s` }}>{word}</span>
+                  )) : <span className="hiphop-waiting">LET THE BEAT SPEAK</span>}
+                </div>
+                <span className="hiphop-progress">{activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '00'} / {String(lyrics.length).padStart(2, '0')}</span>
+              </div>
             ) : (
               <div className={`mood-lyric-display mood-lyric-display-${mood}`}>
                 <span className="mood-lyric-kicker">{mood === 'nostalgic' ? 'A MEMORY FROM THE PAST' : 'A NEW BEGINNING'}</span>
@@ -1019,6 +1010,24 @@ export default function App() {
               </div>
             )
           )}
+          </div>
+          <div className="music-library-panel">
+            <div className="music-library-heading">
+              <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
+              <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
+            </div>
+            {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : librarySongs.length === 0 ? (
+              <p className="music-library-empty">Belum ada lagu tersimpan. Tambahkan lagu, cocokkan liriknya, lalu tekan “Simpan ke Library”.</p>
+            ) : (
+              <div className="music-library-list">
+                {librarySongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
+                  <button type="button" className="music-library-play" onClick={() => playLibrarySong(song)} aria-label={`Play ${song.title}`}><Play size={13} fill="currentColor" /></button>
+                  <button type="button" className="music-library-track" onClick={() => playLibrarySong(song)}><strong>{song.title}</strong><small>{song.artist || 'Unknown artist'} · {song.lyrics?.length || 0} lyric lines</small></button>
+                  <button type="button" className="music-library-remove" onClick={() => removeLibrarySong(song.id)} aria-label={`Remove ${song.title}`}>×</button>
+                </div>)}
+              </div>
+            )}
+            {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
           </div>
         </div>
 
