@@ -1824,3 +1824,5 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 @media(max-width:580px){
   .app-shell.mood-melancholy .sad-code-popup{width:min(220px,92%)}
 }
+
+.app-shell.mood-melancholy .sad-code-popup pre .sad-code-line{display:block;min-height:1.65em}
