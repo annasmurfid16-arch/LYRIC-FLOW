@@ -1094,7 +1094,7 @@ export default function App() {
         <div className="mood-right-column">
           <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
 
-            {cinematicScene ? <div className="cinematic-frame-stage"><video ref={cinematicVideoRef} className="cinematic-frame-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /></div> : (
+            {cinematicScene && mood !== 'sad' && mood !== 'romantic' ? <div className="cinematic-frame-stage"><video ref={cinematicVideoRef} className="cinematic-frame-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /></div> : (
             mood === 'romantic' ? (
               <div className={`romantic-chat ${romanticBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={romanticScene}>
                 {romanticBackgroundClip && <>
@@ -1167,7 +1167,7 @@ export default function App() {
                   }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
                 </div>
                 <div className="sad-tone-picker" aria-label="Choose Sad cinematic tone">
-                  <span>TONE</span>
+                  <span>SCENE</span>
                   {['auto', 'rainy', 'sunset', 'midnight', 'dreamy'].map((tone) => (
                     <button type="button" key={tone} className={sadTone === tone ? 'is-active' : ''} onClick={() => setSadTone(tone)}>{({ auto: 'Auto', rainy: 'Rain', sunset: 'Sunset', midnight: 'City', dreamy: 'Dreamy' })[tone]}</button>
                   ))}
