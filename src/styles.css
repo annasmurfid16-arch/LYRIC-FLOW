@@ -836,3 +836,77 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 @media(max-width:700px){
  .app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{height:470px;min-height:470px;max-height:470px}
 }
+
+
+/* Hip-Hop lyric choreography: cycle through several distinct motion treatments. */
+.hiphop-lyric-line{perspective:900px}
+.hiphop-style-0 .hiphop-word{
+  animation-name:hiphopWordPunch;
+  animation-duration:.62s;
+  animation-timing-function:cubic-bezier(.12,.9,.2,1.2);
+}
+.hiphop-style-1 .hiphop-word{
+  animation-name:hiphopSplitScatter;
+  animation-duration:.72s;
+  animation-timing-function:cubic-bezier(.16,.85,.22,1);
+}
+.hiphop-style-2 .hiphop-word{
+  animation-name:hiphopGlitchIn;
+  animation-duration:.58s;
+  animation-timing-function:steps(1,end);
+}
+.hiphop-style-3 .hiphop-word{
+  animation-name:hiphopDepthDrop;
+  animation-duration:.78s;
+  animation-timing-function:cubic-bezier(.18,.8,.22,1);
+}
+.hiphop-style-4 .hiphop-word{
+  animation-name:hiphopBounceShake;
+  animation-duration:.82s;
+  animation-timing-function:cubic-bezier(.2,.85,.25,1.15);
+}
+@keyframes hiphopWordPunch{
+  0%{opacity:0;transform:translateY(58px) scale(.25) rotate(-10deg);filter:blur(12px)}
+  58%{opacity:1;transform:translateY(-8px) scale(1.24) rotate(2deg);filter:blur(0)}
+  78%{transform:translateY(2px) scale(.94)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes hiphopSplitScatter{
+  0%{opacity:0;transform:translateX(calc((var(--word-index,1) - 2)*48px)) translateY(24px) rotate(12deg) scale(.7);filter:blur(7px)}
+  58%{opacity:1;transform:translateX(0) translateY(-5px) rotate(-2deg) scale(1.12);filter:blur(0)}
+  100%{opacity:1;transform:translate(0) scale(1);filter:blur(0)}
+}
+.hiphop-style-1 .hiphop-word:nth-child(even){animation-name:hiphopScatterLeft}
+@keyframes hiphopScatterLeft{
+  0%{opacity:0;transform:translateX(-65px) translateY(22px) rotate(-12deg) scale(.65);filter:blur(8px)}
+  60%{opacity:1;transform:translateX(5px) translateY(-5px) rotate(2deg) scale(1.12);filter:blur(0)}
+  100%{opacity:1;transform:translate(0) scale(1);filter:blur(0)}
+}
+@keyframes hiphopGlitchIn{
+  0%{opacity:0;transform:translate(18px,-12px) skewX(18deg) scale(1.18);filter:blur(5px);text-shadow:-7px 0 #f44,7px 0 #4ff}
+  18%{opacity:1;transform:translate(-5px,3px) skewX(-12deg);text-shadow:5px 0 #f44,-5px 0 #4ff}
+  32%{transform:translate(4px,-2px) skewX(8deg);text-shadow:-3px 0 #f44,3px 0 #4ff}
+  48%{transform:translate(0) skewX(0);text-shadow:0 0 22px rgba(255,255,255,.3)}
+  100%{opacity:1;transform:translate(0);filter:blur(0);text-shadow:0 0 18px rgba(255,255,255,.22)}
+}
+@keyframes hiphopDepthDrop{
+  0%{opacity:0;transform:translateZ(-420px) rotateX(68deg) translateY(-45px) scale(.5);filter:blur(10px)}
+  62%{opacity:1;transform:translateZ(65px) rotateX(-8deg) translateY(4px) scale(1.18);filter:blur(0)}
+  100%{opacity:1;transform:translateZ(0) rotateX(0) translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes hiphopBounceShake{
+  0%{opacity:0;transform:translateY(-46px) scale(.55) rotate(5deg)}
+  48%{opacity:1;transform:translateY(8px) scale(1.18) rotate(-2deg)}
+  62%{transform:translateY(-5px) scale(.96) rotate(1deg)}
+  76%{transform:translateY(3px) scale(1.04) rotate(-.5deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+.hiphop-style-2 .hiphop-word:nth-child(3n){animation-delay:calc(var(--word-delay,0s) + .04s)}
+.hiphop-style-3 .hiphop-word:nth-child(odd){transform-origin:50% 100%}
+.hiphop-style-4 .hiphop-word{filter:drop-shadow(0 5px 0 rgba(255,255,255,.12))}
+.hiphop-echo{transition:transform .08s linear,opacity .2s ease}
+@media(prefers-reduced-motion:reduce){
+ .hiphop-style-0 .hiphop-word,.hiphop-style-1 .hiphop-word,.hiphop-style-2 .hiphop-word,.hiphop-style-3 .hiphop-word,.hiphop-style-4 .hiphop-word{
+  animation:none!important;opacity:1;filter:none;transform:none
+ }
+}
