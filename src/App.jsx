@@ -156,6 +156,8 @@ export default function App() {
   const lastCinematicGapRef = useRef(null);
   const [cinematicScene, setCinematicScene] = useState(null);
   const [romanticClip, setRomanticClip] = useState(null);
+  const [romanticBackgroundClip, setRomanticBackgroundClip] = useState(null);
+  const romanticBackgroundTimingRef = useRef({ nextAt: null, until: null });
   const lastRomanticSwitchRef = useRef(-1);
   const [lyricSpot, setLyricSpot] = useState({ left: '50%', top: '82%' });
   const [cinematicClips, setCinematicClips] = useState([]);
@@ -308,7 +310,40 @@ export default function App() {
 
 
   useEffect(() => {
-    if (!playing || !duration || !lyrics.length) {
+    const timing = romanticBackgroundTimingRef.current;
+    if (mood !== 'romantic' || !playing || !duration) {
+      setRomanticBackgroundClip(null);
+      timing.nextAt = null;
+      timing.until = null;
+      return;
+    }
+
+    if (romanticBackgroundClip && timing.until !== null && currentTime >= timing.until) {
+      setRomanticBackgroundClip(null);
+      timing.until = null;
+      timing.nextAt = currentTime + 22 + Math.random() * 20;
+      return;
+    }
+
+    if (!romanticBackgroundClip && timing.nextAt === null) {
+      timing.nextAt = currentTime + 8 + Math.random() * 12;
+    }
+    if (!romanticBackgroundClip && currentTime >= timing.nextAt) {
+      const candidates = cinematicClips.filter((clip) =>
+        clip.mood === 'romantic' && (!clip.songId || clip.songId === savedSongId)
+      );
+      if (candidates.length) {
+        const clip = candidates[Math.floor(Math.random() * candidates.length)];
+        setRomanticBackgroundClip(clip);
+        timing.until = currentTime + 8 + Math.random() * 5;
+      } else {
+        timing.nextAt = currentTime + 20;
+      }
+    }
+  }, [currentTime, playing, duration, mood, cinematicClips, savedSongId, romanticBackgroundClip]);
+
+  useEffect(() => {
+    if (mood === 'romantic' || !playing || !duration || !lyrics.length) {
       setCinematicScene(null);
       lastCinematicGapRef.current = null;
       return;
