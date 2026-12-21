@@ -1344,3 +1344,28 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-sad .sad-romantic-chat[data-scene="auto"] .romantic-chat-video{filter:saturate(.58) brightness(.38)}
 .app-shell.mood-sad .sad-romantic-chat .sad-tone-picker{background:rgba(7,14,25,.62);backdrop-filter:blur(12px)}
 .app-shell.mood-sad .sad-romantic-chat .sad-chat-footer{background:rgba(7,14,25,.48);backdrop-filter:blur(12px)}
+
+
+/* Sad room is visible from first render, even before the first lyric arrives. */
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{display:flex;min-height:540px}
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel>.sad-romantic-chat{
+  display:flex;flex:1 1 auto;min-height:460px;width:100%;height:100%;
+  align-self:stretch;box-sizing:border-box;
+}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-messages{
+  display:flex;flex:1 1 auto;min-height:0;justify-content:flex-end;
+  overflow:hidden;padding:22px 18px 16px;
+}
+.app-shell.mood-sad .sad-chat-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;margin:auto;text-align:center;color:rgba(191,207,226,.7);
+}
+.app-shell.mood-sad .sad-empty-mark{
+  display:grid;place-items:center;width:42px;height:42px;margin-bottom:5px;
+  border:1px solid rgba(163,187,215,.22);border-radius:50%;
+  background:rgba(126,153,190,.1);color:#aebfd7;font-size:21px;
+}
+.app-shell.mood-sad .sad-chat-empty strong{font-size:9px;letter-spacing:1.8px;color:#c4d0e1}
+.app-shell.mood-sad .sad-chat-empty>span:not(.sad-empty-mark){font-size:12px}
+.app-shell.mood-sad .sad-chat-empty small{font-size:9px;color:rgba(169,188,213,.55)}
+.app-shell.mood-sad .sad-chat-row{animation:sadMessageIn .42s ease both}
