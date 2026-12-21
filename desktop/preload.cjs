@@ -1,0 +1,22 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('lyricFlowDesktop', {
+  send: (channel, payload) => {
+    if (channel === 'lyricflow:state' || channel === 'lyricflow:command') ipcRenderer.send(channel, payload);
+  },
+  onState: (callback) => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on('lyricflow:state', listener);
+    return () => ipcRenderer.removeListener('lyricflow:state', listener);
+  },
+  onCommand: (callback) => {
+    const listener = (_event, command) => callback(command);
+    ipcRenderer.on('lyricflow:command', listener);
+    return () => ipcRenderer.removeListener('lyricflow:command', listener);
+  },
+  onDisplayMode: (callback) => {
+    const listener = (_event, mode) => callback(mode);
+    ipcRenderer.on('lyricflow:display-mode', listener);
+    return () => ipcRenderer.removeListener('lyricflow:display-mode', listener);
+  }
+});
