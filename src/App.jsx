@@ -1120,10 +1120,23 @@ export default function App() {
                     const absoluteIndex = Math.max(0, activeIndex - 4) + index;
                     const isCurrent = absoluteIndex === activeIndex;
                     const isIncoming = absoluteIndex % 5 === 0 && absoluteIndex !== 0;
-                    const emotionalTerms = ['tak lagi', 'tidak lagi', 'tanpa kamu', 'pergi', 'kehilangan', 'kecewa', 'ditinggalkan', 'berpisah', 'menyerah', 'terluka', 'menangis', 'sendiri', 'kesepian', 'hancur', 'kosong', 'rindu', 'maaf', 'lupakan', 'melupakan', 'hilang', 'berakhir', 'terakhir', 'menunggu', 'janji', 'sakit', 'lelah', 'patah', 'takut', 'gagal'];
-                    const parts = line.text.split(/(\\b(?:tak lagi|tidak lagi|tanpa kamu|pergi|kehilangan|kecewa|ditinggalkan|berpisah|menyerah|terluka|menangis|sendiri|kesepian|hancur|kosong|rindu|maaf|lupakan|melupakan|hilang|berakhir|terakhir|menunggu|janji|sakit|lelah|patah|takut|gagal)\\b)/gi);
+                    const sadSentencePatterns = [
+                      /aku masih menunggu/i, /tak ada lagi/i, /takkan kembali/i, /tidak akan kembali/i,
+                      /tanpa dirimu/i, /tanpa kamu/i, /kau .* pergi/i, /kamu .* pergi/i,
+                      /semua .* berubah/i, /kita .* berakhir/i, /bukan .* lagi/i,
+                      /tak bisa .* lupa/i, /tidak bisa .* lupa/i, /sulit .* melupakan/i,
+                      /masih .* berharap/i, /berharap .* kembali/i, /rindu .* yang/i,
+                      /tak .* bersama/i, /tidak .* bersama/i, /sendiri .* lagi/i,
+                      /aku .* kehilangan/i, /hati .* hancur/i, /janji .* tinggal/i,
+                      /maaf .* terlambat/i, /semuanya .* sia-sia/i, /nothing .* left/i,
+                      /you .* left/i, /can't .* forget/i, /never .* coming back/i,
+                      /i still .* miss/i, /we used to/i, /you were .* home/i
+                    ];
+                    const isEmotionalSentence = sadSentencePatterns.some((pattern) => pattern.test(line.text)) ||
+                      /^(aku|ku|kita|diriku).*(sendiri|kehilangan|terluka|hancur|menangis|ditinggalkan|dilupakan|tak sanggup|tak mampu)/i.test(line.text) ||
+                      /^(i|we).*(alone|broken|lost you|miss you|left behind|not enough)/i.test(line.text);
                     return <div key={line.time + '-' + absoluteIndex} className={`sad-chat-row ${isIncoming ? 'sad-chat-incoming' : 'sad-chat-outgoing'} ${isCurrent ? 'is-current' : 'is-previous'}`}>
-                      <span className="sad-chat-bubble">{parts.map((part, partIndex) => <React.Fragment key={partIndex}>{emotionalTerms.includes(part.toLowerCase()) ? <em className="sad-pain-word">{part}</em> : part}</React.Fragment>)}</span>
+                      <span className={`sad-chat-bubble ${isEmotionalSentence ? 'sad-emotional-sentence' : ''}`}>{line.text}</span>
                       <small className="sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
                     </div>;
                   }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
