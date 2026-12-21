@@ -1793,3 +1793,34 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-melancholy .sad-room-chat-video-shade{
   background:linear-gradient(180deg,rgba(5,12,22,.45),rgba(5,12,22,.26) 48%,rgba(5,12,22,.72))!important;
 }
+
+
+/* THE UNSENT ROOM — tiny code note for highlighted active lyrics */
+.app-shell.mood-melancholy .sad-code-popup{
+  align-self:flex-start;width:min(238px,88%);margin-top:5px;padding:9px 11px 10px;
+  border:1px solid rgba(153,174,204,.24);border-radius:9px;
+  background:linear-gradient(145deg,rgba(10,18,31,.96),rgba(17,27,43,.94));
+  box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);
+  animation:sadCodeAppear .28s ease-out both;backdrop-filter:blur(10px);
+}
+.app-shell.mood-melancholy .sad-code-popup-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid rgba(157,177,204,.13);
+  color:#91a6c1;font:8px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.35px;
+}
+.app-shell.mood-melancholy .sad-code-dots{color:#7187a4;letter-spacing:1px}
+.app-shell.mood-melancholy .sad-code-popup-head>span:last-child{color:#9bb7a9;font-size:7px}
+.app-shell.mood-melancholy .sad-code-popup pre{
+  margin:0;white-space:pre-wrap;color:#c2cedd;
+  font:9px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.app-shell.mood-melancholy .sad-code-keyword{color:#b8a6dc}
+.app-shell.mood-melancholy .sad-code-string{color:#d5b6c9}
+.app-shell.mood-melancholy .sad-code-bool{color:#91b7c7}
+@keyframes sadCodeAppear{
+  from{opacity:0;transform:translateY(5px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(max-width:580px){
+  .app-shell.mood-melancholy .sad-code-popup{width:min(220px,92%)}
+}
