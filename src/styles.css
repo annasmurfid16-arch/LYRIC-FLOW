@@ -1493,3 +1493,53 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-sad .sad-romantic-chat[data-tone="midnight"] .sad-chat-video{filter:grayscale(.15) saturate(.42) brightness(.28) hue-rotate(22deg)!important}
 .app-shell.mood-sad .sad-romantic-chat[data-tone="dreamy"] .sad-chat-video{filter:saturate(.56) brightness(.56) hue-rotate(-14deg) blur(.4px)!important}
 .app-shell.mood-sad .sad-romantic-chat[data-tone="auto"] .sad-chat-video{filter:saturate(.58) brightness(.43) contrast(1.04)!important}
+
+
+/* Rebuild Sad with Romantic's exact room geometry and background-video layers. */
+.app-shell.mood-sad .sad-romantic-chat{
+  display:flex!important;flex-direction:column!important;position:relative!important;
+  isolation:isolate!important;overflow:hidden!important;width:100%!important;
+  height:100%!important;min-height:540px!important;max-height:none!important;
+  border:1px solid rgba(126,157,194,.34)!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#101c2d,#080f1b)!important;
+}
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{
+  display:flex!important;flex-direction:column!important;min-height:540px!important;
+  height:auto!important;max-height:none!important;
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video.sad-chat-video{
+  position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;object-fit:cover!important;object-position:center!important;
+  opacity:.72!important;border-radius:0!important;pointer-events:none!important;
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video-shade.sad-chat-video-shade{
+  position:absolute!important;inset:0!important;z-index:1!important;border-radius:0!important;
+  pointer-events:none!important;background:linear-gradient(90deg,rgba(5,13,24,.68),rgba(5,13,24,.3) 50%,rgba(5,13,24,.68)),
+  linear-gradient(0deg,rgba(5,13,24,.72),rgba(5,13,24,.12) 48%,rgba(5,13,24,.48))!important;
+}
+.app-shell.mood-sad .sad-romantic-chat .sad-video-frame{
+  position:absolute!important;inset:9px!important;z-index:2!important;pointer-events:none!important;
+  border:1px solid rgba(202,218,238,.38)!important;border-radius:12px!important;
+  box-shadow:inset 0 0 32px rgba(3,9,17,.3),0 0 0 1px rgba(3,9,17,.35)!important;
+}
+.app-shell.mood-sad .sad-romantic-chat>.romantic-chat-top,
+.app-shell.mood-sad .sad-romantic-chat>.romantic-chat-messages,
+.app-shell.mood-sad .sad-romantic-chat>.romantic-scene-picker,
+.app-shell.mood-sad .sad-romantic-chat>.romantic-chat-compose{position:relative!important;z-index:3!important}
+.app-shell.mood-sad .sad-romantic-chat>.romantic-chat-messages{
+  display:flex!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;background:transparent!important;
+}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-row{max-width:88%;gap:4px}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-bubble{
+  background:rgba(34,49,68,.84)!important;color:#e1e8f1!important;
+  border:1px solid rgba(179,198,220,.18)!important;backdrop-filter:blur(9px);
+}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-outgoing .sad-chat-bubble{background:rgba(35,61,87,.84)!important}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-incoming .sad-chat-bubble{background:rgba(50,57,70,.86)!important}
+.app-shell.mood-sad .sad-romantic-chat .sad-emotional-sentence{
+  border-color:rgba(194,210,231,.64)!important;background:linear-gradient(135deg,rgba(83,99,125,.94),rgba(43,58,80,.94))!important;
+  box-shadow:0 0 20px rgba(134,157,191,.22)!important;
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-scene-picker{position:relative!important;z-index:3!important;background:rgba(7,14,25,.72)!important;backdrop-filter:blur(12px)}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-compose{position:relative!important;z-index:3!important;background:rgba(7,14,25,.62)!important}
+@media(max-width:700px){.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel,.app-shell.mood-sad .sad-romantic-chat{min-height:480px!important}}
