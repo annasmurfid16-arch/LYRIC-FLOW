@@ -624,11 +624,13 @@ export default function App() {
         import('@ffmpeg/util'),
       ]);
       ffmpeg = new FFmpeg();
-      const base = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
-      await ffmpeg.load({
-        coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
-        wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
-      });
+      const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+      const [coreURL, wasmURL, workerURL] = await Promise.all([
+        toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+        toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
+        toBlobURL(`${base}/ffmpeg-core.worker.js`, 'text/javascript'),
+      ]);
+      await ffmpeg.load({ coreURL, wasmURL, workerURL });
       setClipMessage('Memotong video… jangan tutup tab dulu.');
       await ffmpeg.writeFile('source.mp4', await fetchFile(trimEditor.blob));
       const exitCode = await ffmpeg.exec([
