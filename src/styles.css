@@ -1719,3 +1719,77 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 @media(max-width:580px){
  .app-shell.mood-melancholy .romantic-panel{height:440px!important;min-height:440px!important;max-height:440px!important}
 }
+
+ 
+/* THE UNSENT ROOM — Sad visual identity only; keep the shared Romantic panel geometry untouched. */
+.app-shell.mood-melancholy .sad-room-chat-top{
+  background:linear-gradient(90deg,rgba(8,17,30,.72),rgba(13,25,42,.52))!important;
+  border-bottom:1px solid rgba(154,177,204,.16)!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-top .chat-avatar{
+  color:#b8c9df!important;background:rgba(117,145,178,.17)!important;
+  box-shadow:0 0 22px rgba(100,132,170,.12)!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-top strong{
+  color:#e1e8f1!important;letter-spacing:1.15px!important;font-size:10px!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-top small,
+.app-shell.mood-melancholy .sad-room-chat-top .chat-live{
+  color:#91a8c2!important;letter-spacing:.8px!important;font-size:9px!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-messages{
+  background:linear-gradient(180deg,rgba(9,18,31,.12),rgba(7,14,25,.2))!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-row{
+  max-width:88%!important;gap:4px!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-row.chat-left{align-self:flex-start!important}
+.app-shell.mood-melancholy .sad-room-chat-row.chat-right{align-self:flex-end!important}
+.app-shell.mood-melancholy .sad-room-chat-bubble{
+  color:#dce5ef!important;background:rgba(46,59,76,.88)!important;
+  border:1px solid rgba(157,177,201,.18)!important;border-radius:15px 15px 15px 5px!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16)!important;backdrop-filter:blur(10px)!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-row.chat-right .sad-room-chat-bubble{
+  background:linear-gradient(145deg,rgba(35,64,91,.94),rgba(27,48,70,.94))!important;
+  border-color:rgba(133,164,197,.22)!important;border-radius:15px 15px 5px 15px!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-row.chat-current .sad-room-chat-bubble{
+  border-color:rgba(153,184,216,.48)!important;
+  box-shadow:0 0 0 1px rgba(125,160,197,.12),0 0 22px rgba(95,132,174,.17)!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-row.sad-emotional-sentence .sad-room-chat-bubble{
+  background:linear-gradient(135deg,rgba(71,78,101,.96),rgba(43,58,80,.96))!important;
+  border-color:rgba(183,170,207,.56)!important;
+  box-shadow:0 0 22px rgba(142,135,176,.18)!important;
+  color:#f0eafa!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-row.sad-emotional-sentence.chat-current .sad-room-chat-bubble{
+  border-color:rgba(204,190,229,.82)!important;
+  box-shadow:0 0 0 1px rgba(204,190,229,.16),0 0 28px rgba(154,145,194,.28)!important;
+}
+.app-shell.mood-melancholy .sad-message-meta{
+  color:rgba(166,185,207,.72)!important;font-size:8px!important;letter-spacing:.2px!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-empty{color:#aebed1!important}
+.app-shell.mood-melancholy .sad-room-scene-picker{
+  background:rgba(7,14,25,.78)!important;border-top:1px solid rgba(150,174,203,.14)!important;
+  border-bottom:1px solid rgba(150,174,203,.14)!important;
+}
+.app-shell.mood-melancholy .sad-room-scene-picker>span{color:#9fb2c9!important}
+.app-shell.mood-melancholy .sad-room-scene-picker button{
+  border-color:rgba(148,169,195,.2)!important;color:#b8c7d9!important;background:rgba(255,255,255,.035)!important;
+}
+.app-shell.mood-melancholy .sad-room-scene-picker button.is-active{
+  color:#e7edf6!important;border-color:rgba(165,188,216,.58)!important;background:rgba(104,132,168,.22)!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-compose{
+  color:#9dafc6!important;background:rgba(7,14,25,.72)!important;
+  border-top:1px solid rgba(150,174,203,.14)!important;
+}
+.app-shell.mood-melancholy .sad-room-chat-compose span:first-child{color:#a8bdd5!important}
+.app-shell.mood-melancholy .sad-room-chat-compose span:last-child{font-size:8px!important;letter-spacing:.5px!important}
+.app-shell.mood-melancholy .sad-room-chat-video{filter:grayscale(.24) saturate(.56) brightness(.46)!important}
+.app-shell.mood-melancholy .sad-room-chat-video-shade{
+  background:linear-gradient(180deg,rgba(5,12,22,.45),rgba(5,12,22,.26) 48%,rgba(5,12,22,.72))!important;
+}
