@@ -187,3 +187,17 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .chat-seen{font-size:8px;color:#a99a98;margin:4px 5px 0}.romantic-chat-empty{color:#a99a98;text-align:center;font-size:11px;padding:15px}.romantic-chat-compose{height:37px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-top:1px solid rgba(255,255,255,.07);color:#9c8d8b;font-size:9px}.romantic-chat-compose span:first-child,.romantic-chat-compose span:last-child{color:#e9b98f;font-size:14px}
 @keyframes chatBubbleIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:580px){.romantic-chat{width:96%;height:270px}.romantic-chat-bubble{font-size:11px;padding:8px 10px}}
+
+/* Dedicated chat presentation for Romantic mode */
+.visual-stage.romantic-chat-mode{isolation:isolate;background:radial-gradient(ellipse at center,rgba(211,133,74,.13),transparent 68%)}
+.visual-stage.romantic-chat-mode:before{display:none}
+.visual-stage.romantic-chat-mode>:not(.romantic-chat):not(.cinematic-stage-video){display:none!important}
+.visual-stage.romantic-chat-mode>.cinematic-stage-video{z-index:1;opacity:.28;filter:brightness(.55) blur(1px)}
+.visual-stage.romantic-chat-mode .romantic-chat{z-index:10;left:50%;top:50%;width:min(440px,96%);height:300px;transform:translate(-50%,-50%);display:flex!important;background:rgba(23,17,20,.96);border:1px solid rgba(243,189,142,.42);box-shadow:0 22px 70px rgba(0,0,0,.58),0 0 40px rgba(211,133,74,.17)}
+.visual-stage.romantic-chat-mode .romantic-chat-messages{gap:11px;padding:15px 17px}
+.visual-stage.romantic-chat-mode .romantic-chat-row{max-width:82%}
+.visual-stage.romantic-chat-mode .romantic-chat-bubble{font-size:13px;padding:10px 14px;border-radius:16px 16px 16px 5px}
+.visual-stage.romantic-chat-mode .chat-right .romantic-chat-bubble{border-radius:16px 16px 5px 16px}
+.visual-stage.romantic-chat-mode .chat-previous{opacity:.78;transform:none}
+.visual-stage.romantic-chat-mode .chat-current .romantic-chat-bubble{background:rgba(190,119,82,.36);border-color:rgba(243,189,142,.38)}
+@media(max-width:580px){.visual-stage.romantic-chat-mode .romantic-chat{height:270px;width:98%}}
