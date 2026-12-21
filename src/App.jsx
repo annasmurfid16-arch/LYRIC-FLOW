@@ -773,7 +773,7 @@ export default function App() {
               <div className="orb orb-back" />
               <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
               {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
-              {mood === 'romantic' && (
+              {mood === 'romantic' && !cinematicScene && (
                 <div className="romantic-chat">
                   <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
                   <div className="romantic-chat-messages">
