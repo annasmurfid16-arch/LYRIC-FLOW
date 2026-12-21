@@ -542,6 +542,8 @@ export default function App() {
       return;
     }
     if (fileUrl) URL.revokeObjectURL(fileUrl);
+    // A newly selected audio file is a new library entry, never overwrite the last played item.
+    setSavedSongId(null);
     setFile(selected);
     const baseName = selected.name.replace(/\.[^/.]+$/, '');
     const nameParts = baseName.split(/\s+-\s+/);
