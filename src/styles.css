@@ -242,3 +242,21 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
  .app-shell.mood-romantic .romantic-panel{height:440px;min-height:440px}
  .app-shell.mood-romantic .player-card{min-height:unset}
 }
+
+/* Compact expandable lyric settings inside the listening room */
+.lyrics-settings-toggle{width:100%;margin-top:13px;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid rgba(243,189,142,.22);border-radius:11px;background:rgba(255,255,255,.035);color:#e9d6c8;font:inherit;font-size:11px;letter-spacing:.35px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.lyrics-settings-toggle:hover{background:rgba(243,189,142,.09);border-color:rgba(243,189,142,.45)}
+.lyrics-settings-toggle>span:first-child{font-size:16px;color:#f3bd8e}
+.lyrics-settings-chevron{margin-left:auto;font-size:17px;color:#f3bd8e}
+.lyrics-settings-panel{margin-top:10px;padding:14px;border:1px solid rgba(243,189,142,.2);border-radius:13px;background:rgba(12,11,15,.72);animation:chatBubbleIn .22s ease both}
+.lyrics-settings-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lyrics-settings-heading strong{font-size:9px;letter-spacing:1.5px;color:#f3bd8e}
+.lyrics-settings-heading small{font-size:9px;color:#958b91;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lyrics-settings-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lyrics-settings-fields label{display:grid;gap:5px;font-size:10px;color:#b9adb1}
+.lyrics-settings-fields input{width:100%;min-width:0;padding:9px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.055);color:#f6edf0;font:inherit;font-size:12px;outline:none}
+.lyrics-settings-fields input:focus{border-color:rgba(243,189,142,.65)}
+.lyrics-settings-actions{display:flex;gap:8px;margin-top:11px}
+.lyrics-settings-actions button{padding:8px 12px;border:1px solid rgba(243,189,142,.28);border-radius:8px;background:rgba(243,189,142,.12);color:#f3d7c3;font:inherit;font-size:10px;cursor:pointer}
+.lyrics-settings-status{margin:9px 0 0;color:#a99da2;font-size:10px;line-height:1.5}
+@media(max-width:580px){.lyrics-settings-fields{grid-template-columns:1fr}}
