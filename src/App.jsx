@@ -804,7 +804,7 @@ export default function App() {
                   <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
                 </div>
               )}
-              {activeIndex >= 0 && mood !== 'sad' && activeIndex % 4 !== 0 && (
+              {activeIndex >= 0 && mood !== 'sad' && mood !== 'romantic' && activeIndex % 4 !== 0 && (
                 <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`} style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}>
                   <span className="edit-kicker">LYRIC MOMENT</span>
                   <strong>{lyrics[activeIndex].text}</strong>
