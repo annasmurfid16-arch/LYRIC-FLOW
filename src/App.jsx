@@ -260,10 +260,7 @@ export default function App() {
 
 
   useEffect(() => {
-    if (skipLyricsLookupRef.current) {
-      skipLyricsLookupRef.current = false;
-      return;
-    }
+    if (skipLyricsLookupRef.current) return;
     if (!fileUrl || !duration || !trackTitle.trim()) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
@@ -537,6 +534,7 @@ export default function App() {
   };
 
   const loadFile = (event) => {
+    skipLyricsLookupRef.current = false;
     const selected = event.target.files?.[0];
     if (!selected) return;
     if (!selected.type.startsWith('audio/')) {
@@ -983,7 +981,7 @@ export default function App() {
                 <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
               </div>
               <div className="lyrics-settings-actions">
-                <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else setLyricsRefresh((value) => value + 1); }}>Cari lirik</button>
+                <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { skipLyricsLookupRef.current = false; setLyricsRefresh((value) => value + 1); } }}>Cari lirik</button>
                 <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
                 <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
               </div>
