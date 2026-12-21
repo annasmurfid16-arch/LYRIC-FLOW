@@ -149,7 +149,7 @@ export default function App() {
   const [trackArtist, setTrackArtist] = useState('');
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
-  const [lyricsSettingsOpen, setLyricsSettingsOpen] = useState(false);
+  const [lyricsSettingsOpen, setLyricsSettingsOpen] = useState(true);
   const [lyricsRefresh, setLyricsRefresh] = useState(0);
   const [lyricOffset, setLyricOffset] = useState(0);
   const cinematicInputRef = useRef(null);
