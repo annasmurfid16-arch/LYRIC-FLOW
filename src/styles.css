@@ -1432,17 +1432,17 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 
 
 /* Keep My Library grouped beneath the player + lyric settings row. */
-.workspace>.music-library-panel{
+.workspace + .music-library-panel{
   grid-column:1/-1!important;width:100%;max-width:none!important;
   margin-top:18px!important;align-self:stretch;
 }
 .workspace{align-items:start}
 .workspace>.player-card,.workspace>.mood-right-column{align-self:start}
-.workspace>.music-library-panel .music-library-list{
+.workspace + .music-library-panel .music-library-list{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
   max-height:320px;overflow-y:auto;
 }
-@media(max-width:760px){.workspace>.music-library-panel .music-library-list{grid-template-columns:1fr}}
+@media(max-width:760px){.workspace + .music-library-panel .music-library-list{grid-template-columns:1fr}}
 /* Cinematic frame: subtle inset border and layered vignette around the moving clip. */
 .app-shell.mood-sad .sad-romantic-chat{
   border:1px solid rgba(151,180,211,.42)!important;
