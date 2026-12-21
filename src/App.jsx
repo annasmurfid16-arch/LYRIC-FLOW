@@ -1109,26 +1109,29 @@ export default function App() {
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
             ) : mood === 'sad' ? (
-              <div className="sad-code-panel">
-                <div className="code-window-top"><span className="code-window-dots"><i/><i/><i/></span><span>unsent-feelings.js</span><span className="code-window-live">LIVE</span></div>
-                <div className="sad-code-body">
-                  <div className="sad-code-comment">// memory.log · {formatTime(currentTime)}</div>
-                  <div><span className="code-ln">01</span> <span className="code-muted">const</span> <span className="code-variable">feelings</span> = [</div>
-                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index, rows) => {
-                    const absoluteIndex = Math.max(0, activeIndex - 3) + index;
-                    const isCurrent = absoluteIndex === activeIndex;
-                    const words = line.text.split(' ');
-                    return <div key={line.time + '-' + absoluteIndex} className={`sad-code-lyric ${isCurrent ? 'sad-code-current' : 'sad-code-previous'}`}>
-                      <span className="code-ln">{String(absoluteIndex + 2).padStart(2, '0')}</span>
-                      <span className="code-string">"{isCurrent ? words.map((word, wordIndex) => <span key={wordIndex} className="sad-code-word" style={{ '--word-delay': `${wordIndex * 0.11}s` }}>{word}{wordIndex < words.length - 1 ? ' ' : ''}</span>) : line.text}"</span>{index < rows.length - 1 ? ',' : ''}
-                      {isCurrent && <span className="code-cursor"/>}
-                    </div>;
-                  }) : <div className="sad-code-placeholder"><span className="code-muted">await</span> <span className="code-function">play()</span>; <span className="code-cursor"/></div>}
-                  <div><span className="code-ln">06</span> ];</div>
-                  <div><span className="code-ln">07</span> <span className="code-muted">return</span> <span className="code-function">remember</span>(feelings);</div>
-                  <div className="sad-code-comment">// some memories never compile.</div>
+              <div className="sad-conversation">
+                <div className="sad-chat-top">
+                  <span className="sad-chat-avatar">♡</span>
+                  <div><strong>THE UNSENT ROOM</strong><small>unsent-message.log · {formatTime(currentTime)}</small></div>
+                  <span className="sad-chat-status">DRAFT · NOT SENT</span>
                 </div>
-                <div className="sad-code-footer"><span>● compiling memories</span><span>{activeIndex >= 0 ? `line ${String(activeIndex + 1).padStart(2,'0')} / ${String(lyrics.length).padStart(2,'0')}` : 'waiting for input'}</span></div>
+                <div className="sad-chat-messages">
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 4), activeIndex + 1).map((line, index) => {
+                    const absoluteIndex = Math.max(0, activeIndex - 4) + index;
+                    const isCurrent = absoluteIndex === activeIndex;
+                    const isIncoming = absoluteIndex % 5 === 0 && absoluteIndex !== 0;
+                    return <div key={line.time + '-' + absoluteIndex} className={`sad-chat-row ${isIncoming ? 'sad-chat-incoming' : 'sad-chat-outgoing'} ${isCurrent ? 'is-current' : 'is-previous'}`}>
+                      <span className="sad-chat-bubble">{line.text}</span>
+                      <small className="sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
+                    </div>;
+                  }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
+                  {activeIndex >= 0 && (() => {
+                    const nextLine = lyrics[activeIndex + 1];
+                    const gap = nextLine ? nextLine.time - currentTime : 0;
+                    return nextLine && gap > 2.5 && gap < 8 ? <div className="sad-chat-typing"><span/><span/><span/></div> : null;
+                  })()}
+                </div>
+                <div className="sad-chat-footer"><span>⌁</span><span>some messages are never sent</span><span>unsent-message.log</span></div>
               </div>
             ) : mood === 'hiphop' ? (
               <div className="hiphop-stage" style={{ '--audio-level': audioLevel }}>
