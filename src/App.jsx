@@ -1164,7 +1164,7 @@ export default function App() {
                       <span className={`sad-chat-bubble ${isEmotionalSentence ? 'sad-emotional-sentence' : ''}`}>{line.text}</span>
                       <small className="sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
                     </div>;
-                  }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
+                  }) : <div className="sad-chat-empty"><span className="sad-empty-mark">♡</span><strong>THE ROOM IS OPEN</strong><span>Waiting for the first lyric…</span><small>Your words will appear here as the song begins.</small></div>}
                 </div>
                 <div className="romantic-scene-picker sad-tone-picker" aria-label="Choose Sad cinematic scene">
                   <span>SCENE</span>
