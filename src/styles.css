@@ -1184,3 +1184,50 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
   border-color:rgba(198,218,245,.88);
   box-shadow:inset 3px 0 0 #d4e4f8,0 0 0 1px rgba(180,205,235,.18),0 0 26px rgba(133,172,220,.24);
 }
+
+
+/* Sad + Romantic cinematic frame: atmospheric canvas extends beyond the clip. */
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel,
+.app-shell.mood-romantic .mood-right-column>.mood-lyrics-panel{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(117,151,190,.13),transparent 62%),
+    linear-gradient(145deg,#101b2b,#070d17);
+}
+.app-shell .cinematic-frame-stage{
+  position:absolute;inset:0;z-index:1;display:grid;place-items:center;
+  padding:clamp(18px,4.2%,42px);overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(123,157,197,.2),transparent 55%),
+    linear-gradient(145deg,rgba(17,29,45,.94),rgba(5,10,18,.98));
+}
+.app-shell .cinematic-frame-stage::before{
+  content:"";position:absolute;inset:-8%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(123,166,211,.24),transparent 48%),
+    radial-gradient(ellipse at 18% 80%,rgba(70,112,156,.15),transparent 35%);
+  filter:blur(22px);
+}
+.app-shell .cinematic-frame-video{
+  position:relative;z-index:1;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;border:1px solid rgba(205,222,242,.3);
+  border-radius:clamp(12px,2vw,22px);
+  box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 7px rgba(180,202,228,.035),0 0 34px rgba(120,163,210,.15);
+}
+.app-shell .cinematic-frame-stage::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(3,8,15,.38) 100%),
+    linear-gradient(180deg,rgba(8,15,25,.12),transparent 24%,transparent 76%,rgba(4,9,16,.34));
+}
+.app-shell.mood-romantic .cinematic-frame-stage{
+  background:radial-gradient(ellipse at 50% 48%,rgba(167,120,205,.2),transparent 58%),
+    linear-gradient(145deg,#21172a,#100d17);
+}
+.app-shell.mood-romantic .cinematic-frame-video{
+  border-color:rgba(219,190,247,.35);
+  box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 0 7px rgba(212,174,255,.045),0 0 36px rgba(174,125,222,.18);
+}
+/* Both sides send messages; each new bubble gets the same calm entrance. */
+.sad-chat-incoming{animation:sadIncomingMessageIn .55s cubic-bezier(.2,.72,.25,1) both}
+.sad-chat-outgoing{animation:sadOutgoingMessageIn .55s cubic-bezier(.2,.72,.25,1) both}
+@keyframes sadIncomingMessageIn{from{opacity:0;transform:translateX(-15px) translateY(7px);filter:blur(3px)}to{opacity:1;transform:translateX(0) translateY(0);filter:blur(0)}}
+@keyframes sadOutgoingMessageIn{from{opacity:0;transform:translateX(15px) translateY(7px);filter:blur(3px)}to{opacity:1;transform:translateX(0) translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.sad-chat-incoming,.sad-chat-outgoing{animation:none}}
