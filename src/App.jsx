@@ -151,6 +151,35 @@ export default function App() {
   }, [fileUrl]);
 
   useEffect(() => {
+    let cancelled = false;
+    let loadedUrls = [];
+    const loadSavedCinematicClips = async () => {
+      try {
+        if (!('indexedDB' in window)) throw new Error('IndexedDB is unavailable');
+        const saved = await readCinematicClips();
+        if (cancelled) return;
+        const hydrated = saved.map((clip) => {
+          const url = URL.createObjectURL(clip.blob);
+          loadedUrls.push(url);
+          return { ...clip, url };
+        });
+        setCinematicClips(hydrated);
+        setClipMessage(hydrated.length ? `${hydrated.length} klip tersimpan berhasil dimuat.` : '');
+      } catch (error) {
+        if (!cancelled) setClipMessage('Koleksi gagal dimuat dari penyimpanan browser. Coba refresh halaman.');
+      } finally {
+        if (!cancelled) setClipsLoading(false);
+      }
+    };
+    loadSavedCinematicClips();
+    return () => {
+      cancelled = true;
+      loadedUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
+
+
+  useEffect(() => {
     if (!fileUrl || !duration || !trackTitle.trim()) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
