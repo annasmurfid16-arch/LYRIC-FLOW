@@ -298,6 +298,23 @@ export default function App() {
     setRomanticClip(candidates[Math.floor(Math.random() * candidates.length)]);
   }, [mood, playing, fileUrl, cinematicClips]);
 
+  useEffect(() => {
+    const video = cinematicVideoRef.current;
+    if (mood !== 'romantic' || !playing || !romanticClip || !video) return;
+    const start = Math.max(0, romanticClip.trimStart || 0);
+    const end = romanticClip.trimEnd && romanticClip.trimEnd > start ? romanticClip.trimEnd : (video.duration || Infinity);
+    const keepInsideTrim = () => {
+      if (video.currentTime < start || video.currentTime >= end) video.currentTime = start;
+    };
+    video.addEventListener('timeupdate', keepInsideTrim);
+    if (video.readyState >= 1) keepInsideTrim();
+    else video.addEventListener('loadedmetadata', keepInsideTrim, { once: true });
+    return () => {
+      video.removeEventListener('timeupdate', keepInsideTrim);
+      video.removeEventListener('loadedmetadata', keepInsideTrim);
+    };
+  }, [mood, playing, romanticClip]);
+
   // First-pass smart placement: sample four regions of the current video frame
   // and place the lyric in the region with the least visual texture/contrast.
   useEffect(() => {
@@ -370,15 +387,18 @@ export default function App() {
     if (!video || !cinematicScene) return;
     const syncVideo = () => {
       if (!video.duration || !Number.isFinite(video.duration)) return;
+      const trimStart = Math.max(0, cinematicScene.clip.trimStart || 0);
+      const trimEnd = Math.min(video.duration, cinematicScene.clip.trimEnd || video.duration);
+      const clipLength = Math.max(0.1, trimEnd - trimStart);
       const length = cinematicScene.gapEnd - cinematicScene.gapStart;
-      const maxOffset = Math.max(0, video.duration - length);
+      const maxOffset = Math.max(0, clipLength - Math.min(length, clipLength));
       if (cinematicScene.sourceOffset == null) {
         const offset = Math.random() * maxOffset;
         setCinematicScene((scene) => scene?.gapKey === cinematicScene.gapKey ? { ...scene, sourceOffset: offset } : scene);
         return;
       }
       const elapsed = Math.max(0, currentTime - cinematicScene.gapStart);
-      const target = (cinematicScene.sourceOffset + elapsed) % video.duration;
+      const target = trimStart + ((cinematicScene.sourceOffset + elapsed) % clipLength);
       if (Math.abs(video.currentTime - target) > 0.45) video.currentTime = target;
       if (playing) video.play().catch(() => {});
       else video.pause();
@@ -540,6 +560,8 @@ export default function App() {
           mood,
           blob: video,
           addedAt: Date.now(),
+          trimStart: 0,
+          trimEnd: null,
         };
         await saveCinematicClip(clip);
         added.push({ ...clip, url: URL.createObjectURL(video) });
@@ -557,10 +579,43 @@ export default function App() {
     if (!clip) return;
     const updated = { ...clip, mood: nextMood };
     try {
-      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, blob: updated.blob, addedAt: updated.addedAt });
+      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, blob: updated.blob, addedAt: updated.addedAt, trimStart: updated.trimStart ?? 0, trimEnd: updated.trimEnd ?? null });
       setCinematicClips((current) => current.map((item) => item.id === id ? updated : item));
     } catch {
       setClipMessage('Mood klip gagal disimpan.');
+    }
+  };
+
+  const updateClipTrim = async (id, field, rawValue) => {
+    const clip = cinematicClips.find((item) => item.id === id);
+    if (!clip) return;
+    const value = Math.max(0, Number(rawValue) || 0);
+    const updated = { ...clip, [field]: value };
+    if (field === 'trimStart' && updated.trimEnd != null && value >= updated.trimEnd) {
+      updated.trimEnd = value + 1;
+    }
+    if (field === 'trimEnd' && value <= (updated.trimStart || 0)) {
+      updated.trimStart = Math.max(0, value - 1);
+    }
+    try {
+      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, blob: updated.blob, addedAt: updated.addedAt, trimStart: updated.trimStart ?? 0, trimEnd: updated.trimEnd ?? null });
+      setCinematicClips((current) => current.map((item) => item.id === id ? updated : item));
+      setClipMessage('Rentang klip berhasil disimpan.');
+    } catch {
+      setClipMessage('Rentang klip gagal disimpan.');
+    }
+  };
+
+  const resetClipTrim = async (id) => {
+    const clip = cinematicClips.find((item) => item.id === id);
+    if (!clip) return;
+    const updated = { ...clip, trimStart: 0, trimEnd: null };
+    try {
+      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, blob: updated.blob, addedAt: updated.addedAt, trimStart: 0, trimEnd: null });
+      setCinematicClips((current) => current.map((item) => item.id === id ? updated : item));
+      setClipMessage('Trim dikembalikan ke durasi penuh.');
+    } catch {
+      setClipMessage('Trim gagal di-reset.');
     }
   };
 
@@ -706,7 +761,13 @@ export default function App() {
             <div className="clip-grid">
               {cinematicClips.map((clip) => <article className="clip-card" key={clip.id}>
                 <video src={clip.url} controls preload="metadata" />
-                <div className="clip-card-info"><strong title={clip.name}>{clip.name}</strong><div className="clip-card-actions">
+                <div className="clip-card-info"><strong title={clip.name}>{clip.name}</strong>
+                  <div className="clip-trim-controls">
+                    <label>Start (s)<input type="number" min="0" step="0.1" value={clip.trimStart ?? 0} onChange={(event) => updateClipTrim(clip.id, 'trimStart', event.target.value)} /></label>
+                    <label>End (s)<input type="number" min="0" step="0.1" placeholder="Full video" value={clip.trimEnd ?? ''} onChange={(event) => updateClipTrim(clip.id, 'trimEnd', event.target.value === '' ? null : event.target.value)} /></label>
+                    <button type="button" className="trim-reset" onClick={() => resetClipTrim(clip.id)}>Reset trim</button>
+                  </div>
+                  <div className="clip-card-actions">
                   <select aria-label={`Mood for ${clip.name}`} value={clip.mood} onChange={(event) => changeClipMood(clip.id, event.target.value)}>
                     {moods.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
                   </select>
