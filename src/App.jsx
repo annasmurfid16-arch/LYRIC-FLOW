@@ -759,64 +759,51 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className={`visual-stage ${mood === 'romantic' ? 'romantic-chat-mode' : ''} ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
-          {false ? (
-            <>
-              {romanticClip && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={romanticClip.url} muted playsInline loop autoPlay preload="auto" aria-label="Muted Romantic background video" />}
-              {romanticClip && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
-              {!romanticClip && <div className="romantic-no-clip">Add a video assigned to Romantic mood</div>}
-            </>
-          ) : (
-            <>
-              {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
-              <div className="visual-grain" />
-              <div className="orb orb-back" />
-              <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
-              {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
-              {mood === 'romantic' && !cinematicScene && (
-                <div className="romantic-chat">
-                  <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
-                  <div className="romantic-chat-messages">
-                    {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index, visible) => {
-                      const absoluteIndex = Math.max(0, activeIndex - 3) + index;
-                      const isCurrent = absoluteIndex === activeIndex;
-                      return <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row ${absoluteIndex % 2 ? 'chat-right' : 'chat-left'} ${isCurrent ? 'chat-current' : 'chat-previous'}`}>
-                        <span className="romantic-chat-bubble">{line.text}</span>
-                        {isCurrent && <small className="chat-seen">just now · ♪</small>}
-                      </div>;
-                    }) : <div className="romantic-chat-empty">The conversation begins with the music…</div>}
+        {mood !== 'romantic' && (
+          <div className={`visual-stage ${mood === 'romantic' ? 'romantic-chat-mode' : ''} ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
+            {false ? (
+              <>
+                {romanticClip && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={romanticClip.url} muted playsInline loop autoPlay preload="auto" aria-label="Muted Romantic background video" />}
+                {romanticClip && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
+                {!romanticClip && <div className="romantic-no-clip">Add a video assigned to Romantic mood</div>}
+              </>
+            ) : (
+              <>
+                {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
+                <div className="visual-grain" />
+                <div className="orb orb-back" />
+                <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
+                {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
+                
+                {activeIndex >= 0 && mood === 'sad' && (
+                  <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
+                    <div className="code-window-top">
+                      <span className="code-window-dots"><i /><i /><i /></span>
+                      <span>unsent-feelings.js</span>
+                      <span className="code-window-live">LIVE</span>
+                    </div>
+                    <div className="code-window-body">
+                      <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
+                      <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text.split(' ').map((word, index, words) => <span key={index} className="code-word" style={{ '--word-delay': `${index * 0.16}s` }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}"</span><span className="code-cursor" /></div>
+                      <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
+                    </div>
+                    <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
                   </div>
-                  <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
-                </div>
-              )}
-              {activeIndex >= 0 && mood === 'sad' && (
-                <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
-                  <div className="code-window-top">
-                    <span className="code-window-dots"><i /><i /><i /></span>
-                    <span>unsent-feelings.js</span>
-                    <span className="code-window-live">LIVE</span>
+                )}
+                {activeIndex >= 0 && mood !== 'sad' && mood !== 'romantic' && activeIndex % 4 !== 0 && (
+                  <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`} style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}>
+                    <span className="edit-kicker">LYRIC MOMENT</span>
+                    <strong>{lyrics[activeIndex].text}</strong>
                   </div>
-                  <div className="code-window-body">
-                    <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
-                    <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text.split(' ').map((word, index, words) => <span key={index} className="code-word" style={{ '--word-delay': `${index * 0.16}s` }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}"</span><span className="code-cursor" /></div>
-                    <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
-                  </div>
-                  <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
-                </div>
-              )}
-              {activeIndex >= 0 && mood !== 'sad' && mood !== 'romantic' && activeIndex % 4 !== 0 && (
-                <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`} style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}>
-                  <span className="edit-kicker">LYRIC MOMENT</span>
-                  <strong>{lyrics[activeIndex].text}</strong>
-                </div>
-              )}
-              <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-              <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
-              <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
-              <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.12 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
-            </>
-          )}
-        </div>
+                )}
+                <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+                <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
+                <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
+                <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.12 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
+              </>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="workspace">
@@ -836,6 +823,26 @@ export default function App() {
           <div className="player-footnote"><Headphones size={14} /> Audio is processed locally in your browser.</div>
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
+        {mood === 'romantic' && (
+          <div className="romantic-panel">
+            {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted Romantic cinematic scene" /> : (
+              <div className="romantic-chat">
+                <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
+                <div className="romantic-chat-messages">
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
+                    const absoluteIndex = Math.max(0, activeIndex - 3) + index;
+                    const isCurrent = absoluteIndex === activeIndex;
+                    return <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row ${absoluteIndex % 2 ? 'chat-right' : 'chat-left'} ${isCurrent ? 'chat-current' : 'chat-previous'}`}>
+                      <span className="romantic-chat-bubble">{line.text}</span>
+                      {isCurrent && <small className="chat-seen">just now · ♪</small>}
+                    </div>;
+                  }) : <div className="romantic-chat-empty">The conversation begins with the music…</div>}
+                </div>
+                <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
+              </div>
+            )}
+          </div>
+        )}
 
 
       </section>
