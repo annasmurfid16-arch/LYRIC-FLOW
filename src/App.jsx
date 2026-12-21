@@ -987,13 +987,21 @@ export default function App() {
               <div className="sad-code-panel">
                 <div className="code-window-top"><span className="code-window-dots"><i/><i/><i/></span><span>unsent-feelings.js</span><span className="code-window-live">LIVE</span></div>
                 <div className="sad-code-body">
-                  {activeIndex >= 0 ? <>
-                    <div className="sad-code-comment">// memory.log · {formatTime(currentTime)}</div>
-                    <div><span className="code-ln">01</span> <span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
-                    <div className="sad-code-active"><span className="code-ln">02</span> <span className="code-string">"{lyrics[activeIndex].text}"</span><span className="code-cursor"/></div>
-                    <div><span className="code-ln">03</span> <span className="code-muted">return</span> <span className="code-function">remember()</span>;</div>
-                    <div className="sad-code-comment">// some memories never compile.</div>
-                  </> : <div className="sad-code-placeholder"><span className="code-muted">await</span> <span className="code-function">play()</span>; <span className="code-cursor"/></div>}
+                  <div className="sad-code-comment">// memory.log · {formatTime(currentTime)}</div>
+                  <div><span className="code-ln">01</span> <span className="code-muted">const</span> <span className="code-variable">feelings</span> = [</div>
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index, rows) => {
+                    const absoluteIndex = Math.max(0, activeIndex - 3) + index;
+                    const isCurrent = absoluteIndex === activeIndex;
+                    const words = line.text.split(' ');
+                    return <div key={line.time + '-' + absoluteIndex} className={`sad-code-lyric ${isCurrent ? 'sad-code-current' : 'sad-code-previous'}`}>
+                      <span className="code-ln">{String(absoluteIndex + 2).padStart(2, '0')}</span>
+                      <span className="code-string">"{isCurrent ? words.map((word, wordIndex) => <span key={wordIndex} className="sad-code-word" style={{ '--word-delay': `${wordIndex * 0.11}s` }}>{word}{wordIndex < words.length - 1 ? ' ' : ''}</span>) : line.text}"</span>{index < rows.length - 1 ? ',' : ''}
+                      {isCurrent && <span className="code-cursor"/>}
+                    </div>;
+                  }) : <div className="sad-code-placeholder"><span className="code-muted">await</span> <span className="code-function">play()</span>; <span className="code-cursor"/></div>}
+                  <div><span className="code-ln">06</span> ];</div>
+                  <div><span className="code-ln">07</span> <span className="code-muted">return</span> <span className="code-function">remember</span>(feelings);</div>
+                  <div className="sad-code-comment">// some memories never compile.</div>
                 </div>
                 <div className="sad-code-footer"><span>● compiling memories</span><span>{activeIndex >= 0 ? `line ${String(activeIndex + 1).padStart(2,'0')} / ${String(lyrics.length).padStart(2,'0')}` : 'waiting for input'}</span></div>
               </div>
