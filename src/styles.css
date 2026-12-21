@@ -680,3 +680,41 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
  .hiphop-stage{padding:28px 18px}
  .hiphop-word{font-size:clamp(28px,9vw,48px)}
 }
+
+
+/* Camera-like movement: punch in, pull back and spotlight selected words */
+.hiphop-lyric-line{
+  transform-origin:center center;
+  will-change:transform,filter;
+}
+.hiphop-punch-0{animation:hiphopCameraPush .95s cubic-bezier(.18,.78,.2,1) both}
+.hiphop-punch-1{animation:hiphopCameraSnap .72s cubic-bezier(.16,.9,.25,1.15) both}
+.hiphop-punch-2{animation:hiphopCameraDrift 1.05s cubic-bezier(.2,.7,.25,1) both}
+.hiphop-punch-3{animation:hiphopCameraPull .9s cubic-bezier(.2,.75,.25,1) both}
+.hiphop-word-0{transform-origin:center; text-shadow:0 0 28px rgba(255,255,255,.28)}
+.hiphop-word-1{ text-shadow:0 0 34px rgba(255,255,255,.38)}
+.hiphop-word-2{ text-shadow:0 0 18px rgba(255,255,255,.2)}
+.hiphop-word-3{ text-shadow:0 0 30px rgba(255,255,255,.3)}
+@keyframes hiphopCameraPush{
+  0%{opacity:0;transform:scale(.72) translateY(18px);filter:blur(7px)}
+  55%{opacity:1;transform:scale(1.16) translateY(-3px);filter:blur(0)}
+  100%{opacity:1;transform:scale(1.02);filter:blur(0)}
+}
+@keyframes hiphopCameraSnap{
+  0%{opacity:0;transform:scale(1.55) rotate(-2deg);filter:blur(9px)}
+  55%{opacity:1;transform:scale(.92) rotate(1deg);filter:blur(0)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes hiphopCameraDrift{
+  0%{opacity:0;transform:translateX(-34px) scale(.88);filter:blur(5px)}
+  45%{opacity:1;transform:translateX(8px) scale(1.12);filter:blur(0)}
+  100%{opacity:1;transform:translateX(0) scale(1)}
+}
+@keyframes hiphopCameraPull{
+  0%{opacity:0;transform:scale(1.38) translateY(-14px);filter:blur(8px)}
+  60%{opacity:1;transform:scale(.94) translateY(4px);filter:blur(0)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .hiphop-punch-0,.hiphop-punch-1,.hiphop-punch-2,.hiphop-punch-3,.hiphop-word{animation:none;opacity:1;filter:none}
+}
