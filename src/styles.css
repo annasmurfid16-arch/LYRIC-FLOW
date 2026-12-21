@@ -1250,3 +1250,27 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 /* Keep ordinary active lines understated; strong sentence glow appears only on selected emotional lyrics. */
 .app-shell.mood-sad .sad-chat-row.is-current .sad-chat-bubble:not(.sad-emotional-sentence){border-color:rgba(159,193,229,.25);box-shadow:0 5px 16px rgba(0,0,0,.16);font-weight:500}
 .app-shell.mood-sad .sad-chat-row.is-current .sad-chat-bubble.sad-emotional-sentence{border-color:rgba(218,231,249,.9);box-shadow:inset 3px 0 0 #d4e4f8,0 0 25px rgba(133,172,220,.28)}
+
+
+/* Sad chat mirrors Romantic's compact chat composition and tone controls. */
+.app-shell.mood-sad .sad-conversation{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:0}
+.app-shell.mood-sad .sad-chat-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.7) brightness(.58);animation:sadBackgroundFade 1s ease forwards}
+.app-shell.mood-sad .sad-chat-video-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,15,27,.62),rgba(7,15,27,.28) 50%,rgba(7,15,27,.62)),linear-gradient(0deg,rgba(7,15,27,.62),transparent 50%,rgba(7,15,27,.36));animation:sadBackgroundFade 1s ease forwards}
+.app-shell.mood-sad .sad-chat-top,.app-shell.mood-sad .sad-chat-messages,.app-shell.mood-sad .sad-tone-picker,.app-shell.mood-sad .sad-chat-footer{position:relative;z-index:1}
+.app-shell.mood-sad .sad-chat-messages{padding:24px 18px 16px;gap:13px}
+.app-shell.mood-sad .sad-chat-row{max-width:88%;gap:4px}
+.app-shell.mood-sad .sad-chat-incoming{max-width:78%}
+.app-shell.mood-sad .sad-chat-bubble{padding:12px 15px;font-size:14px;line-height:1.5;background:rgba(23,70,108,.86);backdrop-filter:blur(7px)}
+.app-shell.mood-sad .sad-chat-incoming .sad-chat-bubble{background:rgba(48,58,72,.82);backdrop-filter:blur(7px)}
+.app-shell.mood-sad .sad-chat-row.is-previous{opacity:.68;filter:saturate(.75)}
+.app-shell.mood-sad .sad-chat-row.is-current{opacity:1;filter:none}
+.app-shell.mood-sad .sad-tone-picker{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:8px 10px;border-top:1px solid rgba(255,255,255,.07);background:rgba(8,15,26,.58);backdrop-filter:blur(12px)}
+.sad-tone-picker>span{margin-right:3px;color:#a9bfd8;font-size:7px;font-weight:800;letter-spacing:1.3px}
+.sad-tone-picker button{border:1px solid rgba(166,194,224,.18);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.045);color:#c2cfdd;font-size:8px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.sad-tone-picker button.is-active{border-color:rgba(172,203,238,.65);background:rgba(118,158,203,.22);color:#f0f6ff}
+.app-shell.mood-sad .sad-conversation[data-tone="rainy"] .sad-chat-video{filter:saturate(.55) brightness(.5) hue-rotate(9deg)}
+.app-shell.mood-sad .sad-conversation[data-tone="sunset"] .sad-chat-video{filter:saturate(1.05) brightness(.72) sepia(.22)}
+.app-shell.mood-sad .sad-conversation[data-tone="midnight"] .sad-chat-video{filter:saturate(.7) brightness(.4) hue-rotate(18deg)}
+.app-shell.mood-sad .sad-conversation[data-tone="dreamy"] .sad-chat-video{filter:saturate(.75) brightness(.7) hue-rotate(-10deg) blur(.3px)}
+.app-shell.mood-sad .sad-conversation[data-tone="auto"] .sad-chat-video{filter:saturate(.7) brightness(.58)}
+@media(max-width:700px){.app-shell.mood-sad .sad-chat-messages{padding:15px 12px 10px;gap:9px}.app-shell.mood-sad .sad-chat-bubble{font-size:12px;padding:9px 11px}.sad-tone-picker{gap:4px;padding:7px 5px}.sad-tone-picker button{padding:5px 7px;font-size:7px}}
