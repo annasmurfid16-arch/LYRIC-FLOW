@@ -233,27 +233,50 @@ export default function App() {
 
 
   useEffect(() => {
-    const currentLine = lyrics[activeIndex];
-    const nextLine = lyrics[activeIndex + 1];
-    if (!playing || !currentLine || !nextLine || nextLine.time - currentLine.time < 10) {
+    if (!playing || !duration || !lyrics.length) {
       setCinematicScene(null);
       lastCinematicGapRef.current = null;
       return;
     }
-    const gapStart = currentLine.time + 4;
-    const gapEnd = nextLine.time - 1;
-    const gapKey = `${activeIndex}-${mood}`;
-    if (currentTime < gapStart || currentTime >= gapEnd) {
+
+    let gap = null;
+    const firstLine = lyrics[0];
+    const lastIndex = lyrics.length - 1;
+    const lastLine = lyrics[lastIndex];
+
+    // Intro: from the beginning of the song until just before the first lyric.
+    if (currentTime < firstLine.time && firstLine.time >= 10) {
+      gap = { gapStart: 0, gapEnd: firstLine.time - 1, gapKey: `intro-${mood}` };
+    } else if (activeIndex >= 0 && activeIndex < lastIndex) {
+      const currentLine = lyrics[activeIndex];
+      const nextLine = lyrics[activeIndex + 1];
+      if (nextLine.time - currentLine.time >= 10) {
+        gap = {
+          gapStart: currentLine.time + 4,
+          gapEnd: nextLine.time - 1,
+          gapKey: `gap-${activeIndex}-${mood}`,
+        };
+      }
+    } else if (activeIndex === lastIndex && duration - lastLine.time >= 10) {
+      // Outro: continue with a cinematic scene after the final lyric.
+      gap = { gapStart: lastLine.time + 4, gapEnd: duration, gapKey: `outro-${mood}` };
+    }
+
+    if (!gap || currentTime < gap.gapStart || currentTime >= gap.gapEnd) {
       setCinematicScene(null);
       return;
     }
-    if (lastCinematicGapRef.current === gapKey) return;
+    if (lastCinematicGapRef.current === gap.gapKey) return;
+
     const candidates = cinematicClips.filter((clip) => clip.mood === mood);
-    if (!candidates.length) return;
+    if (!candidates.length) {
+      setCinematicScene(null);
+      return;
+    }
     const clip = candidates[Math.floor(Math.random() * candidates.length)];
-    lastCinematicGapRef.current = gapKey;
-    setCinematicScene({ clip, gapStart, gapEnd, sourceOffset: null, gapKey });
-  }, [currentTime, activeIndex, lyrics, playing, mood, cinematicClips]);
+    lastCinematicGapRef.current = gap.gapKey;
+    setCinematicScene({ clip, ...gap, sourceOffset: null });
+  }, [currentTime, activeIndex, lyrics, playing, duration, mood, cinematicClips]);
 
   useEffect(() => {
     const video = cinematicVideoRef.current;
@@ -267,7 +290,8 @@ export default function App() {
         setCinematicScene((scene) => scene?.gapKey === cinematicScene.gapKey ? { ...scene, sourceOffset: offset } : scene);
         return;
       }
-      const target = Math.min(video.duration - 0.05, cinematicScene.sourceOffset + Math.max(0, currentTime - cinematicScene.gapStart));
+      const elapsed = Math.max(0, currentTime - cinematicScene.gapStart);
+      const target = (cinematicScene.sourceOffset + elapsed) % video.duration;
       if (Math.abs(video.currentTime - target) > 0.45) video.currentTime = target;
       if (playing) video.play().catch(() => {});
       else video.pause();
@@ -491,7 +515,7 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className="visual-stage" aria-label="Audio-reactive mood visual">
+        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
           {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
           <div className="visual-grain" />
           <div className="orb orb-back" />
