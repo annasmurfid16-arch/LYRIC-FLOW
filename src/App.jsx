@@ -343,7 +343,7 @@ export default function App() {
     }
     if (lastCinematicGapRef.current === gap.gapKey) return;
 
-    const candidates = cinematicClips.filter((clip) => clip.mood === mood);
+    const candidates = cinematicClips.filter((clip) => clip.mood === mood && (!clip.songId || clip.songId === savedSongId));
     if (!candidates.length) {
       setCinematicScene(null);
       return;
@@ -351,7 +351,7 @@ export default function App() {
     const clip = candidates[Math.floor(Math.random() * candidates.length)];
     lastCinematicGapRef.current = gap.gapKey;
     setCinematicScene({ clip, ...gap, sourceOffset: null });
-  }, [currentTime, activeIndex, lyrics, playing, duration, mood, cinematicClips]);
+  }, [currentTime, activeIndex, lyrics, playing, duration, mood, cinematicClips, savedSongId]);
 
   useEffect(() => {
     const video = cinematicVideoRef.current;
@@ -777,10 +777,28 @@ export default function App() {
     if (!clip) return;
     const updated = { ...clip, mood: nextMood };
     try {
-      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, blob: updated.blob, addedAt: updated.addedAt, trimStart: updated.trimStart ?? 0, trimEnd: updated.trimEnd ?? null });
+      await saveCinematicClip({ id: updated.id, name: updated.name, mood: updated.mood, songId: updated.songId || null, blob: updated.blob, addedAt: updated.addedAt, trimStart: updated.trimStart ?? 0, trimEnd: updated.trimEnd ?? null });
       setCinematicClips((current) => current.map((item) => item.id === id ? updated : item));
     } catch {
       setClipMessage('Mood klip gagal disimpan.');
+    }
+  };
+
+  const changeClipAssignment = async (id, songId) => {
+    const clip = cinematicClips.find((item) => item.id === id);
+    if (!clip) return;
+    const updated = { ...clip, songId: songId || null };
+    try {
+      await saveCinematicClip({
+        id: updated.id, name: updated.name, mood: updated.mood, songId: updated.songId,
+        blob: updated.blob, addedAt: updated.addedAt,
+        trimStart: updated.trimStart ?? 0, trimEnd: updated.trimEnd ?? null,
+      });
+      setCinematicClips((current) => current.map((item) => item.id === id ? updated : item));
+      setClipMessage(songId ? 'Klip khusus lagu berhasil disimpan.' : 'Klip sekarang bebas dipakai untuk semua lagu pada mood ini.');
+      lastCinematicGapRef.current = null;
+    } catch {
+      setClipMessage('Pengaturan penggunaan klip gagal disimpan.');
     }
   };
 
@@ -1141,12 +1159,16 @@ export default function App() {
                   <select aria-label={`Mood for ${clip.name}`} value={clip.mood} onChange={(event) => changeClipMood(clip.id, event.target.value)}>
                     {moods.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
                   </select>
+                  <select aria-label={`Song assignment for ${clip.name}`} value={clip.songId || ''} onChange={(event) => changeClipAssignment(clip.id, event.target.value)}>
+                    <option value="">Bebas · semua lagu di mood ini</option>
+                    {librarySongs.map((song) => <option key={song.id} value={song.id}>Khusus: {song.title}</option>)}
+                  </select>
                   <button type="button" onClick={() => removeCinematicClip(clip.id)} aria-label={`Remove ${clip.name}`}>Remove</button>
                 </div></div>
               </article>)}
             </div>
           )}
-          <p className="library-note">MP4 files are stored locally in your browser (IndexedDB), not uploaded to a server. Smart random scene playback uses long timestamp gaps (10 seconds or more). Clips are muted; matching mood clips are selected at random.</p>
+          <p className="library-note">MP4 files are stored locally in your browser (IndexedDB), not uploaded to a server. Smart random scene playback uses long timestamp gaps (10 seconds or more). Clips are muted; mood-wide clips can play on any song, while assigned clips only play on their selected song.</p>
         </div>
       </section>
 
