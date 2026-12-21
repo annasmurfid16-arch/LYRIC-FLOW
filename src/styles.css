@@ -1543,3 +1543,34 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-sad .sad-romantic-chat .romantic-scene-picker{position:relative!important;z-index:3!important;background:rgba(7,14,25,.72)!important;backdrop-filter:blur(12px)}
 .app-shell.mood-sad .sad-romantic-chat .romantic-chat-compose{position:relative!important;z-index:3!important;background:rgba(7,14,25,.62)!important}
 @media(max-width:700px){.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel,.app-shell.mood-sad .sad-romantic-chat{min-height:480px!important}}
+
+
+/* Sad room must have its full chat rectangle from the first render.
+   Do not let the empty-state content determine the panel height. */
+.app-shell.mood-sad .workspace>.mood-lyrics-panel,
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{
+  height:540px!important;
+  min-height:540px!important;
+  max-height:540px!important;
+  flex:0 0 540px!important;
+  align-self:stretch!important;
+}
+.app-shell.mood-sad .mood-lyrics-panel>.sad-romantic-chat{
+  display:flex!important;
+  flex:1 1 100%!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+}
+.app-shell.mood-sad .sad-romantic-chat>.romantic-chat-messages{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  justify-content:flex-end!important;
+}
+@media(max-width:700px){
+ .app-shell.mood-sad .workspace>.mood-lyrics-panel,
+ .app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{
+   height:480px!important;min-height:480px!important;max-height:480px!important;flex-basis:480px!important;
+ }
+}
