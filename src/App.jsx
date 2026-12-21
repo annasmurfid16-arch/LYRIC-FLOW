@@ -1152,6 +1152,12 @@ export default function App() {
                     return (
                       <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row sad-room-chat-row ${isIncoming ? 'chat-left' : 'chat-right'} ${isCurrent ? 'chat-current' : 'chat-previous'} ${emotionalSentence ? 'sad-emotional-sentence' : ''}`}>
                         <span className="romantic-chat-bubble sad-room-chat-bubble">{line.text}</span>
+                        {emotionalSentence && isCurrent && (
+                          <div className="sad-code-popup" aria-label="Lyric emotion code">
+                            <div className="sad-code-popup-head"><span className="sad-code-dots">● ● ●</span><span>unsent-feelings.js</span><span>LIVE</span></div>
+                            <pre><span className="sad-code-keyword">if</span> (memory === <span className="sad-code-string">"you"</span>) {'{'}{"\n"}  feelings = <span className="sad-code-string">"still_here"</span>;{"\n"}  message.sent = <span className="sad-code-bool">false</span>;{"\n"}{'}'}</pre>
+                          </div>
+                        )}
                         <small className="sad-message-meta">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}{isCurrent ? ' · now' : ''}</small>
                       </div>
                     );
