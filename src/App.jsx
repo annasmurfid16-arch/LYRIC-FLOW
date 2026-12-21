@@ -241,11 +241,6 @@ export default function App() {
 
 
   useEffect(() => {
-    if (mood === 'romantic') {
-      setCinematicScene(null);
-      lastCinematicGapRef.current = null;
-      return;
-    }
     if (!playing || !duration || !lyrics.length) {
       setCinematicScene(null);
       lastCinematicGapRef.current = null;
@@ -290,30 +285,6 @@ export default function App() {
     lastCinematicGapRef.current = gap.gapKey;
     setCinematicScene({ clip, ...gap, sourceOffset: null });
   }, [currentTime, activeIndex, lyrics, playing, duration, mood, cinematicClips]);
-
-  useEffect(() => {
-    if (mood !== 'romantic' || !playing) {
-      setRomanticClip(null);
-      lastRomanticSwitchRef.current = -1;
-      return;
-    }
-    const candidates = cinematicClips.filter((clip) => clip.mood === 'romantic');
-    if (!candidates.length) {
-      setRomanticClip(null);
-      return;
-    }
-
-    // Switch to a different Romantic clip every 12 seconds of song playback.
-    const switchInterval = 12;
-    const switchSlot = Math.floor(currentTime / switchInterval);
-    if (lastRomanticSwitchRef.current === switchSlot && romanticClip) return;
-
-    const alternatives = candidates.filter((clip) => clip.id !== romanticClip?.id);
-    const pool = alternatives.length ? alternatives : candidates;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    lastRomanticSwitchRef.current = switchSlot;
-    setRomanticClip(chosen);
-  }, [mood, playing, fileUrl, cinematicClips, currentTime]);
 
   useEffect(() => {
     const video = cinematicVideoRef.current;
@@ -788,8 +759,8 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''} ${mood === 'romantic' && playing ? 'romantic-mode-active' : ''}`} aria-label="Audio-reactive mood visual">
-          {mood === 'romantic' && playing ? (
+        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
+          {false ? (
             <>
               {romanticClip && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={romanticClip.url} muted playsInline loop autoPlay preload="auto" aria-label="Muted Romantic background video" />}
               {romanticClip && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
