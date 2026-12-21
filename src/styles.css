@@ -1086,3 +1086,31 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-hiphop .music-library-panel{
   border-color:rgba(255,153,64,.17);
 }
+
+
+/* Romantic Cinematic Love Letters — compact, responsive treatment. */
+.app-shell.mood-romantic .romantic-chat{position:relative;isolation:isolate;overflow:hidden}
+.app-shell.mood-romantic .romantic-chat[data-scene="rainy"] .romantic-chat-video{filter:saturate(.72) brightness(.58) hue-rotate(10deg)}
+.app-shell.mood-romantic .romantic-chat[data-scene="sunset"] .romantic-chat-video{filter:saturate(1.12) brightness(.78) sepia(.16)}
+.app-shell.mood-romantic .romantic-chat[data-scene="midnight"] .romantic-chat-video{filter:saturate(.9) brightness(.48) hue-rotate(20deg)}
+.app-shell.mood-romantic .romantic-chat[data-scene="dreamy"] .romantic-chat-video{filter:saturate(.82) brightness(.76) hue-rotate(-8deg) blur(.25px)}
+.app-shell.mood-romantic .romantic-highlight-word{color:#e3c8ff;text-shadow:0 0 13px rgba(190,145,255,.55);font-weight:750}
+.romantic-letter-moment{position:absolute;z-index:3;right:18px;top:82px;width:min(220px,43%);padding:13px 15px 14px;border:1px solid rgba(225,197,255,.42);border-radius:5px 12px 5px 12px;background:linear-gradient(135deg,rgba(244,231,255,.94),rgba(217,194,240,.91));color:#382548;box-shadow:0 12px 32px rgba(0,0,0,.28);transform:rotate(2deg);animation:romanticLetterIn .65s cubic-bezier(.2,.8,.2,1) both}
+.romantic-letter-moment span{display:block;color:#79549a;font-size:7px;font-weight:800;letter-spacing:1.5px}
+.romantic-letter-moment p{margin:8px 0 0;font-family:Georgia,serif;font-size:clamp(11px,1.15vw,15px);font-style:italic;line-height:1.35}
+@keyframes romanticLetterIn{from{opacity:0;transform:translateY(12px) rotate(5deg) scale(.94)}to{opacity:1;transform:translateY(0) rotate(2deg) scale(1)}}
+.romantic-scene-picker{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:7px 10px;border-top:1px solid rgba(255,255,255,.07);background:rgba(13,10,19,.48)}
+.romantic-scene-picker>span{margin-right:3px;color:#bba8d1;font-size:7px;font-weight:800;letter-spacing:1.3px}
+.romantic-scene-picker button{border:1px solid rgba(211,183,255,.16);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.045);color:#c9bfd4;font-size:8px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.romantic-scene-picker button.is-active{border-color:rgba(193,151,255,.62);background:rgba(169,119,235,.2);color:#f0ddff}
+.app-shell.mood-romantic .romantic-chat-compose{height:34px}
+@media(max-width:700px){
+ .app-shell.mood-romantic .mood-right-column>.mood-lyrics-panel{height:480px;min-height:480px}
+ .app-shell.mood-romantic .romantic-chat-top{height:48px;padding:0 12px}
+ .app-shell.mood-romantic .romantic-chat-messages{padding:15px 12px 10px;gap:9px}
+ .app-shell.mood-romantic .mood-lyrics-panel .romantic-chat-bubble{font-size:12px;padding:9px 11px}
+ .romantic-scene-picker{gap:4px;padding:7px 5px}
+ .romantic-scene-picker button{padding:5px 7px;font-size:7px}
+ .romantic-letter-moment{top:66px;right:10px;width:42%;padding:10px 11px}
+}
+@media(prefers-reduced-motion:reduce){.romantic-letter-moment{animation:none}}
