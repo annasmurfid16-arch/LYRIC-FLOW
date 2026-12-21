@@ -1411,3 +1411,21 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-sad .sad-romantic-chat[data-scene="midnight"] .sad-chat-video{filter:saturate(.48) brightness(.34) hue-rotate(20deg)!important}
 .app-shell.mood-sad .sad-romantic-chat[data-scene="dreamy"] .sad-chat-video{filter:saturate(.5) brightness(.52) hue-rotate(-12deg)!important}
 .app-shell.mood-sad .sad-romantic-chat[data-scene="auto"] .sad-chat-video{filter:saturate(.55) brightness(.43)!important}
+
+
+/* Sad room sizing and clip cadence intentionally mirror Romantic. */
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{
+  display:flex;flex-direction:column;height:540px;min-height:540px;max-height:540px;
+}
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel>.sad-romantic-chat{
+  flex:1 1 auto;width:100%;height:100%;min-height:0;max-height:100%;
+}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-messages{
+  flex:1 1 auto;min-height:0;overflow:hidden;
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video.sad-chat-video{
+  object-fit:cover!important;object-position:center center!important;
+}
+@media(max-width:700px){
+ .app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{height:480px;min-height:480px;max-height:480px}
+}
