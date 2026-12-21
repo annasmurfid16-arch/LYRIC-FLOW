@@ -759,7 +759,7 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
+        <div className={`visual-stage ${mood === 'romantic' ? 'romantic-chat-mode' : ''} ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
           {false ? (
             <>
               {romanticClip && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={romanticClip.url} muted playsInline loop autoPlay preload="auto" aria-label="Muted Romantic background video" />}
