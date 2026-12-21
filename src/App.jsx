@@ -1133,51 +1133,7 @@ export default function App() {
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
             ) : mood === 'sad' ? (
-              <div className={`romantic-chat sad-romantic-chat ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={sadTone}>
-                {sadBackgroundClip && <>
-                  <video key={sadBackgroundClip.id} className="romantic-chat-video sad-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
-                  <div className="romantic-chat-video-shade sad-chat-video-shade" />
-                  <div className="sad-video-frame" aria-hidden="true" />
-                </>}
-                <div className="romantic-chat-top sad-chat-top">
-                  <span className="chat-avatar sad-chat-avatar">♡</span>
-                  <div><strong>THE UNSENT ROOM</strong><small>unsent-message.log · {formatTime(currentTime)}</small></div>
-                  <span className="chat-live sad-chat-status">DRAFT · NOT SENT</span>
-                </div>
-                <div className="romantic-chat-messages sad-chat-messages">
-                  {fileUrl && activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
-                    const absoluteIndex = Math.max(0, activeIndex - 3) + index;
-                    const isCurrent = absoluteIndex === activeIndex;
-                    const isIncoming = absoluteIndex % 3 === 0 && absoluteIndex !== 0;
-                    const sadSentencePatterns = [
-                      /aku masih menunggu/i, /tak ada lagi/i, /takkan kembali/i, /tidak akan kembali/i,
-                      /tanpa dirimu/i, /tanpa kamu/i, /kau .* pergi/i, /kamu .* pergi/i,
-                      /semua .* berubah/i, /kita .* berakhir/i, /bukan .* lagi/i,
-                      /tak bisa .* lupa/i, /tidak bisa .* lupa/i, /sulit .* melupakan/i,
-                      /masih .* berharap/i, /berharap .* kembali/i, /rindu .* yang/i,
-                      /tak .* bersama/i, /tidak .* bersama/i, /sendiri .* lagi/i,
-                      /aku .* kehilangan/i, /hati .* hancur/i, /janji .* tinggal/i,
-                      /maaf .* terlambat/i, /semuanya .* sia-sia/i, /nothing .* left/i,
-                      /you .* left/i, /can't .* forget/i, /never .* coming back/i,
-                      /i still .* miss/i, /we used to/i, /you were .* home/i
-                    ];
-                    const isEmotionalSentence = sadSentencePatterns.some((pattern) => pattern.test(line.text)) ||
-                      /^(aku|ku|kita|diriku).*(sendiri|kehilangan|terluka|hancur|menangis|ditinggalkan|dilupakan|tak sanggup|tak mampu)/i.test(line.text) ||
-                      /^(i|we).*(alone|broken|lost you|miss you|left behind|not enough)/i.test(line.text);
-                    return <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row sad-chat-row ${isIncoming ? 'chat-left sad-chat-incoming' : 'chat-right sad-chat-outgoing'} ${isCurrent ? 'chat-current is-current' : 'chat-previous is-previous'}`}>
-                      <span className={`romantic-chat-bubble sad-chat-bubble ${isEmotionalSentence ? 'sad-emotional-sentence' : ''}`}>{line.text}</span>
-                      <small className="chat-seen sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
-                    </div>;
-                  }) : <div className="romantic-chat-empty sad-chat-empty">The conversation begins with the music…</div>}
-                </div>
-                <div className="romantic-scene-picker sad-tone-picker" aria-label="Choose Sad cinematic scene">
-                  <span>SCENE</span>
-                  {['auto', 'rainy', 'sunset', 'midnight', 'dreamy'].map((tone) => (
-                    <button type="button" key={tone} className={sadTone === tone ? 'is-active' : ''} onClick={() => setSadTone(tone)}>{({ auto: 'Auto', rainy: 'Rain', sunset: 'Sunset', midnight: 'City', dreamy: 'Dreamy' })[tone]}</button>
-                  ))}
-                </div>
-                <div className="romantic-chat-compose sad-chat-footer"><span>♡</span><span>some messages are never sent</span><span>♪</span></div>
-              </div>
+              null
             ) : mood === 'hiphop' ? (
               <div className="hiphop-stage" style={{ '--audio-level': audioLevel }}>
                 <div className="hiphop-beat-glow" />
