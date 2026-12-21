@@ -47,8 +47,11 @@ const CINEMATIC_STORE = 'clips';
 
 function openCinematicDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(CINEMATIC_DB, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(CINEMATIC_STORE, { keyPath: 'id' });
+    const request = indexedDB.open(CINEMATIC_DB, 2);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(CINEMATIC_STORE)) request.result.createObjectStore(CINEMATIC_STORE, { keyPath: 'id' });
+      if (!request.result.objectStoreNames.contains('songs')) request.result.createObjectStore('songs', { keyPath: 'id' });
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -81,6 +84,39 @@ async function deleteCinematicClip(id) {
   await new Promise((resolve, reject) => {
     const tx = db.transaction(CINEMATIC_STORE, 'readwrite');
     tx.objectStore(CINEMATIC_STORE).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
+async function saveLibrarySong(song) {
+  const db = await openCinematicDB();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('songs', 'readwrite');
+    tx.objectStore('songs').put(song);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
+async function readLibrarySongs() {
+  const db = await openCinematicDB();
+  const songs = await new Promise((resolve, reject) => {
+    const request = db.transaction('songs', 'readonly').objectStore('songs').getAll();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return songs.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+}
+
+async function deleteLibrarySong(id) {
+  const db = await openCinematicDB();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('songs', 'readwrite');
+    tx.objectStore('songs').delete(id);
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);
   });
@@ -130,6 +166,11 @@ export default function App() {
   const [trimEnd, setTrimEnd] = useState(0);
   const [trimDuration, setTrimDuration] = useState(0);
   const [trimBusy, setTrimBusy] = useState(false);
+  const [librarySongs, setLibrarySongs] = useState([]);
+  const [libraryLoading, setLibraryLoading] = useState(true);
+  const [libraryMessage, setLibraryMessage] = useState('');
+  const [savedSongId, setSavedSongId] = useState(null);
+  const skipLyricsLookupRef = useRef(false);
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -191,8 +232,38 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    let urls = [];
+    const loadLibrary = async () => {
+      try {
+        const saved = await readLibrarySongs();
+        if (cancelled) return;
+        const hydrated = saved.map((song) => {
+          const url = URL.createObjectURL(song.blob);
+          urls.push(url);
+          return { ...song, url };
+        });
+        setLibrarySongs(hydrated);
+      } catch {
+        if (!cancelled) setLibraryMessage('Library gagal dimuat dari penyimpanan browser.');
+      } finally {
+        if (!cancelled) setLibraryLoading(false);
+      }
+    };
+    loadLibrary();
+    return () => {
+      cancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
+
 
   useEffect(() => {
+    if (skipLyricsLookupRef.current) {
+      skipLyricsLookupRef.current = false;
+      return;
+    }
     if (!fileUrl || !duration || !trackTitle.trim()) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
@@ -492,6 +563,84 @@ export default function App() {
     setPlaying(false);
     setMessage('');
     event.target.value = '';
+  };
+
+  const saveCurrentSongToLibrary = async () => {
+    if (!file) {
+      setLibraryMessage('Pilih lagu terlebih dahulu.');
+      return;
+    }
+    const id = savedSongId || (window.crypto?.randomUUID?.() || `song-${Date.now()}`);
+    const record = {
+      id,
+      title: trackTitle.trim() || file.name.replace(/\\.[^/.]+$/, ''),
+      artist: trackArtist.trim(),
+      fileName: file.name,
+      mimeType: file.type || 'audio/mpeg',
+      blob: file,
+      lyrics: Array.isArray(lyrics) ? lyrics : [],
+      lyricsSource,
+      duration: duration || 0,
+      savedAt: Date.now(),
+    };
+    try {
+      await saveLibrarySong(record);
+      setLibrarySongs((current) => {
+        const previous = current.find((song) => song.id === id);
+        if (previous?.url) URL.revokeObjectURL(previous.url);
+        const next = { ...record, url: URL.createObjectURL(record.blob) };
+        return [next, ...current.filter((song) => song.id !== id)];
+      });
+      setSavedSongId(id);
+      setLibraryMessage('Lagu dan lirik berhasil disimpan di My Library.');
+    } catch {
+      setLibraryMessage('Gagal menyimpan lagu. Periksa ruang penyimpanan browser.');
+    }
+  };
+
+  const playLibrarySong = async (song) => {
+    try {
+      if (audioRef.current) audioRef.current.pause();
+      if (fileUrl) URL.revokeObjectURL(fileUrl);
+      const restoredFile = new File([song.blob], song.fileName || `${song.title}.mp3`, { type: song.mimeType || song.blob.type || 'audio/mpeg' });
+      const nextUrl = URL.createObjectURL(restoredFile);
+      skipLyricsLookupRef.current = true;
+      setFile(restoredFile);
+      setFileUrl(nextUrl);
+      setTrackTitle(song.title || '');
+      setTrackArtist(song.artist || '');
+      setLyrics(song.lyrics || []);
+      setLyricsSource(song.lyricsSource || 'Saved lyrics');
+      setLyricsStatus(`Lirik tersimpan dimuat · ${(song.lyrics || []).length} baris`);
+      setDuration(song.duration || 0);
+      setCurrentTime(0);
+      setSavedSongId(song.id);
+      setPlaying(false);
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+      await startAudioAnalysis();
+      await audioRef.current?.play();
+      setPlaying(true);
+      setMessage('');
+      setLibraryMessage(`Memutar ${song.title}.`);
+    } catch {
+      setPlaying(false);
+      setLibraryMessage('Lagu gagal diputar. Coba pilih file audio lain.');
+    }
+  };
+
+  const removeLibrarySong = async (id) => {
+    try {
+      await deleteLibrarySong(id);
+      setLibrarySongs((current) => {
+        const removed = current.find((song) => song.id === id);
+        if (removed?.url) URL.revokeObjectURL(removed.url);
+        return current.filter((song) => song.id !== id);
+      });
+      if (savedSongId === id) setSavedSongId(null);
+      setLibraryMessage('Lagu dihapus dari My Library.');
+    } catch {
+      setLibraryMessage('Lagu gagal dihapus.');
+    }
   };
 
   const loadLyrics = async (event) => {
@@ -836,6 +985,7 @@ export default function App() {
               <div className="lyrics-settings-actions">
                 <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else setLyricsRefresh((value) => value + 1); }}>Cari lirik</button>
                 <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
+                <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
               </div>
               <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
               <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
@@ -845,6 +995,24 @@ export default function App() {
         </div>
         {mood === 'romantic' && (
           <div className="romantic-panel">
+            <div className="music-library-panel">
+              <div className="music-library-heading">
+                <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
+                <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
+              </div>
+              {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : librarySongs.length === 0 ? (
+                <p className="music-library-empty">Belum ada lagu tersimpan. Tambahkan lagu, cocokkan liriknya, lalu tekan “Simpan ke Library”.</p>
+              ) : (
+                <div className="music-library-list">
+                  {librarySongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
+                    <button type="button" className="music-library-play" onClick={() => playLibrarySong(song)} aria-label={`Play ${song.title}`}><Play size={13} fill="currentColor" /></button>
+                    <button type="button" className="music-library-track" onClick={() => playLibrarySong(song)}><strong>{song.title}</strong><small>{song.artist || 'Unknown artist'} · {song.lyrics?.length || 0} lyric lines</small></button>
+                    <button type="button" className="music-library-remove" onClick={() => removeLibrarySong(song.id)} aria-label={`Remove ${song.title}`}>×</button>
+                  </div>)}
+                </div>
+              )}
+              {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
+            </div>
             {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted Romantic cinematic scene" /> : (
               <div className="romantic-chat">
                 <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
