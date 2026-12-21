@@ -1574,3 +1574,63 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
    height:480px!important;min-height:480px!important;max-height:480px!important;flex-basis:480px!important;
  }
 }
+
+ 
+/* Sad room: use the same fixed rectangular chat shell as Romantic from first paint.
+   Earlier Sad overrides targeted obsolete class names; these selectors match App.jsx. */
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{
+  display:flex!important;flex-direction:column!important;
+  height:540px!important;min-height:540px!important;max-height:540px!important;
+  flex:0 0 540px!important;align-self:stretch!important;
+  overflow:hidden!important;
+  border:1px solid rgba(142,169,202,.26)!important;
+  border-radius:20px!important;
+  background:linear-gradient(155deg,rgba(12,23,38,.98),rgba(7,13,23,.98))!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.42),0 0 34px rgba(89,126,171,.09)!important;
+}
+.app-shell.mood-sad .mood-right-column>.mood-lyrics-panel>.sad-room-chat{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  inset:auto!important;transform:none!important;
+  border:0!important;border-radius:19px!important;
+  background:linear-gradient(155deg,rgba(13,26,43,.98),rgba(7,14,25,.98))!important;
+  box-shadow:none!important;
+}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-video,
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-video-shade{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;object-fit:cover!important;pointer-events:none!important;
+}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-video{z-index:0!important;opacity:.7!important}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-video-shade{
+  z-index:1!important;background:linear-gradient(0deg,rgba(5,12,22,.78),rgba(5,12,22,.18) 55%,rgba(5,12,22,.52))!important;
+}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-top,
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-messages,
+.app-shell.mood-sad .sad-room-chat>.romantic-scene-picker,
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-compose,
+.app-shell.mood-sad .sad-room-chat>.romantic-letter-moment{
+  position:relative!important;z-index:2!important;flex-shrink:0;
+}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-top{height:58px!important;flex:0 0 58px!important;background:rgba(7,15,27,.46)!important}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-messages{
+  display:flex!important;flex:1 1 auto!important;min-height:0!important;
+  justify-content:flex-end!important;overflow:hidden!important;background:transparent!important;
+}
+.app-shell.mood-sad .sad-room-chat>.romantic-scene-picker{height:42px!important;flex:0 0 42px!important;background:rgba(7,14,25,.72)!important}
+.app-shell.mood-sad .sad-room-chat>.romantic-chat-compose{height:42px!important;flex:0 0 42px!important;background:rgba(7,14,25,.62)!important}
+.app-shell.mood-sad .sad-room-chat .romantic-chat-bubble{
+  background:rgba(37,53,72,.84)!important;color:#e1e8f1!important;
+  border:1px solid rgba(167,188,212,.2)!important;backdrop-filter:blur(9px)!important;
+}
+.app-shell.mood-sad .sad-room-chat .chat-right .romantic-chat-bubble{background:rgba(40,66,94,.86)!important}
+.app-shell.mood-sad .sad-room-chat .romantic-chat-row{max-width:88%!important}
+.app-shell.mood-sad .sad-room-chat .romantic-chat-empty{color:#bdc9d9!important}
+.app-shell.mood-sad .sad-room-chat[data-scene="rainy"]>.romantic-chat-video{filter:grayscale(.35) saturate(.48) brightness(.48) hue-rotate(12deg)!important}
+.app-shell.mood-sad .sad-room-chat[data-scene="sunset"]>.romantic-chat-video{filter:saturate(.8) brightness(.62) sepia(.3)!important}
+.app-shell.mood-sad .sad-room-chat[data-scene="midnight"]>.romantic-chat-video{filter:grayscale(.15) saturate(.42) brightness(.36) hue-rotate(20deg)!important}
+.app-shell.mood-sad .sad-room-chat[data-scene="dreamy"]>.romantic-chat-video{filter:saturate(.56) brightness(.62) hue-rotate(-14deg)!important}
+@media(max-width:700px){
+ .app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{height:480px!important;min-height:480px!important;max-height:480px!important;flex-basis:480px!important}
+}
