@@ -1145,7 +1145,7 @@ export default function App() {
                   <span className="chat-live sad-chat-status">DRAFT · NOT SENT</span>
                 </div>
                 <div className="romantic-chat-messages sad-chat-messages">
-                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
+                  {fileUrl && activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
                     const absoluteIndex = Math.max(0, activeIndex - 3) + index;
                     const isCurrent = absoluteIndex === activeIndex;
                     const isIncoming = absoluteIndex % 3 === 0 && absoluteIndex !== 0;
@@ -1168,7 +1168,7 @@ export default function App() {
                       <span className={`romantic-chat-bubble sad-chat-bubble ${isEmotionalSentence ? 'sad-emotional-sentence' : ''}`}>{line.text}</span>
                       <small className="chat-seen sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
                     </div>;
-                  }) : <div className="romantic-chat-empty sad-chat-empty">The room is open. Waiting for the first lyric…</div>}
+                  }) : <div className="romantic-chat-empty sad-chat-empty">The conversation begins with the music…</div>}
                 </div>
                 <div className="romantic-scene-picker sad-tone-picker" aria-label="Choose Sad cinematic scene">
                   <span>SCENE</span>
