@@ -192,7 +192,7 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .visual-stage.romantic-chat-mode{isolation:isolate;background:radial-gradient(ellipse at center,rgba(211,133,74,.13),transparent 68%)}
 .visual-stage.romantic-chat-mode:before{display:none}
 .visual-stage.romantic-chat-mode>:not(.romantic-chat):not(.cinematic-stage-video){display:none!important}
-.visual-stage.romantic-chat-mode>.cinematic-stage-video{z-index:1;opacity:.28;filter:brightness(.55) blur(1px)}
+.visual-stage.romantic-chat-mode>.cinematic-stage-video{z-index:1;opacity:1;filter:none}
 .visual-stage.romantic-chat-mode .romantic-chat{z-index:10;left:50%;top:50%;width:min(440px,96%);height:300px;transform:translate(-50%,-50%);display:flex!important;background:rgba(23,17,20,.96);border:1px solid rgba(243,189,142,.42);box-shadow:0 22px 70px rgba(0,0,0,.58),0 0 40px rgba(211,133,74,.17)}
 .visual-stage.romantic-chat-mode .romantic-chat-messages{gap:11px;padding:15px 17px}
 .visual-stage.romantic-chat-mode .romantic-chat-row{max-width:82%}
