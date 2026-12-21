@@ -1073,7 +1073,7 @@ export default function App() {
         <div className="mood-right-column">
           <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
 
-            {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /> : (
+            {cinematicScene ? <div className="cinematic-frame-stage"><video ref={cinematicVideoRef} className="cinematic-frame-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /></div> : (
             mood === 'romantic' ? (
               <div className={`romantic-chat ${romanticBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={romanticScene}>
                 {romanticBackgroundClip && <>
@@ -1116,10 +1116,10 @@ export default function App() {
                   <span className="sad-chat-status">DRAFT · NOT SENT</span>
                 </div>
                 <div className="sad-chat-messages">
-                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 4), activeIndex + 1).map((line, index) => {
-                    const absoluteIndex = Math.max(0, activeIndex - 4) + index;
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 7), activeIndex + 1).map((line, index) => {
+                    const absoluteIndex = Math.max(0, activeIndex - 7) + index;
                     const isCurrent = absoluteIndex === activeIndex;
-                    const isIncoming = absoluteIndex % 5 === 0 && absoluteIndex !== 0;
+                    const isIncoming = absoluteIndex % 4 === 2;
                     const sadSentencePatterns = [
                       /aku masih menunggu/i, /tak ada lagi/i, /takkan kembali/i, /tidak akan kembali/i,
                       /tanpa dirimu/i, /tanpa kamu/i, /kau .* pergi/i, /kamu .* pergi/i,
@@ -1140,11 +1140,6 @@ export default function App() {
                       <small className="sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
                     </div>;
                   }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
-                  {activeIndex >= 0 && (() => {
-                    const nextLine = lyrics[activeIndex + 1];
-                    const gap = nextLine ? nextLine.time - currentTime : 0;
-                    return nextLine && gap > 2.5 && gap < 8 ? <div className="sad-chat-typing"><span/><span/><span/></div> : null;
-                  })()}
                 </div>
                 <div className="sad-chat-footer"><span>⌁</span><span>some messages are never sent</span><span>unsent-message.log</span></div>
               </div>
