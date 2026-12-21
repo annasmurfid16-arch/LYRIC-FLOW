@@ -113,6 +113,7 @@ export default function App() {
   const [trackArtist, setTrackArtist] = useState('');
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
+  const [lyricsSettingsOpen, setLyricsSettingsOpen] = useState(false);
   const cinematicInputRef = useRef(null);
   const cinematicVideoRef = useRef(null);
   const lastCinematicGapRef = useRef(null);
@@ -821,6 +822,24 @@ export default function App() {
             <div className="volume-control"><Volume2 size={16} /><input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /></div>
           </div>
           <div className="player-footnote"><Headphones size={14} /> Audio is processed locally in your browser.</div>
+          <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
+            <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
+          </button>
+          {lyricsSettingsOpen && (
+            <div className="lyrics-settings-panel">
+              <div className="lyrics-settings-heading"><strong>LYRICS SETTINGS</strong><small>{lyricsSource}</small></div>
+              <div className="lyrics-settings-fields">
+                <label>Judul lagu<input type="text" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Masukkan judul lagu" /></label>
+                <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
+              </div>
+              <div className="lyrics-settings-actions">
+                <button type="button" onClick={() => { setLyricsStatus('Searching synced lyrics…'); if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { setLyricsLoading(true); setLyricsStatus('Judul/artis diperbarui. Pencarian lirik akan berjalan otomatis.'); } }}>Cari lirik</button>
+                <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
+              </div>
+              <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
+              <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
+            </div>
+          )}
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
         {mood === 'romantic' && (
