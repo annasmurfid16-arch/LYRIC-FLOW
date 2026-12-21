@@ -366,3 +366,26 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-romantic .romantic-panel:has(>.cinematic-stage-video){
   background:radial-gradient(ellipse at center,rgba(65,48,58,.55),#05040a 78%);
 }
+
+
+/* My Music Library above the lyric conversation */
+.app-shell.mood-romantic .romantic-panel{flex-direction:column;gap:0}
+.music-library-panel{position:relative;z-index:12;flex:none;padding:13px 15px 11px;border-bottom:1px solid rgba(243,189,142,.2);background:rgba(10,9,13,.92);backdrop-filter:blur(16px)}
+.music-library-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.music-library-heading>div{display:grid;gap:4px}
+.music-library-heading strong{display:flex;align-items:center;gap:7px;color:#f4e8e1;font-size:12px}
+.music-library-heading strong svg{color:#f3bd8e}
+.music-library-heading>button{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(243,189,142,.3);border-radius:8px;background:rgba(243,189,142,.1);color:#f3d7c3;font:inherit;font-size:9px;cursor:pointer}
+.music-library-list{display:grid;gap:5px;max-height:122px;overflow:auto;margin-top:9px;padding-right:3px}
+.music-library-item{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:9px;background:rgba(255,255,255,.025)}
+.music-library-item.is-current{border-color:rgba(243,189,142,.4);background:rgba(243,189,142,.08)}
+.music-library-play{width:26px;height:26px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(243,189,142,.15);color:#f3bd8e;cursor:pointer}
+.music-library-track{flex:1;min-width:0;display:grid;gap:3px;border:0;background:transparent;text-align:left;color:#f2e9e8;cursor:pointer}
+.music-library-track strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.music-library-track small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9e9298;font-size:8px}
+.music-library-remove{border:0;background:transparent;color:#9d8790;font-size:17px;cursor:pointer}
+.music-library-empty,.music-library-status{margin:8px 0 0;color:#a99da2;font-size:9px;line-height:1.45}
+.music-library-status{color:#e8b98f}
+.app-shell.mood-romantic .romantic-panel .romantic-chat{flex:1;min-height:0}
+.app-shell.mood-romantic .romantic-panel>.cinematic-stage-video{position:absolute;inset:0;z-index:1}
+@media(max-width:700px){.music-library-list{max-height:110px}.music-library-panel{padding:11px 12px}}
