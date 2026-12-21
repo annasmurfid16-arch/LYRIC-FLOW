@@ -599,25 +599,27 @@ export default function App() {
   };
 
   const saveTrimmedClip = async () => {
-    if (!trimEditor || trimEnd <= trimStart) {
+    if (!trimEditor || trimEnd <= trimStart || trimEnd > trimDuration + 0.05) {
       setClipMessage('Pilih rentang potongan yang valid.');
       return;
     }
     setTrimBusy(true);
-    setClipMessage('Menyiapkan editor video… file diproses di browser ini.');
+    setClipMessage('Menyiapkan FFmpeg… pemrosesan dilakukan di browser.');
+    let ffmpeg;
     try {
       const [{ FFmpeg }, { fetchFile, toBlobURL }] = await Promise.all([
         import('@ffmpeg/ffmpeg'),
         import('@ffmpeg/util'),
       ]);
-      const ffmpeg = new FFmpeg();
+      ffmpeg = new FFmpeg();
       const base = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
       await ffmpeg.load({
         coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
         wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
       });
+      setClipMessage('Memotong video… jangan tutup tab dulu.');
       await ffmpeg.writeFile('source.mp4', await fetchFile(trimEditor.blob));
-      await ffmpeg.exec([
+      const exitCode = await ffmpeg.exec([
         '-ss', trimStart.toFixed(3),
         '-i', 'source.mp4',
         '-t', (trimEnd - trimStart).toFixed(3),
@@ -630,24 +632,34 @@ export default function App() {
         '-movflags', '+faststart',
         'trimmed.mp4',
       ]);
+      if (exitCode !== 0) throw new Error(`FFmpeg berhenti dengan kode ${exitCode}`);
       const data = await ffmpeg.readFile('trimmed.mp4');
+      if (!data || data.length < 1024) throw new Error('Hasil potongan kosong atau terlalu kecil.');
       const trimmedBlob = new Blob([data], { type: 'video/mp4' });
-      const trimmedFile = new File([trimmedBlob], trimEditor.name.replace(/\.mp4$/i, '') + '-trimmed.mp4', { type: 'video/mp4' });
-      const updated = { ...trimEditor, name: trimmedFile.name, blob: trimmedFile, trimStart: 0, trimEnd: null, addedAt: Date.now() };
+      const updated = {
+        ...trimEditor,
+        blob: trimmedBlob,
+        trimStart: 0,
+        trimEnd: null,
+        addedAt: Date.now(),
+      };
+      // Persist the replacement under the original clip ID before updating the UI.
       await saveCinematicClip(updated);
-      const nextUrl = URL.createObjectURL(trimmedFile);
-      setCinematicClips((current) => current.map((item) => {
-        if (item.id !== trimEditor.id) return item;
-        if (item.url) URL.revokeObjectURL(item.url);
-        return { ...updated, url: nextUrl };
-      }));
-      setRomanticClip((current) => current?.id === trimEditor.id ? { ...updated, url: nextUrl } : current);
+      const nextUrl = URL.createObjectURL(trimmedBlob);
+      setCinematicClips((current) => current.map((item) =>
+        item.id === trimEditor.id ? { ...updated, url: nextUrl } : item
+      ));
+      setRomanticClip((current) =>
+        current?.id === trimEditor.id ? { ...updated, url: nextUrl } : current
+      );
       setTrimEditor(null);
-      setClipMessage('Potongan berhasil disimpan dan menggantikan klip asli di koleksi.');
-      ffmpeg.terminate();
+      setClipMessage('Berhasil! Klip lama sudah diganti dengan hasil potongan.');
+      window.setTimeout(() => URL.revokeObjectURL(trimEditor.url), 1500);
     } catch (error) {
-      setClipMessage('Gagal memotong video. Coba klip MP4 lain atau refresh halaman lalu ulangi.');
+      const detail = error?.message || String(error);
+      setClipMessage(`Gagal mengganti klip: ${detail.slice(0, 180)}`);
     } finally {
+      if (ffmpeg) ffmpeg.terminate();
       setTrimBusy(false);
     }
   };
