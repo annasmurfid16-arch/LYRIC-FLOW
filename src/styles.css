@@ -260,3 +260,87 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .lyrics-settings-actions button{padding:8px 12px;border:1px solid rgba(243,189,142,.28);border-radius:8px;background:rgba(243,189,142,.12);color:#f3d7c3;font:inherit;font-size:10px;cursor:pointer}
 .lyrics-settings-status{margin:9px 0 0;color:#a99da2;font-size:10px;line-height:1.5}
 @media(max-width:580px){.lyrics-settings-fields{grid-template-columns:1fr}}
+
+/* Final Romantic composition: horizontal listening room beside portrait chat */
+.app-shell.mood-romantic .hero{
+  display:block;
+  min-height:unset;
+  max-width:1240px;
+  padding:42px 0 26px;
+}
+.app-shell.mood-romantic .hero-copy{max-width:680px}
+.app-shell.mood-romantic .hero h1{font-size:clamp(38px,4.8vw,62px);margin:14px 0}
+.app-shell.mood-romantic .hero-copy>p{max-width:560px}
+.app-shell.mood-romantic .workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(330px,.85fr);
+  align-items:stretch;
+  gap:22px;
+  max-width:1240px;
+  margin:0 auto;
+}
+.app-shell.mood-romantic .player-card{
+  grid-column:1;
+  width:100%;
+  min-width:0;
+  min-height:350px;
+  align-self:start;
+  padding:24px;
+}
+.app-shell.mood-romantic .romantic-panel{
+  grid-column:2;
+  width:100%;
+  min-width:0;
+  height:540px;
+  min-height:540px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  border:1px solid rgba(243,189,142,.32);
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(28,20,23,.96),rgba(13,12,18,.98));
+  box-shadow:0 22px 65px rgba(0,0,0,.38);
+}
+.app-shell.mood-romantic .romantic-panel .romantic-chat{
+  position:relative;
+  inset:auto;
+  transform:none;
+  width:100%;
+  max-width:none;
+  height:100%;
+  min-height:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  backdrop-filter:none;
+}
+.app-shell.mood-romantic .romantic-panel .romantic-chat-top{height:62px;padding:0 18px}
+.app-shell.mood-romantic .romantic-panel .romantic-chat-messages{
+  flex:1;
+  justify-content:flex-end;
+  gap:14px;
+  padding:24px 18px;
+}
+.app-shell.mood-romantic .romantic-panel .romantic-chat-row{max-width:88%}
+.app-shell.mood-romantic .romantic-panel .romantic-chat-bubble{font-size:14px;line-height:1.5;padding:12px 15px}
+.app-shell.mood-romantic .romantic-panel .romantic-chat-compose{height:44px}
+.app-shell.mood-romantic .romantic-panel>.cinematic-stage-video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:1;
+  filter:none;
+}
+.app-shell.mood-romantic .lyrics-settings-panel{max-width:100%}
+@media(max-width:900px){
+  .app-shell.mood-romantic .workspace{grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:14px}
+  .app-shell.mood-romantic .romantic-panel{height:500px;min-height:500px}
+}
+@media(max-width:700px){
+  .app-shell.mood-romantic .hero{padding:32px 0 20px}
+  .app-shell.mood-romantic .workspace{grid-template-columns:minmax(0,1fr)}
+  .app-shell.mood-romantic .player-card,.app-shell.mood-romantic .romantic-panel{grid-column:1}
+  .app-shell.mood-romantic .romantic-panel{height:470px;min-height:470px}
+}
