@@ -118,6 +118,7 @@ export default function App() {
   const lastCinematicGapRef = useRef(null);
   const [cinematicScene, setCinematicScene] = useState(null);
   const [romanticClip, setRomanticClip] = useState(null);
+  const lastRomanticSwitchRef = useRef(-1);
   const [lyricSpot, setLyricSpot] = useState({ left: '50%', top: '82%' });
   const [cinematicClips, setCinematicClips] = useState([]);
   const [clipsLoading, setClipsLoading] = useState(true);
@@ -293,6 +294,7 @@ export default function App() {
   useEffect(() => {
     if (mood !== 'romantic' || !playing) {
       setRomanticClip(null);
+      lastRomanticSwitchRef.current = -1;
       return;
     }
     const candidates = cinematicClips.filter((clip) => clip.mood === 'romantic');
@@ -300,8 +302,18 @@ export default function App() {
       setRomanticClip(null);
       return;
     }
-    setRomanticClip(candidates[Math.floor(Math.random() * candidates.length)]);
-  }, [mood, playing, fileUrl, cinematicClips]);
+
+    // Switch to a different Romantic clip every 12 seconds of song playback.
+    const switchInterval = 12;
+    const switchSlot = Math.floor(currentTime / switchInterval);
+    if (lastRomanticSwitchRef.current === switchSlot && romanticClip) return;
+
+    const alternatives = candidates.filter((clip) => clip.id !== romanticClip?.id);
+    const pool = alternatives.length ? alternatives : candidates;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    lastRomanticSwitchRef.current = switchSlot;
+    setRomanticClip(chosen);
+  }, [mood, playing, fileUrl, cinematicClips, currentTime]);
 
   useEffect(() => {
     const video = cinematicVideoRef.current;
