@@ -1165,7 +1165,7 @@ export default function App() {
                 </div>
                 <div className="romantic-chat-compose sad-room-chat-compose"><span>♡</span><span>some messages are never sent</span><span>unsent-message.log</span></div>
               </div>
-            ) : 
+            ) : mood === 'hiphop' ? (
               <div className="hiphop-stage" style={{ '--audio-level': audioLevel }}>
                 <div className="hiphop-beat-glow" />
                 <div className="hiphop-beat-bars" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <i key={index} style={{ '--bar-index': index }} />)}</div>
