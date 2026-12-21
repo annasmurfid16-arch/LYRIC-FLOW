@@ -122,6 +122,11 @@ export default function App() {
   const [cinematicClips, setCinematicClips] = useState([]);
   const [clipsLoading, setClipsLoading] = useState(true);
   const [clipMessage, setClipMessage] = useState('');
+  const [trimEditor, setTrimEditor] = useState(null);
+  const [trimStart, setTrimStart] = useState(0);
+  const [trimEnd, setTrimEnd] = useState(0);
+  const [trimDuration, setTrimDuration] = useState(0);
+  const [trimBusy, setTrimBusy] = useState(false);
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -586,6 +591,67 @@ export default function App() {
     }
   };
 
+  const openTrimEditor = (clip) => {
+    setTrimEditor(clip);
+    setTrimStart(0);
+    setTrimEnd(0);
+    setTrimDuration(0);
+  };
+
+  const saveTrimmedClip = async () => {
+    if (!trimEditor || trimEnd <= trimStart) {
+      setClipMessage('Pilih rentang potongan yang valid.');
+      return;
+    }
+    setTrimBusy(true);
+    setClipMessage('Menyiapkan editor video… file diproses di browser ini.');
+    try {
+      const [{ FFmpeg }, { fetchFile, toBlobURL }] = await Promise.all([
+        import('@ffmpeg/ffmpeg'),
+        import('@ffmpeg/util'),
+      ]);
+      const ffmpeg = new FFmpeg();
+      const base = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
+      await ffmpeg.load({
+        coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
+      });
+      await ffmpeg.writeFile('source.mp4', await fetchFile(trimEditor.blob));
+      await ffmpeg.exec([
+        '-ss', trimStart.toFixed(3),
+        '-i', 'source.mp4',
+        '-t', (trimEnd - trimStart).toFixed(3),
+        '-map', '0:v:0',
+        '-map', '0:a?',
+        '-c:v', 'libx264',
+        '-preset', 'ultrafast',
+        '-crf', '23',
+        '-c:a', 'aac',
+        '-movflags', '+faststart',
+        'trimmed.mp4',
+      ]);
+      const data = await ffmpeg.readFile('trimmed.mp4');
+      const trimmedBlob = new Blob([data], { type: 'video/mp4' });
+      const trimmedFile = new File([trimmedBlob], trimEditor.name.replace(/\.mp4$/i, '') + '-trimmed.mp4', { type: 'video/mp4' });
+      const updated = { ...trimEditor, name: trimmedFile.name, blob: trimmedFile, trimStart: 0, trimEnd: null, addedAt: Date.now() };
+      await saveCinematicClip(updated);
+      const nextUrl = URL.createObjectURL(trimmedFile);
+      setCinematicClips((current) => current.map((item) => {
+        if (item.id !== trimEditor.id) return item;
+        if (item.url) URL.revokeObjectURL(item.url);
+        return { ...updated, url: nextUrl };
+      }));
+      setRomanticClip((current) => current?.id === trimEditor.id ? { ...updated, url: nextUrl } : current);
+      setTrimEditor(null);
+      setClipMessage('Potongan berhasil disimpan dan menggantikan klip asli di koleksi.');
+      ffmpeg.terminate();
+    } catch (error) {
+      setClipMessage('Gagal memotong video. Coba klip MP4 lain atau refresh halaman lalu ulangi.');
+    } finally {
+      setTrimBusy(false);
+    }
+  };
+
   const updateClipTrim = async (id, field, rawValue) => {
     const clip = cinematicClips.find((item) => item.id === id);
     if (!clip) return;
@@ -760,13 +826,19 @@ export default function App() {
           ) : (
             <div className="clip-grid">
               {cinematicClips.map((clip) => <article className="clip-card" key={clip.id}>
-                <video src={clip.url} controls preload="metadata" />
+                <video src={clip.url} id={`trim-preview-${clip.id}`} controls preload="metadata" />
                 <div className="clip-card-info"><strong title={clip.name}>{clip.name}</strong>
                   <div className="clip-trim-controls">
-                    <label>Start (s)<input type="number" min="0" step="0.1" value={clip.trimStart ?? 0} onChange={(event) => updateClipTrim(clip.id, 'trimStart', event.target.value)} /></label>
-                    <label>End (s)<input type="number" min="0" step="0.1" placeholder="Full video" value={clip.trimEnd ?? ''} onChange={(event) => updateClipTrim(clip.id, 'trimEnd', event.target.value === '' ? null : event.target.value)} /></label>
-                    <button type="button" className="trim-reset" onClick={() => resetClipTrim(clip.id)}>Reset trim</button>
+                    <button type="button" className="trim-reset" onClick={() => openTrimEditor(clip)}>✂ Potong klip</button>
                   </div>
+                  {trimEditor?.id === clip.id && <div className="trim-editor">
+                    <video src={clip.url} controls preload="metadata" onLoadedMetadata={(event) => { const d = event.currentTarget.duration || 0; setTrimDuration(d); setTrimEnd(d); }} onTimeUpdate={(event) => { if (event.currentTarget.currentTime < trimStart || event.currentTarget.currentTime > trimEnd) event.currentTarget.currentTime = trimStart; }} />
+                    <div className="trim-editor-title">PILIH BAGIAN VIDEO</div>
+                    <label>Awal: {trimStart.toFixed(1)} detik<input type="range" min="0" max={trimDuration || 1} step="0.1" value={Math.min(trimStart, trimDuration || 0)} onChange={(event) => { const value = Number(event.target.value); setTrimStart(value); const preview = document.getElementById(`trim-preview-${clip.id}`); if (preview) preview.currentTime = value; }} /></label>
+                    <label>Akhir: {trimEnd.toFixed(1)} detik<input type="range" min="0" max={trimDuration || 1} step="0.1" value={Math.min(trimEnd, trimDuration || 0)} onChange={(event) => setTrimEnd(Number(event.target.value))} /></label>
+                    <p>Durasi hasil: {Math.max(0, trimEnd - trimStart).toFixed(1)} detik</p>
+                    <div className="trim-editor-actions"><button type="button" onClick={() => setTrimEditor(null)} disabled={trimBusy}>Batal</button><button type="button" onClick={saveTrimmedClip} disabled={trimBusy || trimEnd <= trimStart}>{trimBusy ? 'Memproses…' : 'Simpan & Ganti Klip'}</button></div>
+                  </div>}
                   <div className="clip-card-actions">
                   <select aria-label={`Mood for ${clip.name}`} value={clip.mood} onChange={(event) => changeClipMood(clip.id, event.target.value)}>
                     {moods.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
