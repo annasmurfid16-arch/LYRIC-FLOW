@@ -910,51 +910,6 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        {mood !== 'romantic' && (
-          <div className={`visual-stage ${mood === 'romantic' ? 'romantic-chat-mode' : ''} ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
-            {false ? (
-              <>
-                {romanticClip && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={romanticClip.url} muted playsInline loop autoPlay preload="auto" aria-label="Muted Romantic background video" />}
-                {romanticClip && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
-                {!romanticClip && <div className="romantic-no-clip">Add a video assigned to Romantic mood</div>}
-              </>
-            ) : (
-              <>
-                {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
-                <div className="visual-grain" />
-                <div className="orb orb-back" />
-                <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
-                {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
-                
-                {activeIndex >= 0 && mood === 'sad' && (
-                  <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
-                    <div className="code-window-top">
-                      <span className="code-window-dots"><i /><i /><i /></span>
-                      <span>unsent-feelings.js</span>
-                      <span className="code-window-live">LIVE</span>
-                    </div>
-                    <div className="code-window-body">
-                      <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
-                      <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text.split(' ').map((word, index, words) => <span key={index} className="code-word" style={{ '--word-delay': `${index * 0.16}s` }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}"</span><span className="code-cursor" /></div>
-                      <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
-                    </div>
-                    <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
-                  </div>
-                )}
-                {activeIndex >= 0 && mood !== 'sad' && mood !== 'romantic' && activeIndex % 4 !== 0 && (
-                  <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`} style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}>
-                    <span className="edit-kicker">LYRIC MOMENT</span>
-                    <strong>{lyrics[activeIndex].text}</strong>
-                  </div>
-                )}
-                <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-                <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
-                <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
-                <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.12 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
-              </>
-            )}
-          </div>
-        )}
       </section>
 
       <section className="workspace">
@@ -993,27 +948,27 @@ export default function App() {
           )}
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
-        {mood === 'romantic' && (
-          <div className="romantic-panel">
-            <div className="music-library-panel">
-              <div className="music-library-heading">
-                <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
-                <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
-              </div>
-              {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : librarySongs.length === 0 ? (
-                <p className="music-library-empty">Belum ada lagu tersimpan. Tambahkan lagu, cocokkan liriknya, lalu tekan “Simpan ke Library”.</p>
-              ) : (
-                <div className="music-library-list">
-                  {librarySongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
-                    <button type="button" className="music-library-play" onClick={() => playLibrarySong(song)} aria-label={`Play ${song.title}`}><Play size={13} fill="currentColor" /></button>
-                    <button type="button" className="music-library-track" onClick={() => playLibrarySong(song)}><strong>{song.title}</strong><small>{song.artist || 'Unknown artist'} · {song.lyrics?.length || 0} lyric lines</small></button>
-                    <button type="button" className="music-library-remove" onClick={() => removeLibrarySong(song.id)} aria-label={`Remove ${song.title}`}>×</button>
-                  </div>)}
-                </div>
-              )}
-              {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
+        <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
+          <div className="music-library-panel">
+            <div className="music-library-heading">
+              <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
+              <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
             </div>
-            {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted Romantic cinematic scene" /> : (
+            {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : librarySongs.length === 0 ? (
+              <p className="music-library-empty">Belum ada lagu tersimpan. Tambahkan lagu, cocokkan liriknya, lalu tekan “Simpan ke Library”.</p>
+            ) : (
+              <div className="music-library-list">
+                {librarySongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
+                  <button type="button" className="music-library-play" onClick={() => playLibrarySong(song)} aria-label={`Play ${song.title}`}><Play size={13} fill="currentColor" /></button>
+                  <button type="button" className="music-library-track" onClick={() => playLibrarySong(song)}><strong>{song.title}</strong><small>{song.artist || 'Unknown artist'} · {song.lyrics?.length || 0} lyric lines</small></button>
+                  <button type="button" className="music-library-remove" onClick={() => removeLibrarySong(song.id)} aria-label={`Remove ${song.title}`}>×</button>
+                </div>)}
+              </div>
+            )}
+            {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
+          </div>
+          {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /> : (
+            mood === 'romantic' ? (
               <div className="romantic-chat">
                 <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
                 <div className="romantic-chat-messages">
@@ -1028,9 +983,33 @@ export default function App() {
                 </div>
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
-            )}
-          </div>
-        )}
+            ) : mood === 'sad' ? (
+              <div className="sad-code-panel">
+                <div className="code-window-top"><span className="code-window-dots"><i/><i/><i/></span><span>unsent-feelings.js</span><span className="code-window-live">LIVE</span></div>
+                <div className="sad-code-body">
+                  {activeIndex >= 0 ? <>
+                    <div className="sad-code-comment">// memory.log · {formatTime(currentTime)}</div>
+                    <div><span className="code-ln">01</span> <span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
+                    <div className="sad-code-active"><span className="code-ln">02</span> <span className="code-string">"{lyrics[activeIndex].text}"</span><span className="code-cursor"/></div>
+                    <div><span className="code-ln">03</span> <span className="code-muted">return</span> <span className="code-function">remember()</span>;</div>
+                    <div className="sad-code-comment">// some memories never compile.</div>
+                  </> : <div className="sad-code-placeholder"><span className="code-muted">await</span> <span className="code-function">play()</span>; <span className="code-cursor"/></div>}
+                </div>
+                <div className="sad-code-footer"><span>● compiling memories</span><span>{activeIndex >= 0 ? `line ${String(activeIndex + 1).padStart(2,'0')} / ${String(lyrics.length).padStart(2,'0')}` : 'waiting for input'}</span></div>
+              </div>
+            ) : (
+              <div className={`mood-lyric-display mood-lyric-display-${mood}`}>
+                <span className="mood-lyric-kicker">{mood === 'nostalgic' ? 'A MEMORY FROM THE PAST' : 'A NEW BEGINNING'}</span>
+                <div className="mood-lyric-lines">
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 2), activeIndex + 1).map((line, index, rows) => (
+                    <p key={line.time} className={index === rows.length - 1 ? 'is-active' : 'is-previous'}>{line.text}</p>
+                  )) : <p className="mood-lyric-empty">The story begins with the music…</p>}
+                </div>
+                <span className="mood-lyric-foot">{mood === 'nostalgic' ? 'some moments stay forever' : 'let the light find its way'}</span>
+              </div>
+            )
+          )}
+        </div>
 
 
       </section>
