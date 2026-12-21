@@ -126,3 +126,9 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .cinematic-stage-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:.9;pointer-events:none;border-radius:inherit;animation:cinematicFadeIn .65s ease both}
 .visual-grain,.orb,.orb-lyric,.lyric-code-editor,.lyric-edit-overlay,.orbit,.visual-star,.visual-caption,.sound-bars{z-index:3}
 @keyframes cinematicFadeIn{from{opacity:0}to{opacity:.9}}
+
+/* Full-stage cinematic mode: hide every orb, lyric and visualizer layer. */
+.visual-stage.cinematic-active{background:#05040a}
+.visual-stage.cinematic-active>.cinematic-stage-video{z-index:4;opacity:1}
+.visual-stage.cinematic-active>:not(.cinematic-stage-video){display:none!important}
+.visual-stage.cinematic-active:before{display:none}
