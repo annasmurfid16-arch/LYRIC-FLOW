@@ -142,3 +142,11 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .romantic-smart-lyric{position:absolute;z-index:7;transform:translate(-50%,-50%);width:min(76%,560px);padding:12px 18px;border-radius:8px;color:#fff;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:clamp(18px,2.2vw,30px);font-weight:600;line-height:1.25;letter-spacing:-.45px;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.8);background:linear-gradient(90deg,transparent,rgba(8,6,10,.38) 12%,rgba(8,6,10,.38) 88%,transparent);backdrop-filter:blur(1.5px);pointer-events:none;animation:romanticLyricIn .55s ease both}
 @keyframes romanticLyricIn{from{opacity:0;filter:blur(5px);transform:translate(-50%,-44%)}to{opacity:1;filter:blur(0);transform:translate(-50%,-50%)}}
 @media(max-width:580px){.romantic-smart-lyric{width:84%;font-size:17px;padding:10px 12px}}
+
+
+/* Romantic mode owns the stage while playing: suppress all legacy lyric effects. */
+.visual-stage.romantic-mode-active{background:#05040a}
+.visual-stage.romantic-mode-active>.cinematic-stage-video{z-index:4;opacity:1}
+.visual-stage.romantic-mode-active>:not(.cinematic-stage-video):not(.romantic-smart-lyric){display:none!important}
+.visual-stage.romantic-mode-active:before{display:none}
+.visual-stage.romantic-mode-active .romantic-smart-lyric{display:block!important}
