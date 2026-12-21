@@ -496,7 +496,7 @@ export default function App() {
           <div className="visual-grain" />
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
-          <div className="orb-lyric" aria-live="polite">{activeIndex >= 0 ? lyrics[activeIndex].text : playing ? '♪' : 'Choose a song'}</div>
+          {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
           {activeIndex >= 0 && mood === 'sad' && (
             <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
               <div className="code-window-top">
@@ -512,7 +512,7 @@ export default function App() {
               <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
             </div>
           )}
-          {activeIndex >= 0 && mood !== 'melancholy' && activeIndex % 4 !== 0 && (
+          {activeIndex >= 0 && mood !== 'sad' && activeIndex % 4 !== 0 && (
             <div
               key={activeIndex}
               className={`lyric-edit-overlay edit-style-${activeIndex % 4}`}
