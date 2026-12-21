@@ -1,6 +1,6 @@
 import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
+import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, Mic2, Pause, Play, SkipBack, SkipForward, Repeat, Repeat1, ListMusic, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
 
 const demoLyrics = [
   { time: 0, text: 'Let the night carry us away' },
@@ -136,6 +136,7 @@ export default function App() {
   const [lyrics, setLyrics] = useState(demoLyrics);
   const [lyricsSource, setLyricsSource] = useState('Illustrative demo');
   const [playing, setPlaying] = useState(false);
+  const [loopMode, setLoopMode] = useState('off');
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
@@ -185,16 +186,13 @@ export default function App() {
     const onTime = () => setCurrentTime(audio.currentTime || 0);
     const onSeeked = () => setCurrentTime(audio.currentTime || 0);
     const onDuration = () => setDuration(audio.duration || 0);
-    const onEnded = () => setPlaying(false);
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('seeked', onSeeked);
     audio.addEventListener('loadedmetadata', onDuration);
-    audio.addEventListener('ended', onEnded);
     return () => {
       audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('seeked', onSeeked);
       audio.removeEventListener('loadedmetadata', onDuration);
-      audio.removeEventListener('ended', onEnded);
     };
   }, [fileUrl]);
 
@@ -627,6 +625,68 @@ export default function App() {
     }
   };
 
+  const playQueueTrack = async (song) => {
+    if (!song) return;
+    await playLibrarySong(song);
+  };
+
+  const skipToNextTrack = async () => {
+    if (!librarySongs.length) {
+      const audio = audioRef.current;
+      if (audio && duration) { audio.currentTime = 0; await audio.play().catch(() => {}); setPlaying(true); }
+      return;
+    }
+    const currentIndex = librarySongs.findIndex((song) => song.id === savedSongId);
+    const nextIndex = currentIndex < 0 ? 0 : currentIndex + 1;
+    if (nextIndex < librarySongs.length) await playQueueTrack(librarySongs[nextIndex]);
+    else if (loopMode === 'all') await playQueueTrack(librarySongs[0]);
+    else setPlaying(false);
+  };
+
+  const returnToPreviousTrack = async () => {
+    const audio = audioRef.current;
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0;
+      setCurrentTime(0);
+      return;
+    }
+    if (!librarySongs.length) {
+      if (audio) { audio.currentTime = 0; setCurrentTime(0); }
+      return;
+    }
+    const currentIndex = librarySongs.findIndex((song) => song.id === savedSongId);
+    const previousIndex = currentIndex > 0 ? currentIndex - 1 : (loopMode === 'all' ? librarySongs.length - 1 : -1);
+    if (previousIndex >= 0) await playQueueTrack(librarySongs[previousIndex]);
+    else if (audio) { audio.currentTime = 0; setCurrentTime(0); }
+  };
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return undefined;
+    const onEnded = async () => {
+      if (loopMode === 'one') {
+        audio.currentTime = 0;
+        try { await audio.play(); setPlaying(true); } catch { setPlaying(false); }
+        return;
+      }
+      if (librarySongs.length > 0) {
+        const currentIndex = librarySongs.findIndex((song) => song.id === savedSongId);
+        const nextIndex = currentIndex + 1;
+        if (nextIndex < librarySongs.length) {
+          await playLibrarySong(librarySongs[nextIndex]);
+          return;
+        }
+        if (loopMode === 'all') {
+          await playLibrarySong(librarySongs[0]);
+          return;
+        }
+      }
+      setPlaying(false);
+    };
+    audio.addEventListener('ended', onEnded);
+    return () => audio.removeEventListener('ended', onEnded);
+  }, [fileUrl, librarySongs, savedSongId, loopMode]);
+
   const removeLibrarySong = async (id) => {
     try {
       await deleteLibrarySong(id);
@@ -920,11 +980,15 @@ export default function App() {
           </div>
           <div className="timeline"><span>{formatTime(currentTime)}</span><input aria-label="Track progress" type="range" min="0" max={duration || 100} value={Math.min(currentTime, duration || 100)} onChange={seek} style={{ '--progress': `${duration ? (currentTime / duration) * 100 : 0}%` }} /><span>{formatTime(duration)}</span></div>
           <div className="transport">
-            <button className="icon-button" onClick={() => jump(-10)} aria-label="Back ten seconds"><SkipBack size={19} /></button>
+            <button className="icon-button" onClick={returnToPreviousTrack} aria-label="Previous track" title="Previous track"><SkipBack size={19} /></button>
             <button className="play-button" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={21} fill="currentColor" /> : <Play size={21} fill="currentColor" />}</button>
-            <button className="icon-button" onClick={() => jump(10)} aria-label="Forward ten seconds"><SkipForward size={19} /></button>
+            <button className="icon-button" onClick={skipToNextTrack} aria-label="Next track" title="Next track"><SkipForward size={19} /></button>
+            <button className={`icon-button loop-control ${loopMode !== 'off' ? 'is-active' : ''}`} onClick={() => setLoopMode((mode) => mode === 'off' ? 'all' : mode === 'all' ? 'one' : 'off')} aria-label={`Loop ${loopMode}`} title={loopMode === 'off' ? 'Loop off' : loopMode === 'all' ? 'Loop queue' : 'Repeat current song'}>
+              {loopMode === 'one' ? <Repeat1 size={17}/> : <Repeat size={17}/>}
+            </button>
             <div className="volume-control"><Volume2 size={16} /><input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /></div>
           </div>
+          <div className="queue-hint"><ListMusic size={13}/><span>QUEUE · {librarySongs.length} SONG{librarySongs.length === 1 ? '' : 'S'} IN MY LIBRARY</span><span className="queue-loop-label">{loopMode === 'off' ? 'LOOP OFF' : loopMode === 'all' ? 'LOOP QUEUE' : 'REPEAT ONE'}</span></div>
           <div className="player-footnote"><Headphones size={14} /> Audio is processed locally in your browser.</div>
           <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
             <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
