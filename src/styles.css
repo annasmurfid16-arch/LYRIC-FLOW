@@ -344,3 +344,25 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
   .app-shell.mood-romantic .player-card,.app-shell.mood-romantic .romantic-panel{grid-column:1}
   .app-shell.mood-romantic .romantic-panel{height:470px;min-height:470px}
 }
+
+
+/* Cinematic framing: keep the complete source frame visible during instrumental scenes. */
+.cinematic-stage-video{
+  object-fit:contain;
+  object-position:center center;
+  background:#05040a;
+  filter:none;
+  transition:filter .7s ease, opacity .7s ease;
+}
+.app-shell.mood-romantic .romantic-panel>.cinematic-stage-video{
+  object-fit:contain;
+  object-position:center center;
+  background:#05040a;
+  filter:none;
+  transition:filter .7s ease, opacity .7s ease;
+}
+/* Soft blurred fill behind contained video, without cropping the foreground frame. */
+.visual-stage.cinematic-active,
+.app-shell.mood-romantic .romantic-panel:has(>.cinematic-stage-video){
+  background:radial-gradient(ellipse at center,rgba(65,48,58,.55),#05040a 78%);
+}
