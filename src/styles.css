@@ -150,3 +150,10 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .visual-stage.romantic-mode-active>:not(.cinematic-stage-video):not(.romantic-smart-lyric){display:none!important}
 .visual-stage.romantic-mode-active:before{display:none}
 .visual-stage.romantic-mode-active .romantic-smart-lyric{display:block!important}
+
+/* Strict Romantic stage: render only one active lyric above the muted clip. */
+.visual-stage.romantic-mode-active{background:#05040a}
+.visual-stage.romantic-mode-active:before{display:none}
+.visual-stage.romantic-mode-active>.cinematic-stage-video{z-index:4;opacity:1;animation:none}
+.visual-stage.romantic-mode-active .romantic-smart-lyric{display:block;z-index:8}
+.romantic-no-clip{position:relative;z-index:8;color:#fff;font-size:12px;text-align:center;padding:12px}
