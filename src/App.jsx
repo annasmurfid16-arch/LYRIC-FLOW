@@ -158,6 +158,7 @@ export default function App() {
   const [romanticClip, setRomanticClip] = useState(null);
   const [romanticBackgroundClip, setRomanticBackgroundClip] = useState(null);
   const [sadBackgroundClip, setSadBackgroundClip] = useState(null);
+  const [sadTone, setSadTone] = useState('auto');
   const sadBackgroundTimingRef = useRef({ nextAt: null, until: null });
   const [romanticScene, setRomanticScene] = useState('auto');
   const romanticBackgroundTimingRef = useRef({ nextAt: null, until: null });
@@ -355,15 +356,15 @@ export default function App() {
     if (mood !== 'sad' || !playing || activeIndex < 0) {
       setSadBackgroundClip(null); timing.nextAt = null; timing.until = null; return;
     }
-    if (timing.nextAt === null && timing.until === null && !sadBackgroundClip) timing.nextAt = currentTime + 3 + Math.random() * 5;
+    if (timing.nextAt === null && timing.until === null && !sadBackgroundClip) timing.nextAt = currentTime + 8 + Math.random() * 10;
     if (sadBackgroundClip && timing.until !== null && currentTime >= timing.until) {
-      setSadBackgroundClip(null); timing.until = null; timing.nextAt = currentTime + 22 + Math.random() * 18; return;
+      setSadBackgroundClip(null); timing.until = null; timing.nextAt = currentTime + 28 + Math.random() * 22; return;
     }
     if (!sadBackgroundClip && timing.nextAt !== null && currentTime >= timing.nextAt) {
       const candidates = cinematicClips.filter((clip) => clip.mood === 'sad' && (!clip.songId || clip.songId === savedSongId));
       if (candidates.length) {
         setSadBackgroundClip(candidates[Math.floor(Math.random() * candidates.length)]);
-        timing.until = currentTime + 9 + Math.random() * 5;
+        timing.until = currentTime + 8 + Math.random() * 5;
       } else timing.nextAt = currentTime + 20;
     }
   }, [currentTime, playing, activeIndex, mood, cinematicClips, savedSongId, sadBackgroundClip]);
@@ -1129,7 +1130,7 @@ export default function App() {
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
             ) : mood === 'sad' ? (
-              <div className={`sad-conversation ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`}>
+              <div className={`sad-conversation ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-tone={sadTone}>
                 {sadBackgroundClip && <>
                   <video key={sadBackgroundClip.id} className="sad-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
                   <div className="sad-chat-video-shade" />
@@ -1140,10 +1141,10 @@ export default function App() {
                   <span className="sad-chat-status">DRAFT · NOT SENT</span>
                 </div>
                 <div className="sad-chat-messages">
-                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 7), activeIndex + 1).map((line, index) => {
-                    const absoluteIndex = Math.max(0, activeIndex - 7) + index;
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
+                    const absoluteIndex = Math.max(0, activeIndex - 3) + index;
                     const isCurrent = absoluteIndex === activeIndex;
-                    const isIncoming = absoluteIndex % 4 === 2;
+                    const isIncoming = absoluteIndex % 3 === 0 && absoluteIndex !== 0;
                     const sadSentencePatterns = [
                       /aku masih menunggu/i, /tak ada lagi/i, /takkan kembali/i, /tidak akan kembali/i,
                       /tanpa dirimu/i, /tanpa kamu/i, /kau .* pergi/i, /kamu .* pergi/i,
@@ -1164,6 +1165,12 @@ export default function App() {
                       <small className="sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
                     </div>;
                   }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
+                </div>
+                <div className="sad-tone-picker" aria-label="Choose Sad cinematic tone">
+                  <span>TONE</span>
+                  {['auto', 'rainy', 'sunset', 'midnight', 'dreamy'].map((tone) => (
+                    <button type="button" key={tone} className={sadTone === tone ? 'is-active' : ''} onClick={() => setSadTone(tone)}>{({ auto: 'Auto', rainy: 'Rain', sunset: 'Sunset', midnight: 'City', dreamy: 'Dreamy' })[tone]}</button>
+                  ))}
                 </div>
                 <div className="sad-chat-footer"><span>⌁</span><span>some messages are never sent</span><span>unsent-message.log</span></div>
               </div>
