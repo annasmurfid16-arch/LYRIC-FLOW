@@ -948,7 +948,7 @@ export default function App() {
           )}
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
-        <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
+        <div className="mood-right-column">
           <div className="music-library-panel">
             <div className="music-library-heading">
               <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
@@ -967,7 +967,9 @@ export default function App() {
             )}
             {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
           </div>
-          {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /> : (
+          <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
+
+            {cinematicScene ? <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /> : (
             mood === 'romantic' ? (
               <div className="romantic-chat">
                 <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
@@ -1017,6 +1019,8 @@ export default function App() {
               </div>
             )
           )}
+        </div>
+          </div>
         </div>
 
 
