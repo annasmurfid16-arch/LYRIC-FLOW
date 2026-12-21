@@ -994,7 +994,7 @@ export default function App() {
                 <div className="hiphop-beat-bars" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <i key={index} style={{ '--bar-index': index }} />)}</div>
                 <span className="hiphop-kicker">NOW SPITTING · {formatTime(currentTime)} <b>● LIVE</b></span>
                 <div className="hiphop-echo hiphop-echo-top">{activeIndex > 0 ? lyrics[activeIndex - 1].text : (lyrics[0]?.text || '')}</div>
-                <div key={activeIndex} className={`hiphop-lyric-line hiphop-layout-${Math.abs(activeIndex) % 5} hiphop-punch-${Math.abs(activeIndex) % 4}`}>
+                <div key={activeIndex} className={`hiphop-lyric-line hiphop-layout-${Math.abs(activeIndex) % 5} hiphop-punch-${Math.abs(activeIndex) % 4} hiphop-style-${Math.abs(activeIndex) % 5}`}>
                   {activeIndex >= 0 ? lyrics[activeIndex].text.split(/\s+/).map((word, wordIndex) => (
                     <span key={wordIndex} className={`hiphop-word hiphop-word-${(wordIndex + Math.abs(activeIndex)) % 4}`} style={{ '--word-delay': `${wordIndex * 0.075}s` }}>{word}</span>
                   )) : <span className="hiphop-waiting">LET THE BEAT SPEAK</span>}
