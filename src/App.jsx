@@ -602,7 +602,7 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''} ${romanticClip ? 'romantic-video-active' : ''}`} aria-label="Audio-reactive mood visual">
+        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''} ${mood === 'romantic' && playing ? 'romantic-mode-active' : ''}`} aria-label="Audio-reactive mood visual">
           {(cinematicScene || romanticClip) && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={(cinematicScene?.clip || romanticClip)?.url} muted playsInline loop={Boolean(romanticClip)} autoPlay={Boolean(romanticClip && playing)} preload="auto" aria-label="Muted cinematic scene" />}
           {romanticClip && playing && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
           <div className="visual-grain" />
