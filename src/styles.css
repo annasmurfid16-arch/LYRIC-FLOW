@@ -1826,3 +1826,15 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 }
 
 .app-shell.mood-melancholy .sad-code-popup pre .sad-code-line{display:block;min-height:1.65em}
+
+
+/* Manual lyric timing adjustment (no AI / no extra API usage) */
+.lyric-sync-adjust{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 2px;padding:11px 12px;border:1px solid rgba(var(--accent-rgb),.2);border-radius:9px;background:rgba(var(--accent-rgb),.045)}
+.lyric-sync-adjust>div:first-child{display:grid;gap:4px;min-width:0}
+.lyric-sync-adjust strong{font-size:9px;letter-spacing:1.2px;color:#d9cce9}
+.lyric-sync-adjust small{font-size:9px;color:#82798e}
+.lyric-sync-controls{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.lyric-sync-controls button{padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(255,255,255,.05);color:#dcd3e7;font-size:9px;cursor:pointer}
+.lyric-sync-controls button:disabled{opacity:.35;cursor:not-allowed}
+.lyric-sync-controls span{min-width:52px;text-align:center;color:var(--accent);font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.lyric-sync-adjust{align-items:flex-start;flex-direction:column}.lyric-sync-controls{width:100%;justify-content:flex-start}}
