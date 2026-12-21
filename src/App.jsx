@@ -989,13 +989,17 @@ export default function App() {
                 <div className="sad-code-footer"><span>● compiling memories</span><span>{activeIndex >= 0 ? `line ${String(activeIndex + 1).padStart(2,'0')} / ${String(lyrics.length).padStart(2,'0')}` : 'waiting for input'}</span></div>
               </div>
             ) : mood === 'hiphop' ? (
-              <div className="hiphop-stage">
-                <span className="hiphop-kicker">NOW SPITTING · {formatTime(currentTime)}</span>
+              <div className="hiphop-stage" style={{ '--audio-level': audioLevel }}>
+                <div className="hiphop-beat-glow" />
+                <div className="hiphop-beat-bars" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <i key={index} style={{ '--bar-index': index }} />)}</div>
+                <span className="hiphop-kicker">NOW SPITTING · {formatTime(currentTime)} <b>● LIVE</b></span>
+                <div className="hiphop-echo hiphop-echo-top">{activeIndex > 0 ? lyrics[activeIndex - 1].text : (lyrics[0]?.text || '')}</div>
                 <div key={activeIndex} className={`hiphop-lyric-line hiphop-layout-${Math.abs(activeIndex) % 5} hiphop-punch-${Math.abs(activeIndex) % 4}`}>
                   {activeIndex >= 0 ? lyrics[activeIndex].text.split(/\s+/).map((word, wordIndex) => (
                     <span key={wordIndex} className={`hiphop-word hiphop-word-${(wordIndex + Math.abs(activeIndex)) % 4}`} style={{ '--word-delay': `${wordIndex * 0.075}s` }}>{word}</span>
                   )) : <span className="hiphop-waiting">LET THE BEAT SPEAK</span>}
                 </div>
+                <div className="hiphop-echo hiphop-echo-bottom">{activeIndex >= 0 && activeIndex < lyrics.length - 1 ? lyrics[activeIndex + 1].text : 'FEEL THE RHYTHM'}</div>
                 <span className="hiphop-progress">{activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '00'} / {String(lyrics.length).padStart(2, '0')}</span>
               </div>
             ) : (
