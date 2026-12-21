@@ -119,3 +119,10 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .clip-card-actions button{border:0;background:transparent;color:#c28b9b;font-size:9px;cursor:pointer}
 .library-note{margin-top:14px}
 @media(max-width:580px){.cinematic-library{padding:14px}.cinematic-library-head{align-items:flex-start;flex-direction:column}.cinematic-library-head .secondary-button{width:100%;justify-content:center}.clip-grid{grid-template-columns:1fr}}
+
+
+/* Cinematic scene playback overlay */
+.visual-stage{isolation:isolate}
+.cinematic-stage-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:.9;pointer-events:none;border-radius:inherit;animation:cinematicFadeIn .65s ease both}
+.visual-grain,.orb,.orb-lyric,.lyric-code-editor,.lyric-edit-overlay,.orbit,.visual-star,.visual-caption,.sound-bars{z-index:3}
+@keyframes cinematicFadeIn{from{opacity:0}to{opacity:.9}}
