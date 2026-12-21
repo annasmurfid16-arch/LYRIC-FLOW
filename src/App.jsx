@@ -1130,10 +1130,10 @@ export default function App() {
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
             ) : mood === 'sad' ? (
-              <div className={`sad-conversation ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-tone={sadTone}>
+              <div className={`romantic-chat sad-romantic-chat ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={sadTone}>
                 {sadBackgroundClip && <>
-                  <video key={sadBackgroundClip.id} className="sad-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
-                  <div className="sad-chat-video-shade" />
+                  <video key={sadBackgroundClip.id} className="romantic-chat-video sad-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
+                  <div className="romantic-chat-video-shade sad-chat-video-shade" />
                 </>}
                 <div className="sad-chat-top">
                   <span className="sad-chat-avatar">♡</span>
@@ -1166,7 +1166,7 @@ export default function App() {
                     </div>;
                   }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
                 </div>
-                <div className="sad-tone-picker" aria-label="Choose Sad cinematic tone">
+                <div className="romantic-scene-picker sad-tone-picker" aria-label="Choose Sad cinematic scene">
                   <span>SCENE</span>
                   {['auto', 'rainy', 'sunset', 'midnight', 'dreamy'].map((tone) => (
                     <button type="button" key={tone} className={sadTone === tone ? 'is-active' : ''} onClick={() => setSadTone(tone)}>{({ auto: 'Auto', rainy: 'Rain', sunset: 'Sunset', midnight: 'City', dreamy: 'Dreamy' })[tone]}</button>
