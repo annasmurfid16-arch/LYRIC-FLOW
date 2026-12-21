@@ -773,6 +773,22 @@ export default function App() {
               <div className="orb orb-back" />
               <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
               {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
+              {mood === 'romantic' && (
+                <div className="romantic-chat">
+                  <div className="romantic-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'our little story'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
+                  <div className="romantic-chat-messages">
+                    {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index, visible) => {
+                      const absoluteIndex = Math.max(0, activeIndex - 3) + index;
+                      const isCurrent = absoluteIndex === activeIndex;
+                      return <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row ${absoluteIndex % 2 ? 'chat-right' : 'chat-left'} ${isCurrent ? 'chat-current' : 'chat-previous'}`}>
+                        <span className="romantic-chat-bubble">{line.text}</span>
+                        {isCurrent && <small className="chat-seen">just now · ♪</small>}
+                      </div>;
+                    }) : <div className="romantic-chat-empty">The conversation begins with the music…</div>}
+                  </div>
+                  <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
+                </div>
+              )}
               {activeIndex >= 0 && mood === 'sad' && (
                 <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
                   <div className="code-window-top">
