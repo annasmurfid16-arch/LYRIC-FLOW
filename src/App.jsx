@@ -353,21 +353,37 @@ export default function App() {
 
   useEffect(() => {
     const timing = sadBackgroundTimingRef.current;
-    if (mood !== 'sad' || !playing || activeIndex < 0) {
-      setSadBackgroundClip(null); timing.nextAt = null; timing.until = null; return;
+    if (mood !== 'sad' || !playing || !duration) {
+      setSadBackgroundClip(null);
+      timing.nextAt = null;
+      timing.until = null;
+      return;
     }
-    if (timing.nextAt === null && timing.until === null && !sadBackgroundClip) timing.nextAt = currentTime + 8 + Math.random() * 10;
+    // Match Romantic's timing: clip fades in after the intro, then rests between scenes.
+    if (timing.nextAt === null && timing.until === null && !sadBackgroundClip) {
+      timing.nextAt = currentTime + 5 + Math.random() * 5;
+    }
     if (sadBackgroundClip && timing.until !== null && currentTime >= timing.until) {
-      setSadBackgroundClip(null); timing.until = null; timing.nextAt = currentTime + 28 + Math.random() * 22; return;
+      setSadBackgroundClip(null);
+      timing.until = null;
+      timing.nextAt = currentTime + 22 + Math.random() * 20;
+      return;
     }
-    if (!sadBackgroundClip && timing.nextAt !== null && currentTime >= timing.nextAt) {
-      const candidates = cinematicClips.filter((clip) => clip.mood === 'sad' && (!clip.songId || clip.songId === savedSongId));
+    if (!sadBackgroundClip && timing.nextAt === null) {
+      timing.nextAt = currentTime + 8 + Math.random() * 12;
+    }
+    if (!sadBackgroundClip && currentTime >= timing.nextAt) {
+      const candidates = cinematicClips.filter((clip) =>
+        clip.mood === 'sad' && (!clip.songId || clip.songId === savedSongId)
+      );
       if (candidates.length) {
         setSadBackgroundClip(candidates[Math.floor(Math.random() * candidates.length)]);
         timing.until = currentTime + 8 + Math.random() * 5;
-      } else timing.nextAt = currentTime + 20;
+      } else {
+        timing.nextAt = currentTime + 20;
+      }
     }
-  }, [currentTime, playing, activeIndex, mood, cinematicClips, savedSongId, sadBackgroundClip]);
+  }, [currentTime, playing, duration, mood, cinematicClips, savedSongId, sadBackgroundClip]);
 
   useEffect(() => {
     if (mood === 'romantic' || mood === 'sad' || !playing || !duration || !lyrics.length) {
