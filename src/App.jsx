@@ -157,6 +157,8 @@ export default function App() {
   const [cinematicScene, setCinematicScene] = useState(null);
   const [romanticClip, setRomanticClip] = useState(null);
   const [romanticBackgroundClip, setRomanticBackgroundClip] = useState(null);
+  const [sadBackgroundClip, setSadBackgroundClip] = useState(null);
+  const sadBackgroundTimingRef = useRef({ nextAt: null, until: null });
   const [romanticScene, setRomanticScene] = useState('auto');
   const romanticBackgroundTimingRef = useRef({ nextAt: null, until: null });
   const lastRomanticSwitchRef = useRef(-1);
@@ -349,7 +351,25 @@ export default function App() {
   }, [currentTime, playing, duration, mood, cinematicClips, savedSongId, romanticBackgroundClip]);
 
   useEffect(() => {
-    if (mood === 'romantic' || !playing || !duration || !lyrics.length) {
+    const timing = sadBackgroundTimingRef.current;
+    if (mood !== 'sad' || !playing || activeIndex < 0) {
+      setSadBackgroundClip(null); timing.nextAt = null; timing.until = null; return;
+    }
+    if (timing.nextAt === null && timing.until === null && !sadBackgroundClip) timing.nextAt = currentTime + 3 + Math.random() * 5;
+    if (sadBackgroundClip && timing.until !== null && currentTime >= timing.until) {
+      setSadBackgroundClip(null); timing.until = null; timing.nextAt = currentTime + 22 + Math.random() * 18; return;
+    }
+    if (!sadBackgroundClip && timing.nextAt !== null && currentTime >= timing.nextAt) {
+      const candidates = cinematicClips.filter((clip) => clip.mood === 'sad' && (!clip.songId || clip.songId === savedSongId));
+      if (candidates.length) {
+        setSadBackgroundClip(candidates[Math.floor(Math.random() * candidates.length)]);
+        timing.until = currentTime + 9 + Math.random() * 5;
+      } else timing.nextAt = currentTime + 20;
+    }
+  }, [currentTime, playing, activeIndex, mood, cinematicClips, savedSongId, sadBackgroundClip]);
+
+  useEffect(() => {
+    if (mood === 'romantic' || mood === 'sad' || !playing || !duration || !lyrics.length) {
       setCinematicScene(null);
       lastCinematicGapRef.current = null;
       return;
@@ -1109,7 +1129,11 @@ export default function App() {
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
             ) : mood === 'sad' ? (
-              <div className="sad-conversation">
+              <div className={`sad-conversation ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`}>
+                {sadBackgroundClip && <>
+                  <video key={sadBackgroundClip.id} className="sad-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
+                  <div className="sad-chat-video-shade" />
+                </>}
                 <div className="sad-chat-top">
                   <span className="sad-chat-avatar">♡</span>
                   <div><strong>THE UNSENT ROOM</strong><small>unsent-message.log · {formatTime(currentTime)}</small></div>
