@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "desktop:dev": "concurrently \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron desktop/main.cjs\"",
     "desktop:start": "electron desktop/main.cjs",
-    "desktop:build": "vite build && electron-builder --win nsis"
+    "desktop:build": "vite build && electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
