@@ -971,3 +971,8 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .transport .loop-control.is-active{color:#d5b5ff;background:rgba(180,140,255,.13);box-shadow:0 0 0 1px rgba(180,140,255,.22)}
 .queue-hint{display:flex;align-items:center;gap:7px;margin:9px 0 0 2px;color:#827b8c;font-size:9px;letter-spacing:1.25px;font-weight:700}
 .queue-loop-label{margin-left:auto;color:#b9a0db}
+
+
+/* Per-clip song targeting controls */
+.clip-card-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.clip-card-actions select{min-width:0;max-width:100%;flex:1 1 145px}
