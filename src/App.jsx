@@ -117,6 +117,8 @@ export default function App() {
   const cinematicVideoRef = useRef(null);
   const lastCinematicGapRef = useRef(null);
   const [cinematicScene, setCinematicScene] = useState(null);
+  const [romanticClip, setRomanticClip] = useState(null);
+  const [lyricSpot, setLyricSpot] = useState({ left: '50%', top: '82%' });
   const [cinematicClips, setCinematicClips] = useState([]);
   const [clipsLoading, setClipsLoading] = useState(true);
   const [clipMessage, setClipMessage] = useState('');
@@ -233,6 +235,11 @@ export default function App() {
 
 
   useEffect(() => {
+    if (mood === 'romantic') {
+      setCinematicScene(null);
+      lastCinematicGapRef.current = null;
+      return;
+    }
     if (!playing || !duration || !lyrics.length) {
       setCinematicScene(null);
       lastCinematicGapRef.current = null;
@@ -277,6 +284,86 @@ export default function App() {
     lastCinematicGapRef.current = gap.gapKey;
     setCinematicScene({ clip, ...gap, sourceOffset: null });
   }, [currentTime, activeIndex, lyrics, playing, duration, mood, cinematicClips]);
+
+  useEffect(() => {
+    if (mood !== 'romantic' || !playing) {
+      setRomanticClip(null);
+      return;
+    }
+    const candidates = cinematicClips.filter((clip) => clip.mood === 'romantic');
+    if (!candidates.length) {
+      setRomanticClip(null);
+      return;
+    }
+    setRomanticClip(candidates[Math.floor(Math.random() * candidates.length)]);
+  }, [mood, playing, fileUrl, cinematicClips]);
+
+  // First-pass smart placement: sample four regions of the current video frame
+  // and place the lyric in the region with the least visual texture/contrast.
+  useEffect(() => {
+    if (mood !== 'romantic' || !romanticClip || activeIndex < 0) return;
+    let frameRequest = 0;
+    let cancelled = false;
+    const video = cinematicVideoRef.current;
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 90;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const candidates = [
+      { left: '50%', top: '18%', x: 0.25, y: 0.04 },
+      { left: '50%', top: '82%', x: 0.25, y: 0.72 },
+      { left: '22%', top: '50%', x: 0.02, y: 0.34 },
+      { left: '78%', top: '50%', x: 0.48, y: 0.34 },
+    ];
+    const scoreRegion = (pixels, x0, y0, w, h) => {
+      let sum = 0;
+      let sumSq = 0;
+      let edges = 0;
+      let count = 0;
+      const gray = (x, y) => {
+        const i = (y * canvas.width + x) * 4;
+        return (pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114);
+      };
+      const sx = Math.max(1, Math.floor(w / 12));
+      const sy = Math.max(1, Math.floor(h / 8));
+      for (let y = y0; y < y0 + h; y += sy) {
+        for (let x = x0; x < x0 + w; x += sx) {
+          const value = gray(x, y);
+          sum += value;
+          sumSq += value * value;
+          if (x + sx < canvas.width) edges += Math.abs(value - gray(Math.min(canvas.width - 1, x + sx), y));
+          if (y + sy < canvas.height) edges += Math.abs(value - gray(x, Math.min(canvas.height - 1, y + sy)));
+          count += 1;
+        }
+      }
+      const mean = sum / Math.max(1, count);
+      const variance = Math.max(0, sumSq / Math.max(1, count) - mean * mean);
+      return Math.sqrt(variance) + edges / Math.max(1, count) * 0.35;
+    };
+    const inspect = () => {
+      if (cancelled) return;
+      if (!video || video.readyState < 2 || !video.videoWidth) {
+        frameRequest = requestAnimationFrame(inspect);
+        return;
+      }
+      try {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const scored = candidates.map((candidate) => ({
+          ...candidate,
+          score: scoreRegion(pixels, Math.round(candidate.x * canvas.width), Math.round(candidate.y * canvas.height), 40, 20),
+        })).sort((x, y) => x.score - y.score);
+        if (!cancelled && scored[0]) setLyricSpot({ left: scored[0].left, top: scored[0].top });
+      } catch {
+        if (!cancelled) setLyricSpot({ left: '50%', top: '82%' });
+      }
+    };
+    frameRequest = requestAnimationFrame(inspect);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frameRequest);
+    };
+  }, [mood, romanticClip, activeIndex]);
 
   useEffect(() => {
     const video = cinematicVideoRef.current;
@@ -515,8 +602,9 @@ export default function App() {
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={loadFile} />
         </div>
 
-        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''}`} aria-label="Audio-reactive mood visual">
-          {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
+        <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''} ${romanticClip ? 'romantic-video-active' : ''}`} aria-label="Audio-reactive mood visual">
+          {(cinematicScene || romanticClip) && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={(cinematicScene?.clip || romanticClip)?.url} muted playsInline loop={Boolean(romanticClip)} autoPlay={Boolean(romanticClip && playing)} preload="auto" aria-label="Muted cinematic scene" />}
+          {romanticClip && playing && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
           <div className="visual-grain" />
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
