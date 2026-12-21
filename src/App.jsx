@@ -114,6 +114,9 @@ export default function App() {
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
   const cinematicInputRef = useRef(null);
+  const cinematicVideoRef = useRef(null);
+  const lastCinematicGapRef = useRef(null);
+  const [cinematicScene, setCinematicScene] = useState(null);
   const [cinematicClips, setCinematicClips] = useState([]);
   const [clipsLoading, setClipsLoading] = useState(true);
   const [clipMessage, setClipMessage] = useState('');
@@ -227,6 +230,52 @@ export default function App() {
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
+
+
+  useEffect(() => {
+    const currentLine = lyrics[activeIndex];
+    const nextLine = lyrics[activeIndex + 1];
+    if (!playing || !currentLine || !nextLine || nextLine.time - currentLine.time < 10) {
+      setCinematicScene(null);
+      lastCinematicGapRef.current = null;
+      return;
+    }
+    const gapStart = currentLine.time + 4;
+    const gapEnd = nextLine.time - 1;
+    const gapKey = `${activeIndex}-${mood}`;
+    if (currentTime < gapStart || currentTime >= gapEnd) {
+      setCinematicScene(null);
+      return;
+    }
+    if (lastCinematicGapRef.current === gapKey) return;
+    const candidates = cinematicClips.filter((clip) => clip.mood === mood);
+    if (!candidates.length) return;
+    const clip = candidates[Math.floor(Math.random() * candidates.length)];
+    lastCinematicGapRef.current = gapKey;
+    setCinematicScene({ clip, gapStart, gapEnd, sourceOffset: null, gapKey });
+  }, [currentTime, activeIndex, lyrics, playing, mood, cinematicClips]);
+
+  useEffect(() => {
+    const video = cinematicVideoRef.current;
+    if (!video || !cinematicScene) return;
+    const syncVideo = () => {
+      if (!video.duration || !Number.isFinite(video.duration)) return;
+      const length = cinematicScene.gapEnd - cinematicScene.gapStart;
+      const maxOffset = Math.max(0, video.duration - length);
+      if (cinematicScene.sourceOffset == null) {
+        const offset = Math.random() * maxOffset;
+        setCinematicScene((scene) => scene?.gapKey === cinematicScene.gapKey ? { ...scene, sourceOffset: offset } : scene);
+        return;
+      }
+      const target = Math.min(video.duration - 0.05, cinematicScene.sourceOffset + Math.max(0, currentTime - cinematicScene.gapStart));
+      if (Math.abs(video.currentTime - target) > 0.45) video.currentTime = target;
+      if (playing) video.play().catch(() => {});
+      else video.pause();
+    };
+    if (video.readyState >= 1) syncVideo();
+    else video.addEventListener('loadedmetadata', syncVideo, { once: true });
+    return () => video.removeEventListener('loadedmetadata', syncVideo);
+  }, [cinematicScene, currentTime, playing]);
 
   // Intentionally do not auto-scroll the document or lyric panel when the active line changes.
 
@@ -443,6 +492,7 @@ export default function App() {
         </div>
 
         <div className="visual-stage" aria-label="Audio-reactive mood visual">
+          {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
           <div className="visual-grain" />
           <div className="orb orb-back" />
           <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
@@ -548,7 +598,7 @@ export default function App() {
               </article>)}
             </div>
           )}
-          <p className="library-note">MP4 files are stored locally in your browser (IndexedDB), not uploaded to a server. Automatic playback during instrumental gaps is the next development step.</p>
+          <p className="library-note">MP4 files are stored locally in your browser (IndexedDB), not uploaded to a server. Smart random scene playback uses long timestamp gaps (10 seconds or more). Clips are muted; matching mood clips are selected at random.</p>
         </div>
       </section>
 
