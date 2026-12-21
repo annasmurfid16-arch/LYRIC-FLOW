@@ -910,3 +910,57 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
   animation:none!important;opacity:1;filter:none;transform:none
  }
 }
+
+
+/* Final containment fix: cinematic clips must be clipped by the lyric card in every mood. */
+.app-shell .mood-right-column>.mood-lyrics-panel{
+  position:relative !important;
+  isolation:isolate;
+  overflow:hidden !important;
+  contain:paint;
+}
+.app-shell .mood-right-column>.mood-lyrics-panel>.cinematic-stage-video{
+  position:absolute !important;
+  inset:0 !important;
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  border-radius:inherit;
+  background:#05040a;
+  z-index:1;
+  pointer-events:none;
+}
+/* A consistent, compact lyric window prevents unused black space below Hip-Hop text. */
+.app-shell.mood-hiphop .mood-right-column>.mood-lyrics-panel{
+  height:490px !important;
+  min-height:490px !important;
+  max-height:490px !important;
+  overflow:hidden !important;
+}
+.app-shell.mood-hiphop .hiphop-stage{
+  padding:48px 34px 48px;
+  justify-content:space-between;
+}
+.app-shell.mood-hiphop .hiphop-echo-bottom{
+  margin-top:0;
+  max-height:22px;
+}
+.app-shell.mood-hiphop .hiphop-beat-bars{bottom:34px}
+@media(max-width:900px){
+ .app-shell.mood-hiphop .mood-right-column>.mood-lyrics-panel{
+  height:470px !important;min-height:470px !important;max-height:470px !important
+ }
+ .app-shell.mood-hiphop .hiphop-stage{padding:44px 26px 46px}
+}
+@media(max-width:700px){
+ .app-shell.mood-hiphop .mood-right-column>.mood-lyrics-panel{
+  height:440px !important;min-height:440px !important;max-height:440px !important
+ }
+ .app-shell.mood-hiphop .hiphop-stage{padding:40px 18px 44px}
+}
