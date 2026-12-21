@@ -201,3 +201,11 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .visual-stage.romantic-chat-mode .chat-previous{opacity:.78;transform:none}
 .visual-stage.romantic-chat-mode .chat-current .romantic-chat-bubble{background:rgba(190,119,82,.36);border-color:rgba(243,189,142,.38)}
 @media(max-width:580px){.visual-stage.romantic-chat-mode .romantic-chat{height:270px;width:98%}}
+
+/* Layout after removing the separate Live Lyrics panel */
+.workspace{grid-template-columns:minmax(0,760px);justify-content:center}
+.lyric-code-editor{top:56%}
+.lyric-edit-overlay{top:56%}
+.romantic-chat{top:56%}
+.visual-stage.romantic-chat-mode .romantic-chat{top:56%}
+@media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr)}}
