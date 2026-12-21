@@ -1217,7 +1217,11 @@ export default function App() {
             )
           )}
           </div>
-          <div className="music-library-panel">
+
+        </div>
+
+
+        <div className="music-library-panel">
             <div className="music-library-heading">
               <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
               <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
@@ -1235,8 +1239,6 @@ export default function App() {
             )}
             {libraryMessage && <p className="music-library-status" role="status">{libraryMessage}</p>}
           </div>
-        </div>
-
 
       </section>
 
