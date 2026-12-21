@@ -1132,8 +1132,40 @@ export default function App() {
                 </div>
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
-            ) : mood === 'sad' ? (
-              null
+mood === 'sad' ? (
+              <div className={`sad-room-chat ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={sadTone}>
+                {sadBackgroundClip && <>
+                  <video key={sadBackgroundClip.id} className="sad-room-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
+                  <div className="sad-room-chat-video-shade" />
+                </>}
+                <div className="sad-room-chat-top"><span className="chat-avatar">♡</span><div><strong>{trackTitle || 'the unsent room'}</strong><small>{trackArtist || 'now playing'}</small></div><span className="chat-live">LIVE</span></div>
+                <div className="sad-room-chat-messages">
+                  {activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 3), activeIndex + 1).map((line, index) => {
+                    const absoluteIndex = Math.max(0, activeIndex - 3) + index;
+                    const isCurrent = absoluteIndex === activeIndex;
+                    const words = line.text.split(/\\s+/);
+                    const highlightStart = Math.max(0, Math.floor(words.length * 0.38));
+                    const highlightEnd = Math.min(words.length, highlightStart + Math.max(1, Math.ceil(words.length * 0.32)));
+                    return <div key={line.time + '-' + absoluteIndex} className={`sad-room-chat-row ${absoluteIndex % 2 ? 'chat-right' : 'chat-left'} ${isCurrent ? 'chat-current' : 'chat-previous'}`}>
+                      <span className="sad-room-chat-bubble">{isCurrent ? words.map((word, wordIndex) => <React.Fragment key={wordIndex}><span className={wordIndex >= highlightStart && wordIndex < highlightEnd ? 'sad-room-highlight-word' : ''}>{word}</span>{wordIndex < words.length - 1 ? ' ' : ''}</React.Fragment>) : line.text}</span>
+                      {isCurrent && <small className="chat-seen">just now · ♪</small>}
+                    </div>;
+                  }) : <div className="sad-room-chat-empty">The conversation begins with the music…</div>}
+                </div>
+                {activeIndex >= 0 && activeIndex % 7 === 3 && (
+                  <div key={activeIndex} className="sad-room-letter-moment">
+                    <span>♡ WORDS LEFT UNSAID</span>
+                    <p>{lyrics[activeIndex].text}</p>
+                  </div>
+                )}
+                <div className="sad-room-scene-picker" aria-label="Choose sad scene">
+                  <span>SCENE</span>
+                  {['auto', 'rainy', 'sunset', 'midnight', 'dreamy'].map((scene) => (
+                    <button type="button" key={scene} className={sadTone === scene ? 'is-active' : ''} onClick={() => setSadTone(scene)}>{({ auto: 'Auto', rainy: 'Rain', sunset: 'Sunset', midnight: 'City', dreamy: 'Dreamy' })[scene]}</button>
+                  ))}
+                </div>
+                <div className="sad-room-chat-compose"><span>♡</span><span>some messages are never sent</span><span>♪</span></div>
+              </div>
             ) : mood === 'hiphop' ? (
               <div className="hiphop-stage" style={{ '--audio-level': audioLevel }}>
                 <div className="hiphop-beat-glow" />
