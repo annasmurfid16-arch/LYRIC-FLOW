@@ -1133,14 +1133,14 @@ export default function App() {
                 <div className="romantic-chat-compose"><span>♡</span><span>every lyric feels like a message</span><span>♪</span></div>
               </div>
             ) : mood === 'sad' ? (
-              <div className={\`romantic-chat sad-room-chat \${sadBackgroundClip ? 'has-cinematic-bg' : ''}\`} data-scene={sadTone}>
+              <div className={`romantic-chat sad-room-chat ${sadBackgroundClip ? 'has-cinematic-bg' : ''}`} data-scene={sadTone}>
                 {sadBackgroundClip && <>
                   <video key={sadBackgroundClip.id} className="romantic-chat-video sad-room-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
                   <div className="romantic-chat-video-shade sad-room-chat-video-shade" />
                 </>}
                 <div className="romantic-chat-top sad-room-chat-top">
                   <span className="chat-avatar">♡</span>
-                  <div><strong>THE UNSENT ROOM</strong><small>{trackTitle ? \`\${trackTitle} · \${trackArtist || 'unsent-message.log'}\` : 'unsent-message.log'}</small></div>
+                  <div><strong>THE UNSENT ROOM</strong><small>{trackTitle ? `${trackTitle} · ${trackArtist || 'unsent-message.log'}` : 'unsent-message.log'}</small></div>
                   <span className="chat-live">DRAFT · NOT SENT</span>
                 </div>
                 <div className="romantic-chat-messages sad-room-chat-messages">
@@ -1150,7 +1150,7 @@ export default function App() {
                     const isIncoming = absoluteIndex > 0 && absoluteIndex % 5 === 0;
                     const emotionalSentence = /(i miss you|i still love you|i'm sorry|i am sorry|i can't forget|i cannot forget|you never came|you left|goodbye|wish you were here|without you|never coming back|aku rindu|aku masih sayang|maafkan aku|aku minta maaf|tak bisa lupa|tidak bisa lupa|kau pergi|kamu pergi|selamat tinggal|tanpamu|tanpa kamu|andai kau|andai kamu|tak akan kembali|tidak akan kembali|pura-pura kuat|aku lelah|terlalu sakit)/i.test(line.text);
                     return (
-                      <div key={line.time + '-' + absoluteIndex} className={\`romantic-chat-row sad-room-chat-row \${isIncoming ? 'chat-left' : 'chat-right'} \${isCurrent ? 'chat-current' : 'chat-previous'} \${emotionalSentence ? 'sad-emotional-sentence' : ''}\`}>
+                      <div key={line.time + '-' + absoluteIndex} className={`romantic-chat-row sad-room-chat-row ${isIncoming ? 'chat-left' : 'chat-right'} ${isCurrent ? 'chat-current' : 'chat-previous'} ${emotionalSentence ? 'sad-emotional-sentence' : ''}`}>
                         <span className="romantic-chat-bubble sad-room-chat-bubble">{line.text}</span>
                         <small className="sad-message-meta">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}{isCurrent ? ' · now' : ''}</small>
                       </div>
