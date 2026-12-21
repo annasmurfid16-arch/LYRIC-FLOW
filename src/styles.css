@@ -1429,3 +1429,38 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 @media(max-width:700px){
  .app-shell.mood-sad .mood-right-column>.mood-lyrics-panel{height:480px;min-height:480px;max-height:480px}
 }
+
+
+/* Keep My Library grouped beneath the player + lyric settings row. */
+.workspace>.music-library-panel{
+  grid-column:1/-1!important;width:100%;max-width:none!important;
+  margin-top:18px!important;align-self:stretch;
+}
+.workspace{align-items:start}
+.workspace>.player-card,.workspace>.mood-right-column{align-self:start}
+.workspace>.music-library-panel .music-library-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  max-height:320px;overflow-y:auto;
+}
+@media(max-width:760px){.workspace>.music-library-panel .music-library-list{grid-template-columns:1fr}}
+/* Cinematic frame: subtle inset border and layered vignette around the moving clip. */
+.app-shell.mood-sad .sad-romantic-chat{
+  border:1px solid rgba(151,180,211,.42)!important;
+  box-shadow:inset 0 0 0 7px rgba(5,12,22,.24),inset 0 0 42px rgba(3,9,17,.48),0 18px 44px rgba(0,0,0,.28)!important;
+}
+.app-shell.mood-sad .sad-romantic-chat.has-cinematic-bg::after{
+  content:"";position:absolute;inset:7px;z-index:1;pointer-events:none;
+  border:1px solid rgba(194,211,232,.22);border-radius:13px;
+  box-shadow:inset 0 0 34px rgba(3,8,16,.24);
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video.sad-chat-video{
+  inset:8px!important;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;
+  border-radius:13px;object-fit:cover!important;object-position:center!important;
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video-shade.sad-chat-video-shade{
+  inset:8px!important;border-radius:13px;
+}
+.app-shell.mood-sad .sad-romantic-chat>.sad-chat-top,
+.app-shell.mood-sad .sad-romantic-chat>.sad-chat-messages,
+.app-shell.mood-sad .sad-romantic-chat>.sad-tone-picker,
+.app-shell.mood-sad .sad-romantic-chat>.sad-chat-footer{z-index:2!important}
