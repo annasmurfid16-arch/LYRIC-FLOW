@@ -1155,3 +1155,18 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
  .sad-chat-footer{padding:0 10px;font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){.sad-chat-row,.sad-chat-typing span{animation:none}}
+
+
+/* Sad palette refinement: muted midnight slate with selective emotional word emphasis. */
+.app-shell.mood-sad .mood-lyrics-panel{border-color:rgba(121,151,184,.22);background:linear-gradient(155deg,#111c2b,#080f1b)}
+.app-shell.mood-sad .sad-conversation{background:linear-gradient(180deg,rgba(7,16,29,.52),rgba(7,15,27,.86)),radial-gradient(ellipse at 72% 30%,rgba(80,116,155,.16),transparent 58%),linear-gradient(145deg,#142236,#0a1422 68%,#080f19)}
+.app-shell.mood-sad .sad-conversation::before{background:repeating-linear-gradient(105deg,transparent 0 38px,rgba(170,195,222,.022) 39px 40px);opacity:.42}
+.app-shell.mood-sad .sad-chat-top,.app-shell.mood-sad .sad-chat-footer{background:rgba(8,17,29,.66);border-color:rgba(160,183,209,.1)}
+.app-shell.mood-sad .sad-chat-avatar{background:rgba(151,180,211,.12);color:#b6cbe2}
+.app-shell.mood-sad .sad-chat-status{color:#a2b8d1}
+.app-shell.mood-sad .sad-chat-bubble{background:linear-gradient(145deg,rgba(43,70,99,.92),rgba(29,51,76,.96));border-color:rgba(157,185,216,.2);color:#e3ebf5}
+.app-shell.mood-sad .sad-chat-incoming .sad-chat-bubble{background:rgba(48,57,70,.82);border-color:rgba(175,187,201,.13);color:#c6ced8}
+.app-shell.mood-sad .sad-chat-row.is-current .sad-chat-bubble{border-color:rgba(159,193,229,.62);box-shadow:0 0 20px rgba(116,157,202,.19)}
+.sad-pain-word{font-style:normal;font-weight:750;color:#c6d9f2;text-shadow:0 0 12px rgba(156,190,229,.32);border-bottom:1px solid rgba(172,199,230,.42)}
+.sad-chat-row.is-current .sad-pain-word{color:#f0f5ff;text-shadow:0 0 14px rgba(189,216,255,.58);border-bottom-color:rgba(218,233,255,.8)}
+.sad-chat-incoming .sad-pain-word{color:#d5dce7;text-shadow:none;border-bottom-color:rgba(192,204,219,.35)}
