@@ -1231,3 +1231,22 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 @keyframes sadIncomingMessageIn{from{opacity:0;transform:translateX(-15px) translateY(7px);filter:blur(3px)}to{opacity:1;transform:translateX(0) translateY(0);filter:blur(0)}}
 @keyframes sadOutgoingMessageIn{from{opacity:0;transform:translateX(15px) translateY(7px);filter:blur(3px)}to{opacity:1;transform:translateX(0) translateY(0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.sad-chat-incoming,.sad-chat-outgoing{animation:none}}
+
+
+/* Allow the document to extend below the viewport instead of clipping lower content. */
+.app-shell{overflow-x:clip!important;overflow-y:visible!important}
+.app-shell .workspace{align-items:start!important}
+.app-shell .workspace>.mood-right-column{min-height:0;align-self:start}
+.app-shell .mood-right-column>.mood-lyrics-panel{flex:none}
+.app-shell .mood-right-column>.music-library-panel{max-height:none;overflow:visible}
+.music-library-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+
+/* Sad clips sit behind the conversation, like Romantic, only while lyrics are active. */
+.app-shell.mood-sad .sad-conversation{isolation:isolate;background:linear-gradient(180deg,rgba(7,15,27,.4),rgba(7,15,27,.72)),#0b1726}
+.app-shell.mood-sad .sad-chat-video{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.62) brightness(.55);animation:sadBackgroundFade 1.1s ease forwards}
+.app-shell.mood-sad .sad-chat-video-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(7,15,27,.58),rgba(7,15,27,.2) 52%,rgba(7,15,27,.55)),linear-gradient(0deg,rgba(7,15,27,.62),transparent 45%,rgba(7,15,27,.32));animation:sadBackgroundFade 1.1s ease forwards}
+.app-shell.mood-sad .sad-conversation.has-cinematic-bg .sad-chat-bubble{backdrop-filter:blur(9px);box-shadow:0 8px 26px rgba(0,0,0,.24)}
+@keyframes sadBackgroundFade{to{opacity:1}}
+/* Keep ordinary active lines understated; strong sentence glow appears only on selected emotional lyrics. */
+.app-shell.mood-sad .sad-chat-row.is-current .sad-chat-bubble:not(.sad-emotional-sentence){border-color:rgba(159,193,229,.25);box-shadow:0 5px 16px rgba(0,0,0,.16);font-weight:500}
+.app-shell.mood-sad .sad-chat-row.is-current .sad-chat-bubble.sad-emotional-sentence{border-color:rgba(218,231,249,.9);box-shadow:inset 3px 0 0 #d4e4f8,0 0 25px rgba(133,172,220,.28)}
