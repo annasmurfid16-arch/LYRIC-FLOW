@@ -1308,3 +1308,39 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .app-shell.mood-sad .sad-conversation[data-tone="midnight"] .sad-chat-video{filter:saturate(.7) brightness(.36) hue-rotate(18deg)}
 .app-shell.mood-sad .sad-conversation[data-tone="dreamy"] .sad-chat-video{filter:saturate(.75) brightness(.66) hue-rotate(-10deg) blur(.3px)}
 .app-shell.mood-sad .sad-conversation[data-tone="auto"] .sad-chat-video{filter:saturate(.68) brightness(.48)}
+
+
+/* Sad uses the same room shell and cinematic video layering as Romantic. */
+.app-shell.mood-sad .sad-romantic-chat{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex:1;min-height:0;
+  width:100%;flex-direction:column;border:1px solid rgba(126,157,194,.28);
+  border-radius:18px;background:linear-gradient(145deg,#101c2d,#080f1b);
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video{
+  position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;
+  opacity:.72;filter:saturate(.58) brightness(.38) contrast(1.05);
+}
+.app-shell.mood-sad .sad-romantic-chat .romantic-chat-video-shade{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(6,14,25,.76),rgba(6,14,25,.32) 50%,rgba(6,14,25,.72)),
+  linear-gradient(0deg,rgba(6,14,25,.74),rgba(6,14,25,.08) 50%,rgba(6,14,25,.55));
+}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-top,
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-messages,
+.app-shell.mood-sad .sad-romantic-chat .sad-tone-picker,
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-footer{position:relative;z-index:1}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-top{background:rgba(7,15,27,.42);backdrop-filter:blur(12px)}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-messages{background:transparent;flex:1;min-height:0}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-bubble{background:rgba(37,53,72,.78);border-color:rgba(167,188,212,.18);backdrop-filter:blur(9px)}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-outgoing .sad-chat-bubble{background:rgba(40,66,94,.78)}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-row.is-current .sad-chat-bubble.sad-emotional-sentence{
+  background:linear-gradient(135deg,rgba(87,104,133,.88),rgba(48,62,85,.92));
+  border-color:rgba(202,216,237,.68);box-shadow:0 0 22px rgba(133,157,194,.24);
+}
+.app-shell.mood-sad .sad-romantic-chat[data-scene="rainy"] .romantic-chat-video{filter:saturate(.45) brightness(.3) hue-rotate(12deg)}
+.app-shell.mood-sad .sad-romantic-chat[data-scene="sunset"] .romantic-chat-video{filter:saturate(.72) brightness(.48) sepia(.32)}
+.app-shell.mood-sad .sad-romantic-chat[data-scene="midnight"] .romantic-chat-video{filter:saturate(.5) brightness(.25) hue-rotate(20deg)}
+.app-shell.mood-sad .sad-romantic-chat[data-scene="dreamy"] .romantic-chat-video{filter:saturate(.52) brightness(.48) hue-rotate(-12deg) blur(.35px)}
+.app-shell.mood-sad .sad-romantic-chat[data-scene="auto"] .romantic-chat-video{filter:saturate(.58) brightness(.38)}
+.app-shell.mood-sad .sad-romantic-chat .sad-tone-picker{background:rgba(7,14,25,.62);backdrop-filter:blur(12px)}
+.app-shell.mood-sad .sad-romantic-chat .sad-chat-footer{background:rgba(7,14,25,.48);backdrop-filter:blur(12px)}
