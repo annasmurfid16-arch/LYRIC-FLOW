@@ -485,3 +485,57 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
  .app-shell .workspace>.player-card,.app-shell .workspace>.mood-lyrics-panel{grid-column:1}
  .app-shell .mood-lyrics-panel{height:470px;min-height:470px}
 }
+
+
+/* Sad uses the exact same portrait lyric/video canvas as Romantic, with code-editor styling */
+.app-shell .mood-lyrics-panel.mood-lyrics-sad .sad-code-panel{
+  flex:1;
+  min-height:0;
+  margin:0;
+  width:100%;
+  height:100%;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:linear-gradient(155deg,rgba(18,23,34,.98),rgba(9,13,21,.99));
+}
+.app-shell .mood-lyrics-panel.mood-lyrics-sad .sad-code-panel .code-window-top{
+  height:62px;
+  padding:0 18px;
+  flex:none;
+  background:rgba(255,255,255,.025);
+}
+.app-shell .mood-lyrics-panel.mood-lyrics-sad .sad-code-body{
+  flex:1;
+  min-height:0;
+  align-content:center;
+  gap:14px;
+  padding:24px 22px;
+  font-size:clamp(11px,1.05vw,13px);
+  overflow-y:auto;
+}
+.sad-code-lyric{
+  position:relative;
+  display:block;
+  padding:9px 10px;
+  border-left:2px solid transparent;
+  border-radius:0 7px 7px 0;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+  transition:background .3s,border-color .3s,opacity .3s;
+}
+.sad-code-lyric.sad-code-previous{opacity:.48}
+.sad-code-lyric.sad-code-current{
+  opacity:1;
+  border-left-color:#d77f8c;
+  background:rgba(215,127,140,.09);
+  color:#f0c4ca;
+}
+.sad-code-word{
+  display:inline;
+  opacity:0;
+  animation:sadCodeWordIn .16s ease forwards;
+  animation-delay:var(--word-delay,0s);
+}
+@keyframes sadCodeWordIn{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+.app-shell .mood-lyrics-panel.mood-lyrics-sad .sad-code-footer{height:44px;flex:none;align-items:center;padding:0 18px}
