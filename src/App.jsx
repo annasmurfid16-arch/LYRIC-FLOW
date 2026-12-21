@@ -603,41 +603,46 @@ export default function App() {
         </div>
 
         <div className={`visual-stage ${cinematicScene ? 'cinematic-active' : ''} ${mood === 'romantic' && playing ? 'romantic-mode-active' : ''}`} aria-label="Audio-reactive mood visual">
-          {(cinematicScene || romanticClip) && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={(cinematicScene?.clip || romanticClip)?.url} muted playsInline loop={Boolean(romanticClip)} autoPlay={Boolean(romanticClip && playing)} preload="auto" aria-label="Muted cinematic scene" />}
-          {romanticClip && playing && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
-          <div className="visual-grain" />
-          <div className="orb orb-back" />
-          <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
-          {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
-          {activeIndex >= 0 && mood === 'sad' && (
-            <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
-              <div className="code-window-top">
-                <span className="code-window-dots"><i /><i /><i /></span>
-                <span>unsent-feelings.js</span>
-                <span className="code-window-live">LIVE</span>
-              </div>
-              <div className="code-window-body">
-                <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
-                <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text.split(' ').map((word, index, words) => <span key={index} className="code-word" style={{ '--word-delay': `${index * 0.16}s` }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}"</span><span className="code-cursor" /></div>
-                <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
-              </div>
-              <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
-            </div>
+          {mood === 'romantic' && playing ? (
+            <>
+              {romanticClip && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={romanticClip.url} muted playsInline loop autoPlay preload="auto" aria-label="Muted Romantic background video" />}
+              {romanticClip && activeIndex >= 0 && <div key={activeIndex} className="romantic-smart-lyric" style={{ left: lyricSpot.left, top: lyricSpot.top }}>{lyrics[activeIndex].text}</div>}
+              {!romanticClip && <div className="romantic-no-clip">Add a video assigned to Romantic mood</div>}
+            </>
+          ) : (
+            <>
+              {cinematicScene && <video ref={cinematicVideoRef} className="cinematic-stage-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label="Muted cinematic scene" />}
+              <div className="visual-grain" />
+              <div className="orb orb-back" />
+              <div className="orb orb-main" style={{ transform: `translate(-50%, -50%) scale(${1 + audioLevel * 0.28})` }} />
+              {activeIndex < 0 && <div className="orb-lyric" aria-live="polite">{playing ? '♪' : 'Choose a song'}</div>}
+              {activeIndex >= 0 && mood === 'sad' && (
+                <div key={activeIndex} className="lyric-code-editor" aria-live="polite">
+                  <div className="code-window-top">
+                    <span className="code-window-dots"><i /><i /><i /></span>
+                    <span>unsent-feelings.js</span>
+                    <span className="code-window-live">LIVE</span>
+                  </div>
+                  <div className="code-window-body">
+                    <div><span className="code-ln">01</span><span className="code-muted">const</span> <span className="code-variable">feeling</span> = <span className="code-string">"</span></div>
+                    <div className="code-lyric-line"><span className="code-ln">02</span><span className="code-string">"{lyrics[activeIndex].text.split(' ').map((word, index, words) => <span key={index} className="code-word" style={{ '--word-delay': `${index * 0.16}s` }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}"</span><span className="code-cursor" /></div>
+                    <div><span className="code-ln">03</span><span className="code-muted">return</span> <span className="code-function">remember()</span><span className="code-muted">;</span></div>
+                  </div>
+                  <div className="code-window-footer"><span>● compiling memories</span><span>line {String(activeIndex + 1).padStart(2, '0')} / {String(lyrics.length).padStart(2, '0')}</span></div>
+                </div>
+              )}
+              {activeIndex >= 0 && mood !== 'sad' && activeIndex % 4 !== 0 && (
+                <div key={activeIndex} className={`lyric-edit-overlay edit-style-${activeIndex % 4}`} style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}>
+                  <span className="edit-kicker">LYRIC MOMENT</span>
+                  <strong>{lyrics[activeIndex].text}</strong>
+                </div>
+              )}
+              <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+              <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
+              <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
+              <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.12 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
+            </>
           )}
-          {activeIndex >= 0 && mood !== 'sad' && activeIndex % 4 !== 0 && (
-            <div
-              key={activeIndex}
-              className={`lyric-edit-overlay edit-style-${activeIndex % 4}`}
-              style={{ '--lyric-duration': `${Math.max(1.5, (lyrics[activeIndex + 1]?.time ?? duration) - lyrics[activeIndex].time)}s` }}
-            >
-              <span className="edit-kicker">LYRIC MOMENT</span>
-              <strong>{lyrics[activeIndex].text}</strong>
-            </div>
-          )}
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-          <div className="visual-star star-one">✦</div><div className="visual-star star-two">✧</div><div className="visual-star star-three">·</div>
-          <div className="visual-caption"><span>NOW FEELING</span><strong>{currentMood.label}</strong><small>{currentMood.note}</small></div>
-          <div className="sound-bars">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--bar': `${(0.12 + ((Math.sin(i * 2.3) + 1) / 2) * audioLevel) * 100}%`, '--delay': `${i * -0.035}s` }} />)}</div>
         </div>
       </section>
 
