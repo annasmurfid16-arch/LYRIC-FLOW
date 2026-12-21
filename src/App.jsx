@@ -589,12 +589,12 @@ export default function App() {
   const updateClipTrim = async (id, field, rawValue) => {
     const clip = cinematicClips.find((item) => item.id === id);
     if (!clip) return;
-    const value = Math.max(0, Number(rawValue) || 0);
+    const value = field === 'trimEnd' && (rawValue === null || rawValue === '') ? null : Math.max(0, Number(rawValue) || 0);
     const updated = { ...clip, [field]: value };
     if (field === 'trimStart' && updated.trimEnd != null && value >= updated.trimEnd) {
       updated.trimEnd = value + 1;
     }
-    if (field === 'trimEnd' && value <= (updated.trimStart || 0)) {
+    if (field === 'trimEnd' && value != null && value <= (updated.trimStart || 0)) {
       updated.trimStart = Math.max(0, value - 1);
     }
     try {
