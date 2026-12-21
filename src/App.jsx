@@ -837,24 +837,7 @@ export default function App() {
           <audio ref={audioRef} src={fileUrl || undefined} />
         </div>
 
-        <div className="lyrics-card">
-          <div className="section-heading"><span><Mic2 size={16} /> LIVE LYRICS</span><span className="sync-pill"><span /> {lyricsSource === 'Illustrative demo' ? 'DEMO TIMESTAMPS' : 'LRC SYNC'}</span></div>
-          <div className="lyrics-lookup">
-            <input aria-label="Song title" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Song title" />
-            <input aria-label="Artist" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Artist name" />
-            <span className="lyrics-lookup-status">{lyricsLoading ? 'Searching…' : lyricsStatus}</span>
-          </div>
-          <div className="lyrics-window" ref={lyricsBoxRef}>
-            {lyrics.map((line, index) => <p key={line.time + '-' + index} className={`lyric-line ${index === activeIndex ? 'active' : ''} ${index < activeIndex ? 'past' : ''} ${index > activeIndex ? 'future' : ''}`}>{line.text}</p>)}
-            {activeIndex < 0 && <p className="lyrics-wait">Lyrics will begin with the track.</p>}
-          </div>
-          <div className="lyrics-tools">
-            <button className="secondary-button" onClick={() => lrcRef.current?.click()}><FileText size={14} /> Load .LRC lyrics</button>
-            <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
-            <span>{lyricsSource}</span>
-          </div>
-          <p className="lyrics-disclaimer">{lyricsSource === 'Illustrative demo' ? 'These are sample lines. Load your own timestamped .lrc file to sync lyrics to your song.' : 'Lyrics are synced using timestamps from your selected LRC file.'}</p>
-        </div>
+
       </section>
 
       {message && <p className="status-message" role="status">{message}</p>}
