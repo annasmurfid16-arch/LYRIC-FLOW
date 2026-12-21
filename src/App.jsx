@@ -151,6 +151,7 @@ export default function App() {
   const [lyricsLoading, setLyricsLoading] = useState(false);
   const [lyricsSettingsOpen, setLyricsSettingsOpen] = useState(false);
   const [lyricsRefresh, setLyricsRefresh] = useState(0);
+  const [lyricOffset, setLyricOffset] = useState(0);
   const cinematicInputRef = useRef(null);
   const cinematicVideoRef = useRef(null);
   const lastCinematicGapRef = useRef(null);
@@ -181,10 +182,10 @@ export default function App() {
   const activeIndex = useMemo(() => {
     let index = -1;
     for (let i = 0; i < lyrics.length; i += 1) {
-      if (currentTime >= lyrics[i].time) index = i;
+      if (currentTime >= lyrics[i].time + lyricOffset) index = i;
     }
     return index;
-  }, [currentTime, lyrics]);
+  }, [currentTime, lyrics, lyricOffset]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -290,6 +291,7 @@ export default function App() {
           const parsed = parseLrc(result.syncedLyrics);
           if (parsed.length) {
             setLyrics(parsed);
+            setLyricOffset(0);
             setLyricsSource(`${result.trackName || trackTitle} — ${result.artistName || trackArtist || 'artist matched automatically'}`);
             if (!trackArtist.trim() && result.artistName) setTrackArtist(result.artistName);
             setLyricsStatus(`Synced lyrics found · ${parsed.length} lines`);
@@ -617,6 +619,7 @@ export default function App() {
       setTrackArtist('');
     }
     setLyrics(demoLyrics);
+    setLyricOffset(0);
     setLyricsSource('Illustrative demo');
     setLyricsStatus('Reading audio duration before searching…');
     setFileUrl(URL.createObjectURL(selected));
@@ -642,6 +645,7 @@ export default function App() {
       blob: file,
       lyrics: Array.isArray(lyrics) ? lyrics : [],
       lyricsSource,
+      lyricOffset,
       duration: duration || 0,
       savedAt: Date.now(),
     };
@@ -672,6 +676,7 @@ export default function App() {
       setTrackTitle(song.title || '');
       setTrackArtist(song.artist || '');
       setLyrics(song.lyrics || []);
+      setLyricOffset(Number(song.lyricOffset) || 0);
       setLyricsSource(song.lyricsSource || 'Saved lyrics');
       setLyricsStatus(`Lirik tersimpan dimuat · ${(song.lyrics || []).length} baris`);
       setDuration(song.duration || 0);
@@ -776,6 +781,7 @@ export default function App() {
         setMessage('No timestamped lines found. Please use a standard .lrc file.');
       } else {
         setLyrics(parsed);
+        setLyricOffset(0);
         setLyricsSource(selected.name);
         setMessage(parsed.length + ' timed lyric lines loaded.');
       }
@@ -1088,6 +1094,15 @@ export default function App() {
                 <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
                 <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
               </div>
+              <div className="lyric-sync-adjust">
+                <div><strong>SYNC ADJUSTMENT</strong><small>Geser timing lirik tanpa AI</small></div>
+                <div className="lyric-sync-controls">
+                  <button type="button" onClick={() => setLyricOffset((value) => Math.max(-10, Number((value - 0.25).toFixed(2))))} disabled={!lyrics.length}>−0.25s</button>
+                  <span>{lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(2)}s</span>
+                  <button type="button" onClick={() => setLyricOffset((value) => Math.min(10, Number((value + 0.25).toFixed(2))))} disabled={!lyrics.length}>+0.25s</button>
+                  <button type="button" onClick={() => setLyricOffset(0)} disabled={!lyricOffset}>Reset</button>
+                </div>
+              </div>
               <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
               <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
             </div>
@@ -1178,7 +1193,7 @@ export default function App() {
                             <pre>{activeCode.lines.map((codeLine, codeLineIndex) => <span className="sad-code-line" key={codeLineIndex}>{codeLine}</span>)}</pre>
                           </div>
                         )}
-                        <small className="sad-message-meta">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}{isCurrent ? ' · now' : ''}</small>
+                        <small className="sad-message-meta">{formatTime(Math.max(0, line.time + lyricOffset))}{!isIncoming ? ' · ✓✓' : ''}{isCurrent ? ' · now' : ''}</small>
                       </div>
                     );
                   }) : <div className="romantic-chat-empty sad-room-chat-empty">The conversation begins with the music…</div>}
