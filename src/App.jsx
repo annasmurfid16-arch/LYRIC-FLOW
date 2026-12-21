@@ -114,6 +114,7 @@ export default function App() {
   const [lyricsStatus, setLyricsStatus] = useState('Choose a song to search for synced lyrics.');
   const [lyricsLoading, setLyricsLoading] = useState(false);
   const [lyricsSettingsOpen, setLyricsSettingsOpen] = useState(false);
+  const [lyricsRefresh, setLyricsRefresh] = useState(0);
   const cinematicInputRef = useRef(null);
   const cinematicVideoRef = useRef(null);
   const lastCinematicGapRef = useRef(null);
@@ -234,7 +235,7 @@ export default function App() {
       }
     }, 350);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [fileUrl, duration, trackTitle, trackArtist]);
+  }, [fileUrl, duration, trackTitle, trackArtist, lyricsRefresh]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
@@ -833,7 +834,7 @@ export default function App() {
                 <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
               </div>
               <div className="lyrics-settings-actions">
-                <button type="button" onClick={() => { setLyricsStatus('Searching synced lyrics…'); if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { setLyricsLoading(true); setLyricsStatus('Judul/artis diperbarui. Pencarian lirik akan berjalan otomatis.'); } }}>Cari lirik</button>
+                <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else setLyricsRefresh((value) => value + 1); }}>Cari lirik</button>
                 <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
               </div>
               <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
