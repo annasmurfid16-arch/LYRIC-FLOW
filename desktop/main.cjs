@@ -17,7 +17,7 @@ function sendCommand(command) {
   }
 }
 
-function placeWidget() {
+function resizeWidget(compact = false) {\n  if (!widgetWindow || widgetWindow.isDestroyed()) return;\n  widgetWindow.setSize(compact ? 340 : 360, compact ? 96 : 148);\n  placeWidget();\n}\n\nfunction placeWidget() {
   if (!widgetWindow || widgetWindow.isDestroyed()) return;
   const { workArea } = screen.getPrimaryDisplay();
   const [width, height] = widgetWindow.getSize();
