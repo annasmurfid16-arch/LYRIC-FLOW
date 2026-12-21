@@ -976,3 +976,54 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 /* Per-clip song targeting controls */
 .clip-card-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .clip-card-actions select{min-width:0;max-width:100%;flex:1 1 145px}
+
+
+/* Romantic: cinematic clips appear as a temporary background behind the lyric chat. */
+.app-shell.mood-romantic .romantic-chat{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 75% 18%,rgba(125,91,137,.16),transparent 48%),
+    linear-gradient(145deg,#17131c,#0d0b12 68%);
+}
+.app-shell.mood-romantic .romantic-chat-video{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  opacity:0;
+  animation:romanticClipFadeIn 1.25s ease forwards;
+  filter:saturate(.78) brightness(.68);
+}
+.app-shell.mood-romantic .romantic-chat-video-shade{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(12,9,16,.66),rgba(12,9,16,.24) 55%,rgba(12,9,16,.48)),linear-gradient(0deg,rgba(12,9,16,.55),transparent 38%,rgba(12,9,16,.28));
+  animation:romanticClipFadeIn 1.25s ease forwards;
+}
+.app-shell.mood-romantic .romantic-chat-top,
+.app-shell.mood-romantic .romantic-chat-messages,
+.app-shell.mood-romantic .romantic-chat-compose{
+  position:relative;
+  z-index:1;
+}
+.app-shell.mood-romantic .romantic-chat.has-cinematic-bg .romantic-chat-bubble{
+  background:rgba(24,20,29,.78);
+  border-color:rgba(255,255,255,.17);
+  backdrop-filter:blur(10px);
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+.app-shell.mood-romantic .romantic-chat.has-cinematic-bg .chat-current .romantic-chat-bubble{
+  background:rgba(89,65,105,.78);
+  border-color:rgba(220,185,255,.5);
+}
+@keyframes romanticClipFadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
