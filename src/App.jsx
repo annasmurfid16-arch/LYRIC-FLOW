@@ -992,7 +992,7 @@ export default function App() {
               <div className="hiphop-stage">
                 <span className="hiphop-kicker">NOW SPITTING · {formatTime(currentTime)}</span>
                 <div key={activeIndex} className={`hiphop-lyric-line hiphop-layout-${Math.abs(activeIndex) % 5}`}>
-                  {activeIndex >= 0 ? lyrics[activeIndex].text.split(/\\s+/).map((word, wordIndex) => (
+                  {activeIndex >= 0 ? lyrics[activeIndex].text.split(/\s+/).map((word, wordIndex) => (
                     <span key={wordIndex} className={`hiphop-word hiphop-word-${(wordIndex + Math.abs(activeIndex)) % 4}`} style={{ '--word-delay': `${wordIndex * 0.075}s` }}>{word}</span>
                   )) : <span className="hiphop-waiting">LET THE BEAT SPEAK</span>}
                 </div>
