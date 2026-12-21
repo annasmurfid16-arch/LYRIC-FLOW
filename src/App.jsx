@@ -1120,8 +1120,10 @@ export default function App() {
                     const absoluteIndex = Math.max(0, activeIndex - 4) + index;
                     const isCurrent = absoluteIndex === activeIndex;
                     const isIncoming = absoluteIndex % 5 === 0 && absoluteIndex !== 0;
+                    const emotionalTerms = ['tak lagi', 'tidak lagi', 'tanpa kamu', 'pergi', 'kehilangan', 'kecewa', 'ditinggalkan', 'berpisah', 'menyerah', 'terluka', 'menangis', 'sendiri', 'kesepian', 'hancur', 'kosong', 'rindu', 'maaf', 'lupakan', 'melupakan', 'hilang', 'berakhir', 'terakhir', 'menunggu', 'janji', 'sakit', 'lelah', 'patah', 'takut', 'gagal'];
+                    const parts = line.text.split(/(\\b(?:tak lagi|tidak lagi|tanpa kamu|pergi|kehilangan|kecewa|ditinggalkan|berpisah|menyerah|terluka|menangis|sendiri|kesepian|hancur|kosong|rindu|maaf|lupakan|melupakan|hilang|berakhir|terakhir|menunggu|janji|sakit|lelah|patah|takut|gagal)\\b)/gi);
                     return <div key={line.time + '-' + absoluteIndex} className={`sad-chat-row ${isIncoming ? 'sad-chat-incoming' : 'sad-chat-outgoing'} ${isCurrent ? 'is-current' : 'is-previous'}`}>
-                      <span className="sad-chat-bubble">{line.text}</span>
+                      <span className="sad-chat-bubble">{parts.map((part, partIndex) => <React.Fragment key={partIndex}>{emotionalTerms.includes(part.toLowerCase()) ? <em className="sad-pain-word">{part}</em> : part}</React.Fragment>)}</span>
                       <small className="sad-chat-time">{formatTime(line.time)}{!isIncoming ? ' · ✓✓' : ''}</small>
                     </div>;
                   }) : <div className="sad-chat-empty">The conversation is still waiting…</div>}
