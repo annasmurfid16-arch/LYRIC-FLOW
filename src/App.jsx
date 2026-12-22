@@ -157,6 +157,10 @@ export default function App() {
   const [manualMood, setManualMood] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0.12);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [appVersion, setAppVersion] = useState('0.2.1');
+  const [latestAppVersion, setLatestAppVersion] = useState(null);
+  const [updateStatus, setUpdateStatus] = useState({ status: 'checking' });
+  const [updateBusy, setUpdateBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [trackTitle, setTrackTitle] = useState('');
   const [trackArtist, setTrackArtist] = useState('');
@@ -199,6 +203,33 @@ export default function App() {
   const skipLyricsLookupRef = useRef(false);
 
   useEffect(() => { localStorage.setItem('lyricflow-playlists', JSON.stringify(playlists)); }, [playlists]);
+
+  useEffect(() => {
+    const desktop = window.lyricFlowDesktop;
+    if (!desktop) { setUpdateStatus({ status: 'browser' }); return undefined; }
+    let active = true;
+    desktop.getAppVersion?.().then((version) => { if (active && version) setAppVersion(version); }).catch(() => {});
+    const unsubscribe = desktop.onUpdateStatus?.((next) => {
+      if (!active) return;
+      setUpdateStatus(next);
+      if (next?.version) setLatestAppVersion(next.version);
+      if (next?.status === 'current') setLatestAppVersion(null);
+    });
+    desktop.checkForUpdates?.().catch((error) => { if (active) setUpdateStatus({ status: 'error', message: error.message }); });
+    return () => { active = false; unsubscribe?.(); };
+  }, []);
+
+  const checkAppUpdates = async () => {
+    const desktop = window.lyricFlowDesktop;
+    if (!desktop?.checkForUpdates) return;
+    setUpdateBusy(true);
+    setUpdateStatus({ status: 'checking' });
+    try { await desktop.checkForUpdates(); }
+    catch (error) { setUpdateStatus({ status: 'error', message: error.message }); }
+    finally { setUpdateBusy(false); }
+  };
+
+
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -1409,7 +1440,21 @@ export default function App() {
         </div>
       </section>
 
-      <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><Waves size={16} /></span><span>LYRIC<span className="brand-light">FLOW</span></span></a><span>MADE TO FEEL, NOT JUST HEAR.</span><span>EARLY ACCESS · 0.2.0</span></footer>
+      <section className="app-update-panel" aria-label="App updates">
+        <div className="app-update-copy">
+          <span className="library-kicker">APPLICATION</span>
+          <h3>App Updates</h3>
+          <p>Versi aplikasi dan pembaruan otomatis LYRIC-FLOW.</p>
+          <div className="app-version-row"><span>Installed <strong>v{appVersion}</strong></span><span>Latest <strong>{latestAppVersion ? `v${latestAppVersion}` : updateStatus.status === 'current' ? `v${appVersion}` : '—'}</strong></span></div>
+        </div>
+        <div className="app-update-action">
+          <p className="app-update-status" role="status">{updateStatus.status === 'checking' ? 'Memeriksa pembaruan…' : updateStatus.status === 'available' ? `Versi ${updateStatus.version} tersedia. Mengunduh otomatis…` : updateStatus.status === 'downloading' ? `Mengunduh pembaruan · ${updateStatus.percent || 0}%` : updateStatus.status === 'downloaded' ? `Versi ${updateStatus.version} siap dipasang.` : updateStatus.status === 'current' ? 'Aplikasi sudah menggunakan versi terbaru.' : updateStatus.status === 'error' ? `Gagal memeriksa: ${updateStatus.message || 'coba lagi.'}` : updateStatus.status === 'browser' ? 'Pembaruan tersedia di aplikasi desktop.' : 'Menunggu status pembaruan…'}</p>
+          {updateStatus.status === 'downloading' && <div className="app-update-progress"><span style={{ width: `${Math.max(0, Math.min(100, updateStatus.percent || 0))}%` }} /></div>}
+          <div className="app-update-buttons"><button type="button" onClick={checkAppUpdates} disabled={updateBusy || updateStatus.status === 'checking'}> {updateBusy || updateStatus.status === 'checking' ? 'Checking…' : 'Check for updates'}</button>{updateStatus.status === 'downloaded' && <button type="button" className="app-update-install" onClick={() => window.lyricFlowDesktop?.installUpdate?.()}>Restart & Install</button>}</div>
+        </div>
+      </section>
+
+      <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><Waves size={16} /></span><span>LYRIC<span className="brand-light">FLOW</span></span></a><span>MADE TO FEEL, NOT JUST HEAR.</span><span>EARLY ACCESS · {appVersion}</span></footer>
     </main>
   );
 }
