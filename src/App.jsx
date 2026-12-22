@@ -771,13 +771,14 @@ export default function App() {
       setCurrentTime(0);
       return;
     }
-    if (!librarySongs.length) {
+    const queue = visiblePlaylistSongs;
+    if (!queue.length) {
       if (audio) { audio.currentTime = 0; setCurrentTime(0); }
       return;
     }
-    const currentIndex = librarySongs.findIndex((song) => song.id === savedSongId);
-    const previousIndex = currentIndex > 0 ? currentIndex - 1 : (loopMode === 'all' ? librarySongs.length - 1 : -1);
-    if (previousIndex >= 0) await playQueueTrack(librarySongs[previousIndex]);
+    const currentIndex = queue.findIndex((song) => song.id === savedSongId);
+    const previousIndex = currentIndex > 0 ? currentIndex - 1 : (currentIndex === 0 && loopMode === 'all' ? queue.length - 1 : -1);
+    if (previousIndex >= 0) await playQueueTrack(queue[previousIndex]);
     else if (audio) { audio.currentTime = 0; setCurrentTime(0); }
   };
 
@@ -790,23 +791,23 @@ export default function App() {
         try { await audio.play(); setPlaying(true); } catch { setPlaying(false); }
         return;
       }
-      if (librarySongs.length > 0) {
-        const currentIndex = librarySongs.findIndex((song) => song.id === savedSongId);
-        const nextIndex = currentIndex + 1;
-        if (nextIndex < librarySongs.length) {
-          await playLibrarySong(librarySongs[nextIndex]);
-          return;
-        }
-        if (loopMode === 'all') {
-          await playLibrarySong(librarySongs[0]);
-          return;
-        }
+      const queue = visiblePlaylistSongs;
+      const currentIndex = queue.findIndex((song) => song.id === savedSongId);
+      // Songs outside the active library/playlist queue should simply stop.
+      if (currentIndex >= 0 && currentIndex + 1 < queue.length) {
+        await playLibrarySong(queue[currentIndex + 1]);
+        return;
       }
+      if (currentIndex >= 0 && loopMode === 'all' && queue.length > 0) {
+        await playLibrarySong(queue[0]);
+        return;
+      }
+      // End of queue: stop here unless Repeat All is enabled.
       setPlaying(false);
     };
     audio.addEventListener('ended', onEnded);
     return () => audio.removeEventListener('ended', onEnded);
-  }, [fileUrl, librarySongs, savedSongId, loopMode]);
+  }, [fileUrl, visiblePlaylistSongs, savedSongId, loopMode]);
 
   const removeLibrarySong = async (id) => {
     try {
