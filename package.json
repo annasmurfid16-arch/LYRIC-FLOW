@@ -1,7 +1,7 @@
 {
   "name": "lyric-flow",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,8 @@
     "react-dom": "^18.3.1",
     "three": "^0.172.0",
     "@ffmpeg/ffmpeg": "^0.12.15",
-    "@ffmpeg/util": "^0.12.2"
+    "@ffmpeg/util": "^0.12.2",
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
@@ -51,6 +52,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "annasmurfid16-arch",
+        "repo": "LYRIC-FLOW"
+      }
+    ]
   }
 }
