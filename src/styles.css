@@ -1838,3 +1838,23 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
 .lyric-sync-controls button:disabled{opacity:.35;cursor:not-allowed}
 .lyric-sync-controls span{min-width:52px;text-align:center;color:var(--accent);font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:580px){.lyric-sync-adjust{align-items:flex-start;flex-direction:column}.lyric-sync-controls{width:100%;justify-content:flex-start}}
+
+
+/* Surprise unsent thoughts in Sad Mode */
+.sad-surprise-popup{
+  position:absolute; z-index:8; top:82px; left:50%; transform:translateX(-50%);
+  width:min(390px, calc(100% - 36px)); display:flex; align-items:flex-start; gap:12px;
+  padding:14px 16px; border:1px solid rgba(167,190,218,.28); border-radius:15px;
+  background:rgba(9,18,32,.91); color:#e7edf6; box-shadow:0 14px 42px rgba(0,0,0,.34);
+  backdrop-filter:blur(14px); animation:sad-surprise-in .45s ease both;
+  pointer-events:none;
+}
+.sad-surprise-icon{font-size:22px; line-height:1.2; color:#9db4d2}
+.sad-surprise-popup>div{min-width:0; flex:1}
+.sad-surprise-popup small{display:block; color:#91a8c5; font-size:9px; letter-spacing:1.7px; font-weight:700}
+.sad-surprise-popup p{margin:5px 0 0; color:#f0f3f8; font-size:13px; line-height:1.5}
+.sad-surprise-status{align-self:flex-end; white-space:nowrap; color:#879bb5; font-size:9px}
+@keyframes sad-surprise-in{
+  from{opacity:0; transform:translate(-50%,-10px)}
+  to{opacity:1; transform:translate(-50%,0)}
+}
