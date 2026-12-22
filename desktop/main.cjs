@@ -6,7 +6,8 @@ let widgetWindow;
 let tray;
 let quitting = false;
 let latestPlayerState = null;
-let expanded = false;\nlet pinned = true;
+let expanded = false;
+let pinned = true;
 
 const isDev = !app.isPackaged;
 const iconPath = path.join(__dirname, 'icon.png');
@@ -17,7 +18,13 @@ function sendCommand(command) {
   }
 }
 
-function resizeWidget(compact = false) {\n  if (!widgetWindow || widgetWindow.isDestroyed()) return;\n  widgetWindow.setSize(compact ? 340 : 360, compact ? 96 : 148);\n  placeWidget();\n}\n\nfunction placeWidget() {
+function resizeWidget(compact = false) {
+  if (!widgetWindow || widgetWindow.isDestroyed()) return;
+  widgetWindow.setSize(compact ? 340 : 360, compact ? 96 : 148);
+  placeWidget();
+}
+
+function placeWidget() {
   if (!widgetWindow || widgetWindow.isDestroyed()) return;
   const { workArea } = screen.getPrimaryDisplay();
   const [width, height] = widgetWindow.getSize();
