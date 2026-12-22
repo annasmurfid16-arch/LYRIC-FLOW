@@ -10,9 +10,14 @@ on:
       - 'package.json'
       - 'vite.config.js'
       - '.github/workflows/desktop-build.yml'
+      - '.github/workflows/release.yml'
 
 permissions:
   contents: read
+
+concurrency:
+  group: lyricflow-windows-build
+  cancel-in-progress: true
 
 jobs:
   build-windows:
