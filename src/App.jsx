@@ -174,6 +174,7 @@ export default function App() {
   const [sadBackgroundClip, setSadBackgroundClip] = useState(null);
   const [sadTone, setSadTone] = useState('auto');
   const [sadPopupMessage, setSadPopupMessage] = useState('');
+  const [sadPopupSource, setSadPopupSource] = useState('thought');
   const sadPopupTimingRef = useRef({ nextAt: null, hideAt: null, lastIndex: -1 });
   const sadBackgroundTimingRef = useRef({ nextAt: null, until: null });
   const [romanticScene, setRomanticScene] = useState('auto');
@@ -400,6 +401,7 @@ export default function App() {
       timing.nextAt = null;
       timing.hideAt = null;
       setSadPopupMessage('');
+      setSadPopupSource('thought');
       return;
     }
     if (timing.nextAt === null) timing.nextAt = currentTime + 9 + Math.random() * 7;
@@ -410,13 +412,22 @@ export default function App() {
       return;
     }
     if (!sadPopupMessage && currentTime >= timing.nextAt) {
-      let index = Math.floor(Math.random() * SAD_POPUP_MESSAGES.length);
-      if (SAD_POPUP_MESSAGES.length > 1 && index === timing.lastIndex) index = (index + 1) % SAD_POPUP_MESSAGES.length;
-      timing.lastIndex = index;
-      setSadPopupMessage(SAD_POPUP_MESSAGES[index]);
+      const availableLyrics = activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 8), activeIndex + 1).filter((line) => line.text?.trim()) : [];
+      const showLyric = availableLyrics.length > 0 && Math.random() < 0.58;
+      if (showLyric) {
+        const lyricLine = availableLyrics[Math.floor(Math.random() * availableLyrics.length)];
+        setSadPopupMessage(lyricLine.text);
+        setSadPopupSource('lyric');
+      } else {
+        let index = Math.floor(Math.random() * SAD_POPUP_MESSAGES.length);
+        if (SAD_POPUP_MESSAGES.length > 1 && index === timing.lastIndex) index = (index + 1) % SAD_POPUP_MESSAGES.length;
+        timing.lastIndex = index;
+        setSadPopupMessage(SAD_POPUP_MESSAGES[index]);
+        setSadPopupSource('thought');
+      }
       timing.hideAt = currentTime + 5.5;
     }
-  }, [currentTime, mood, playing, duration, sadPopupMessage]);
+  }, [currentTime, mood, playing, duration, sadPopupMessage, lyrics, activeIndex]);
 
   useEffect(() => {
     if (mood === 'romantic' || mood === 'sad' || !playing || !duration || !lyrics.length) {
@@ -1231,10 +1242,10 @@ export default function App() {
                   <div className="romantic-chat-video-shade sad-room-chat-video-shade" />
                 </>}
                 {sadPopupMessage && (
-                  <div key={sadPopupMessage} className="sad-surprise-popup" role="status" aria-live="polite">
-                    <span className="sad-surprise-icon">♡</span>
-                    <div><small>AN UNSENT THOUGHT</small><p>{sadPopupMessage}</p></div>
-                    <span className="sad-surprise-status">not sent · just felt</span>
+                  <div key={sadPopupMessage} className={'sad-surprise-popup ' + (sadPopupSource === 'lyric' ? 'is-lyric-popup' : '')} role="status" aria-live="polite">
+                    <span className="sad-surprise-icon">{sadPopupSource === 'lyric' ? '♪' : '♡'}</span>
+                    <div><small>{sadPopupSource === 'lyric' ? 'A LINE FROM THIS SONG' : 'AN UNSENT THOUGHT'}</small><p>{sadPopupMessage}</p></div>
+                    <span className="sad-surprise-status">{sadPopupSource === 'lyric' ? 'from the lyrics' : 'not sent · just felt'}</span>
                   </div>
                 )}
                 <div className="romantic-chat-top sad-room-chat-top">
