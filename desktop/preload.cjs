@@ -14,6 +14,11 @@ contextBridge.exposeInMainWorld('lyricFlowDesktop', {
     ipcRenderer.on('lyricflow:command', listener);
     return () => ipcRenderer.removeListener('lyricflow:command', listener);
   },
+  onUpdateStatus: (callback) => {
+    const listener = (_event, status) => callback(status);
+    ipcRenderer.on('lyricflow:update-status', listener);
+    return () => ipcRenderer.removeListener('lyricflow:update-status', listener);
+  },
   onDisplayMode: (callback) => {
     const listener = (_event, mode) => callback(mode);
     ipcRenderer.on('lyricflow:display-mode', listener);
