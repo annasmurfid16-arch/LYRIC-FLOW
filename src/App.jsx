@@ -192,7 +192,12 @@ export default function App() {
   const [libraryLoading, setLibraryLoading] = useState(true);
   const [libraryMessage, setLibraryMessage] = useState('');
   const [savedSongId, setSavedSongId] = useState(null);
+  const [playlists, setPlaylists] = useState(() => { try { return JSON.parse(localStorage.getItem('lyricflow-playlists') || '[]'); } catch { return []; } });
+  const [activePlaylistId, setActivePlaylistId] = useState('all');
+  const [playlistName, setPlaylistName] = useState('');
   const skipLyricsLookupRef = useRef(false);
+
+  useEffect(() => { localStorage.setItem('lyricflow-playlists', JSON.stringify(playlists)); }, [playlists]);
 
   const activeIndex = useMemo(() => {
     let index = -1;
@@ -734,21 +739,28 @@ export default function App() {
     }
   };
 
+  const visiblePlaylistSongs = activePlaylistId === 'all' ? librarySongs : librarySongs.filter((song) => playlists.find((list) => list.id === activePlaylistId)?.songIds?.includes(song.id));
+  const createPlaylist = () => { const name = playlistName.trim(); if (!name) return; setPlaylists((current) => [...current, { id: `playlist-${Date.now()}`, name, songIds: [] }]); setPlaylistName(''); };
+  const addSongToPlaylist = (playlistId, songId) => setPlaylists((current) => current.map((list) => list.id === playlistId ? { ...list, songIds: [...new Set([...(list.songIds || []), songId])] } : list));
+  const removeSongFromPlaylist = (playlistId, songId) => setPlaylists((current) => current.map((list) => list.id === playlistId ? { ...list, songIds: (list.songIds || []).filter((id) => id !== songId) } : list));
+  const deletePlaylist = (playlistId) => { setPlaylists((current) => current.filter((list) => list.id !== playlistId)); if (activePlaylistId === playlistId) setActivePlaylistId('all'); };
+
   const playQueueTrack = async (song) => {
     if (!song) return;
     await playLibrarySong(song);
   };
 
   const skipToNextTrack = async () => {
-    if (!librarySongs.length) {
+    const queue = visiblePlaylistSongs;
+    if (!queue.length) {
       const audio = audioRef.current;
       if (audio && duration) { audio.currentTime = 0; await audio.play().catch(() => {}); setPlaying(true); }
       return;
     }
-    const currentIndex = librarySongs.findIndex((song) => song.id === savedSongId);
+    const currentIndex = queue.findIndex((song) => song.id === savedSongId);
     const nextIndex = currentIndex < 0 ? 0 : currentIndex + 1;
-    if (nextIndex < librarySongs.length) await playQueueTrack(librarySongs[nextIndex]);
-    else if (loopMode === 'all') await playQueueTrack(librarySongs[0]);
+    if (nextIndex < queue.length) await playQueueTrack(queue[nextIndex]);
+    else if (loopMode === 'all') await playQueueTrack(queue[0]);
     else setPlaying(false);
   };
 
@@ -1313,13 +1325,17 @@ export default function App() {
               <div><span className="library-kicker">YOUR SAVED MUSIC</span><strong><Disc3 size={15} /> My Library</strong></div>
               <button type="button" onClick={() => fileRef.current?.click()}><FolderOpen size={13} /> Add song</button>
             </div>
-            {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : librarySongs.length === 0 ? (
+            <div className="playlist-create-row"><input value={playlistName} onChange={(event) => setPlaylistName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') createPlaylist(); }} placeholder="Nama playlist baru…" aria-label="Nama playlist baru"/><button type="button" onClick={createPlaylist}>+ Buat playlist</button></div>
+            <div className="playlist-tabs"><button type="button" className={activePlaylistId === 'all' ? 'is-active' : ''} onClick={() => setActivePlaylistId('all')}>All songs</button>{playlists.map((list) => <button type="button" className={activePlaylistId === list.id ? 'is-active' : ''} key={list.id} onClick={() => setActivePlaylistId(list.id)}>{list.name} · {list.songIds?.length || 0}<span onClick={(event) => { event.stopPropagation(); deletePlaylist(list.id); }}> ×</span></button>)}</div>
+            {libraryLoading ? <p className="music-library-empty">Memuat koleksi lagu…</p> : visiblePlaylistSongs.length === 0 ? (
               <p className="music-library-empty">Belum ada lagu tersimpan. Tambahkan lagu, cocokkan liriknya, lalu tekan “Simpan ke Library”.</p>
             ) : (
               <div className="music-library-list">
-                {librarySongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
+                {visiblePlaylistSongs.map((song) => <div className={`music-library-item ${savedSongId === song.id ? 'is-current' : ''}`} key={song.id}>
                   <button type="button" className="music-library-play" onClick={() => playLibrarySong(song)} aria-label={`Play ${song.title}`}><Play size={13} fill="currentColor" /></button>
                   <button type="button" className="music-library-track" onClick={() => playLibrarySong(song)}><strong>{song.title}</strong><small>{song.artist || 'Unknown artist'} · {song.lyrics?.length || 0} lyric lines</small></button>
+                  {activePlaylistId !== 'all' && <button type="button" className="music-library-remove" onClick={() => removeSongFromPlaylist(activePlaylistId, song.id)} aria-label={`Remove ${song.title} from playlist`}>×</button>}
+                  {activePlaylistId === 'all' && playlists.length > 0 && <select className="playlist-add-select" aria-label={`Add ${song.title} to playlist`} value="" onChange={(event) => { if (event.target.value) addSongToPlaylist(event.target.value, song.id); }}><option value="">+ Playlist</option>{playlists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}</select>}
                   <button type="button" className="music-library-remove" onClick={() => removeLibrarySong(song.id)} aria-label={`Remove ${song.title}`}>×</button>
                 </div>)}
               </div>
