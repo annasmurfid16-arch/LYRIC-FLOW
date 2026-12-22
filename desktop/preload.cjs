@@ -14,6 +14,9 @@ contextBridge.exposeInMainWorld('lyricFlowDesktop', {
     ipcRenderer.on('lyricflow:command', listener);
     return () => ipcRenderer.removeListener('lyricflow:command', listener);
   },
+  getAppVersion: () => ipcRenderer.invoke('lyricflow:app-version'),
+  checkForUpdates: () => ipcRenderer.invoke('lyricflow:check-for-updates'),
+  installUpdate: () => ipcRenderer.invoke('lyricflow:install-update'),
   onUpdateStatus: (callback) => {
     const listener = (_event, status) => callback(status);
     ipcRenderer.on('lyricflow:update-status', listener);
