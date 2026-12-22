@@ -41,6 +41,19 @@ function parseLrc(source) {
 }
 
 
+const SAD_POPUP_MESSAGES = [
+  'I hope life has been gentle with you.',
+  'There are things I still wish I could tell you.',
+  'Some memories never learned how to leave.',
+  'I wonder if you remember that little moment too.',
+  'I am learning to be okay with the silence.',
+  'If I could send one last message, would you read it?',
+  'Not every goodbye gets the words it deserves.',
+  'Tonight, I miss the version of us that never happened.',
+  'I hope you found the peace we could not find together.',
+  'Somewhere in another version of this story, we stayed.'
+];
+
 const CINEMATIC_DB = 'lyric-flow-cinematic';
 const CINEMATIC_STORE = 'clips';
 
@@ -160,6 +173,8 @@ export default function App() {
   const [romanticBackgroundClip, setRomanticBackgroundClip] = useState(null);
   const [sadBackgroundClip, setSadBackgroundClip] = useState(null);
   const [sadTone, setSadTone] = useState('auto');
+  const [sadPopupMessage, setSadPopupMessage] = useState('');
+  const sadPopupTimingRef = useRef({ nextAt: null, hideAt: null, lastIndex: -1 });
   const sadBackgroundTimingRef = useRef({ nextAt: null, until: null });
   const [romanticScene, setRomanticScene] = useState('auto');
   const romanticBackgroundTimingRef = useRef({ nextAt: null, until: null });
@@ -373,6 +388,30 @@ export default function App() {
       } else timing.nextAt = currentTime + 20;
     }
   }, [currentTime, playing, duration, mood, cinematicClips, savedSongId, sadBackgroundClip]);
+
+  useEffect(() => {
+    const timing = sadPopupTimingRef.current;
+    if (mood !== 'sad' || !playing || !duration) {
+      timing.nextAt = null;
+      timing.hideAt = null;
+      setSadPopupMessage('');
+      return;
+    }
+    if (timing.nextAt === null) timing.nextAt = currentTime + 9 + Math.random() * 7;
+    if (sadPopupMessage && timing.hideAt !== null && currentTime >= timing.hideAt) {
+      setSadPopupMessage('');
+      timing.hideAt = null;
+      timing.nextAt = currentTime + 18 + Math.random() * 18;
+      return;
+    }
+    if (!sadPopupMessage && currentTime >= timing.nextAt) {
+      let index = Math.floor(Math.random() * SAD_POPUP_MESSAGES.length);
+      if (SAD_POPUP_MESSAGES.length > 1 && index === timing.lastIndex) index = (index + 1) % SAD_POPUP_MESSAGES.length;
+      timing.lastIndex = index;
+      setSadPopupMessage(SAD_POPUP_MESSAGES[index]);
+      timing.hideAt = currentTime + 5.5;
+    }
+  }, [currentTime, mood, playing, duration, sadPopupMessage]);
 
   useEffect(() => {
     if (mood === 'romantic' || mood === 'sad' || !playing || !duration || !lyrics.length) {
@@ -1178,6 +1217,13 @@ export default function App() {
                   <video key={sadBackgroundClip.id} className="romantic-chat-video sad-room-chat-video" src={sadBackgroundClip.url} muted playsInline autoPlay loop preload="auto" aria-hidden="true" />
                   <div className="romantic-chat-video-shade sad-room-chat-video-shade" />
                 </>}
+                {sadPopupMessage && (
+                  <div key={sadPopupMessage} className="sad-surprise-popup" role="status" aria-live="polite">
+                    <span className="sad-surprise-icon">♡</span>
+                    <div><small>AN UNSENT THOUGHT</small><p>{sadPopupMessage}</p></div>
+                    <span className="sad-surprise-status">not sent · just felt</span>
+                  </div>
+                )}
                 <div className="romantic-chat-top sad-room-chat-top">
                   <span className="chat-avatar">♡</span>
                   <div><strong>THE UNSENT ROOM</strong><small>{trackTitle ? `${trackTitle} · ${trackArtist || 'unsent-message.log'}` : 'unsent-message.log'}</small></div>
