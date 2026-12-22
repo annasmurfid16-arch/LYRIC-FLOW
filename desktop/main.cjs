@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, globalShortcut, Tray, Menu, screen, nativeImage } = require('electron');
 const path = require('node:path');
+const { autoUpdater } = require('electron-updater');
 
 let mainWindow;
 let widgetWindow;
@@ -136,6 +137,12 @@ app.whenReady().then(() => {
   createWidgetWindow();
   createTray();
 
+  if (app.isPackaged) {
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.checkForUpdatesAndNotify().catch((error) => console.error('LYRIC-FLOW update check failed:', error));
+  }
+
   globalShortcut.register('CommandOrControl+Shift+F', () => showWidget(true));
   globalShortcut.register('CommandOrControl+Shift+W', () => showWidget(false));
   globalShortcut.register('CommandOrControl+Shift+M', () => {
@@ -149,6 +156,12 @@ app.whenReady().then(() => {
     if (!widgetWindow || widgetWindow.isDestroyed()) createWidgetWindow();
   });
 });
+
+autoUpdater.on('checking-for-update', () => mainWindow?.webContents.send('lyricflow:update-status', { status: 'checking' }));
+autoUpdater.on('update-available', (info) => mainWindow?.webContents.send('lyricflow:update-status', { status: 'available', version: info.version }));
+autoUpdater.on('update-not-available', () => mainWindow?.webContents.send('lyricflow:update-status', { status: 'current' }));
+autoUpdater.on('download-progress', (progress) => mainWindow?.webContents.send('lyricflow:update-status', { status: 'downloading', percent: Math.round(progress.percent) }));
+autoUpdater.on('update-downloaded', (info) => mainWindow?.webContents.send('lyricflow:update-status', { status: 'downloaded', version: info.version }));
 
 ipcMain.on('lyricflow:state', (_event, state) => {
   latestPlayerState = state;
