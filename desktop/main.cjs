@@ -162,6 +162,23 @@ autoUpdater.on('update-available', (info) => mainWindow?.webContents.send('lyric
 autoUpdater.on('update-not-available', () => mainWindow?.webContents.send('lyricflow:update-status', { status: 'current' }));
 autoUpdater.on('download-progress', (progress) => mainWindow?.webContents.send('lyricflow:update-status', { status: 'downloading', percent: Math.round(progress.percent) }));
 autoUpdater.on('update-downloaded', (info) => mainWindow?.webContents.send('lyricflow:update-status', { status: 'downloaded', version: info.version }));
+autoUpdater.on('error', (error) => mainWindow?.webContents.send('lyricflow:update-status', { status: 'error', message: error.message }));
+
+ipcMain.handle('lyricflow:app-version', () => app.getVersion());
+ipcMain.handle('lyricflow:check-for-updates', async () => {
+  if (!app.isPackaged) return { status: 'dev-build' };
+  try {
+    await autoUpdater.checkForUpdates();
+    return { status: 'checking' };
+  } catch (error) {
+    return { status: 'error', message: error.message };
+  }
+});
+ipcMain.handle('lyricflow:install-update', () => {
+  if (!app.isPackaged) return { status: 'dev-build' };
+  autoUpdater.quitAndInstall();
+  return { status: 'installing' };
+});
 
 ipcMain.on('lyricflow:state', (_event, state) => {
   latestPlayerState = state;
