@@ -1858,3 +1858,13 @@ html,body,.app-shell,.hero,.visual-stage,.workspace,.lyrics-card,.lyrics-window{
   from{opacity:0; transform:translate(-50%,-10px)}
   to{opacity:1; transform:translate(-50%,0)}
 }
+
+/* Playlist manager */
+.playlist-create-row{display:flex;gap:9px;margin:14px 0 10px}
+.playlist-create-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.045);color:#eee}
+.playlist-create-row button,.playlist-tabs button{border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.055);color:#ddd;padding:9px 12px;cursor:pointer;font-size:11px}
+.playlist-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px}
+.playlist-tabs button{white-space:nowrap;color:#aaa}
+.playlist-tabs button.is-active{color:#fff;border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.14)}
+.playlist-tabs button span{margin-left:5px;color:#bba9c9}
+.playlist-add-select{max-width:100px;border:1px solid rgba(255,255,255,.12);border-radius:7px;background:#17131d;color:#d9cce9;padding:5px;font-size:9px}
