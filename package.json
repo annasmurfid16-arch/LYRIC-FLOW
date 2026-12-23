@@ -59,6 +59,7 @@
         "owner": "annasmurfid16-arch",
         "repo": "LYRIC-FLOW"
       }
-    ]
+    ],
+    "artifactName": "${productName}-Setup-${version}.${ext}"
   }
 }
