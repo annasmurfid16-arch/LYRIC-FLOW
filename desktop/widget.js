@@ -10,32 +10,16 @@ const time = document.getElementById('time');
 const progress = document.querySelector('#progress span');
 const playlistName = document.getElementById('playlist-name');
 const playlistSelect = document.getElementById('playlist-select');
-const hoverSetting = document.getElementById('hover-setting');
-let hoverEnabled = localStorage.getItem('lyricflow-widget-hover') !== 'false';
-hoverSetting.checked = hoverEnabled;
-hoverSetting.addEventListener('change', () => { hoverEnabled = hoverSetting.checked; localStorage.setItem('lyricflow-widget-hover', String(hoverEnabled)); });
 const playButton = document.getElementById('play');
 let expanded = false;
-let compactTimer;
 
 function setMode(mode) {
   expanded = mode === 'expanded';
   root.classList.toggle('expanded', expanded);
   root.classList.remove('compact');
-  clearTimeout(compactTimer);
-  if (!expanded) scheduleCompact();
-}
-
-function scheduleCompact() {
-  clearTimeout(compactTimer);
-  compactTimer = setTimeout(() => {
-    if (!expanded) root.classList.add('compact');
-  }, 8000);
-}
-
-function interact() {
-  root.classList.remove('compact');
-  if (!expanded) scheduleCompact();
+  const sizeButton = document.getElementById('size-toggle');
+  sizeButton.textContent = expanded ? '↙' : '↗';
+  sizeButton.title = expanded ? 'Shrink widget' : 'Enlarge widget';
 }
 
 function render(state) {
@@ -70,32 +54,24 @@ function formatTime(value) {
 }
 
 document.getElementById('play').addEventListener('click', (event) => {
-  event.stopPropagation(); interact(); api?.send('lyricflow:command', { type: 'toggle-play' });
+  event.stopPropagation(); api?.send('lyricflow:command', { type: 'toggle-play' });
 });
 document.getElementById('previous').addEventListener('click', (event) => {
-  event.stopPropagation(); interact(); api?.send('lyricflow:command', { type: 'previous' });
+  event.stopPropagation(); api?.send('lyricflow:command', { type: 'previous' });
 });
 document.getElementById('next').addEventListener('click', (event) => {
-  event.stopPropagation(); interact(); api?.send('lyricflow:command', { type: 'next' });
+  event.stopPropagation(); api?.send('lyricflow:command', { type: 'next' });
 });
-document.getElementById('compact').addEventListener('click', (event) => {
-  event.stopPropagation(); api?.send('lyricflow:command', { type: 'compact' });
+document.getElementById('size-toggle').addEventListener('click', (event) => {
+  event.stopPropagation(); api?.send('lyricflow:command', { type: 'toggle-size' });
 });
 document.getElementById('hide').addEventListener('click', (event) => {
   event.stopPropagation(); api?.send('lyricflow:command', { type: 'hide-widget' });
 });
 playlistSelect.addEventListener('change', () => { api?.send('lyricflow:command', { type: 'select-playlist', playlistId: playlistSelect.value }); });
 document.getElementById('pin').addEventListener('click', (event) => {
-  event.stopPropagation(); interact();
+  event.stopPropagation();
 });
-root.addEventListener('click', (event) => {
-  if (event.target.closest('button')) return;
-  api?.send('lyricflow:command', { type: 'expand' });
-});
-root.addEventListener('pointermove', interact);
-root.addEventListener('mouseenter', () => { if (hoverEnabled) api?.send('lyricflow:command', { type: 'hover-expand' }); });
-root.addEventListener('mouseleave', () => { if (hoverEnabled) api?.send('lyricflow:command', { type: 'hover-compact' }); });
-root.addEventListener('pointerdown', interact);
 api?.onState(render);
 api?.onDisplayMode(setMode);
 setMode('widget');
