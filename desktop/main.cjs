@@ -192,8 +192,7 @@ ipcMain.on('lyricflow:state', (_event, state) => {
 ipcMain.on('lyricflow:command', (_event, command) => {
   if (command?.type === 'expand') showWidget(true);
   else if (command?.type === 'compact') showWidget(false);
-  else if (command?.type === 'hover-expand') resizeWidgetMode(true);
-  else if (command?.type === 'hover-compact') resizeWidgetMode(false);
+  else if (command?.type === 'toggle-size') resizeWidgetMode(!expanded);
   else if (command?.type === 'hide-widget') widgetWindow?.hide();
   else sendCommand(command);
 });
