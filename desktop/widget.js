@@ -19,6 +19,7 @@ const playButton = document.getElementById('play');
 let expanded = false;
 let compactTimer;
 let lastState = {};
+let lastSadLyric = '';
 
 function setMode(mode) {
   expanded = mode === 'expanded';
@@ -54,10 +55,11 @@ function render(state) {
   const selected = playlistSelect.value;
   playlistSelect.replaceChildren(new Option('All songs', 'all'));
   lists.forEach((item) => playlistSelect.add(new Option(item.name, item.id)));
-  playlistSelect.value = lists.some((item) => item.id === selected) ? selected : activeId;
+  playlistSelect.value = activeId;
   const isSad = state.mood === 'sad';
   sadCode.hidden = !isSad || !state.lyric;
-  if (isSad && state.lyric) renderSadCode(state.lyric);
+  if (isSad && state.lyric && state.lyric !== lastSadLyric) { lastSadLyric = state.lyric; renderSadCode(state.lyric); }
+  if (!isSad) lastSadLyric = '';
   time.textContent = `${formatTime(state.currentTime)} / ${formatTime(state.duration)}`;
   progress.style.width = state.duration ? `${Math.min(100, state.currentTime / state.duration * 100)}%` : '0%';
   playButton.textContent = state.playing ? 'Ⅱ' : '▶';
