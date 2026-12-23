@@ -1142,8 +1142,10 @@ export default function App() {
       duration,
       playing,
       mood,
+      playlists: playlists.map(({ id, name }) => ({ id, name })),
+      activePlaylistId,
     });
-  }, [activeIndex, lyrics, trackTitle, trackArtist, file, currentTime, duration, playing, mood]);
+  }, [activeIndex, lyrics, trackTitle, trackArtist, file, currentTime, duration, playing, mood, playlists, activePlaylistId]);
 
   useEffect(() => {
     const desktop = window.lyricFlowDesktop;
@@ -1152,8 +1154,12 @@ export default function App() {
       if (command?.type === 'toggle-play') togglePlay();
       if (command?.type === 'next') skipToNextTrack();
       if (command?.type === 'previous') returnToPreviousTrack();
+      if (command?.type === 'select-playlist') {
+        const nextId = command.playlistId === 'all' || playlists.some((list) => list.id === command.playlistId) ? command.playlistId : 'all';
+        setActivePlaylistId(nextId);
+      }
     });
-  }, [togglePlay, skipToNextTrack, returnToPreviousTrack]);
+  }, [togglePlay, skipToNextTrack, returnToPreviousTrack, playlists]);
 
   return (
     <main className={`app-shell ${currentMood.className} ${isFullscreen ? 'fullscreen-mode' : ''}`}>
