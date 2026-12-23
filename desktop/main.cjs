@@ -102,17 +102,21 @@ function createWidgetWindow() {
   });
 }
 
-function showWidget(expand = false) {
-  createWidgetWindow();
+function resizeWidgetMode(expand = false) {
   if (!widgetWindow || widgetWindow.isDestroyed()) return;
   expanded = expand;
-  widgetWindow.webContents.once('did-finish-load', () => {});
   widgetWindow.setSize(expand ? 420 : 360, expand ? 500 : 148);
   widgetWindow.setMinimumSize(300, expand ? 300 : 88);
   placeWidget();
+  widgetWindow.webContents.send('lyricflow:display-mode', expanded ? 'expanded' : 'widget');
+}
+
+function showWidget(expand = false) {
+  createWidgetWindow();
+  if (!widgetWindow || widgetWindow.isDestroyed()) return;
+  resizeWidgetMode(expand);
   widgetWindow.show();
   widgetWindow.focus();
-  widgetWindow.webContents.send('lyricflow:display-mode', expanded ? 'expanded' : 'widget');
   if (latestPlayerState) widgetWindow.webContents.send('lyricflow:state', latestPlayerState);
 }
 
@@ -188,6 +192,8 @@ ipcMain.on('lyricflow:state', (_event, state) => {
 ipcMain.on('lyricflow:command', (_event, command) => {
   if (command?.type === 'expand') showWidget(true);
   else if (command?.type === 'compact') showWidget(false);
+  else if (command?.type === 'hover-expand') resizeWidgetMode(true);
+  else if (command?.type === 'hover-compact') resizeWidgetMode(false);
   else if (command?.type === 'hide-widget') widgetWindow?.hide();
   else sendCommand(command);
 });
