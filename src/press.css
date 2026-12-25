@@ -47,3 +47,5 @@
 .workspace.workspace-press-mode>.mood-right-column>.press-feature .press-workspace{width:100%!important}
 .workspace.workspace-press-mode>.mood-right-column>.press-feature .press-collage{min-height:clamp(520px,58vw,760px)!important}
 @media(max-width:850px){.workspace.workspace-press-mode{gap:16px!important}.workspace.workspace-press-mode>.mood-right-column>.press-feature{padding:14px!important}.workspace.workspace-press-mode>.mood-right-column>.press-feature .press-collage{min-height:0!important}}
+
+.workspace.workspace-press-mode>.music-library-panel{order:3!important;width:100%!important;max-width:1180px!important;margin:0 auto!important}
