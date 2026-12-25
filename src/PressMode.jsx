@@ -70,8 +70,8 @@ function understandLyric(text = '') {
   return 'memory';
 }
 
-export default function PressMode({ lyric = '', trackTitle = '', mood = 'romantic' }) {
-  const [enabled, setEnabled] = useState(false);
+export default function PressMode({ lyric = '', trackTitle = '', mood = 'romantic', standalone = false }) {
+  const [enabled, setEnabled] = useState(standalone);
   const [tab, setTab] = useState('archive');
   const [density, setDensity] = useState('balanced');
   const [refresh, setRefresh] = useState(0);
@@ -89,9 +89,9 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
           <span className="press-brand-icon"><Newspaper size={19} /></span>
           <div><span className="press-overline">A NEW LYRIC-FLOW EXPERIENCE</span><h2>PRESS<span>.</span> <small>LYRIC ARCHIVE</small></h2></div>
         </div>
-        <button className={`press-enable-button ${enabled ? 'is-on' : ''}`} onClick={() => setEnabled((value) => !value)} type="button">
+        {!standalone && <button className={`press-enable-button ${enabled ? 'is-on' : ''}`} onClick={() => setEnabled((value) => !value)} type="button">
           {enabled ? 'Disable PRESS' : 'Enable PRESS'}
-        </button>
+        </button>}
       </div>
 
       <div className="press-intro-row">
