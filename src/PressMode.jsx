@@ -90,6 +90,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
   const [tab, setTab] = useState('archive');
   const [density, setDensity] = useState('balanced');
   const [archiveStyle, setArchiveStyle] = useState('newspaper');
+  const [popupStyle, setPopupStyle] = useState('headline');
   const [refresh, setRefresh] = useState(0);
   const [videoUrl, setVideoUrl] = useState('');
   const [liveArticles, setLiveArticles] = useState([]);
@@ -182,6 +183,17 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
                   <option value="compact">Compact</option><option value="balanced">Balanced</option><option value="editorial">Editorial</option>
                 </select>
               </label>
+              <label className="press-density">POP-UP
+                <select value={popupStyle} onChange={(event) => setPopupStyle(event.target.value)}>
+                  <option value="headline">Press Headline</option>
+                  <option value="typewriter">Typewriter Note</option>
+                  <option value="polaroid">Polaroid Note</option>
+                  <option value="cinematic">Cinematic Caption</option>
+                  <option value="floating">Floating Editorial</option>
+                  <option value="diary">Diary Fragment</option>
+                  <option value="random">Random Style</option>
+                </select>
+              </label>
               <input ref={videoInputRef} className="press-video-input" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" onChange={handleVideoFile} />
             </div>
           </div>
@@ -242,6 +254,12 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
               <div className="press-paper-footer"><span>KEYWORDS · {story.keywords.join(' / ')}</span><span>END OF CLIPPING</span></div>
             </div>
           )}
+
+          <div className={`press-lyric-popup press-popup-${popupStyle === 'random' ? ['headline','typewriter','polaroid','cinematic','floating','diary'][refresh % 6] : popupStyle}`} key={`${lyricHeadline}-${refresh}-${popupStyle}`} aria-live="polite">
+            <span className="press-popup-label">{popupStyle === 'random' ? 'RANDOM ARCHIVE NOTE' : 'ACTIVE LYRIC · POP-UP'}</span>
+            <p>{hasLyric ? lyricHeadline : 'Your next lyric will appear here…'}</p>
+            <small>{story.emotion} · {story.label}</small>
+          </div>
 
           <div className="press-analysis">
             <div className="press-analysis-title"><Sparkles size={14}/><strong>LYRIC MEANING ENGINE</strong><span>LOCAL DEMO ANALYSIS</span></div>
