@@ -154,3 +154,29 @@
 .press-style-noir .press-editor-note{background:#302e29;border-left-color:#b38c5c}
 .press-style-noir .press-stamp-card{border-color:#bd9463;color:#bd9463}
 @media(max-width:650px){.press-toolbar{align-items:flex-start;flex-direction:column}.press-toolbar-actions{justify-content:flex-start;width:100%}.press-style-magazine .press-photo-card{grid-column:1;grid-row:auto;min-height:210px}.press-style-magazine .press-photo-card img{min-height:180px}.press-style-magazine .press-fragment-card,.press-style-magazine .press-editor-note{grid-column:1;grid-row:auto}.press-style-contact .press-photo-card,.press-style-contact .press-fragment-card,.press-style-contact .press-editor-note{grid-column:1;grid-row:auto}}
+
+
+/* PRESS ARCHIVE — lyric pop-up art directions */
+.press-lyric-popup{position:relative;isolation:isolate;max-width:620px;margin:18px auto 4px;padding:18px 22px;animation:pressPopupReveal .48s cubic-bezier(.2,.8,.2,1) both}
+.press-popup-label{display:block;margin-bottom:9px;font:800 8px 'DM Sans',sans-serif;letter-spacing:1.7px}
+.press-lyric-popup p{margin:0;font:700 clamp(17px,2.4vw,27px)/1.2 'Space Grotesk',sans-serif}
+.press-lyric-popup small{display:block;margin-top:10px;font:8px 'DM Sans',sans-serif;letter-spacing:1px}
+.press-popup-headline{background:#f6f0e5;color:#29251f;border-left:5px solid #a6382d;box-shadow:5px 6px 0 #a6382d22}
+.press-popup-headline .press-popup-label{color:#a6382d}
+.press-popup-typewriter{background:#e7dfcf;color:#29251f;border:1px dashed #8e806d;font-family:'Courier New',monospace}
+.press-popup-typewriter p{font-family:'Courier New',monospace;font-weight:700}
+.press-popup-typewriter .press-popup-label,.press-popup-typewriter small{color:#756b5b}
+.press-popup-polaroid{max-width:430px;padding:18px 18px 24px;background:#fffdf6;color:#28251f;box-shadow:2px 7px 18px #0003;transform:rotate(-1.2deg)}
+.press-popup-polaroid p{font:italic 600 20px/1.25 Georgia,serif}
+.press-popup-polaroid .press-popup-label,.press-popup-polaroid small{color:#83796d}
+.press-popup-cinematic{max-width:760px;text-align:center;background:linear-gradient(90deg,transparent,#151515e8 14%,#151515e8 86%,transparent);color:#fff;text-shadow:0 2px 8px #000;padding:22px 30px}
+.press-popup-cinematic .press-popup-label,.press-popup-cinematic small{color:#d9c3a6}
+.press-popup-floating{max-width:520px;margin:12px 8% 12px auto;padding:14px 18px;background:#d8cbb5;color:#29251f;box-shadow:8px 8px 0 #a6382d33;transform:rotate(1deg)}
+.press-popup-floating p{font:italic 600 21px/1.2 Georgia,serif}
+.press-popup-floating .press-popup-label,.press-popup-floating small{color:#8d3b31}
+.press-popup-diary{max-width:560px;padding:20px 26px;background:repeating-linear-gradient(#f5eddb 0,#f5eddb 27px,#d9cbb5 28px);color:#554c40;border-radius:3px 16px 5px 3px;box-shadow:inset 5px 0 #b88f78,2px 5px 14px #0002}
+.press-popup-diary p{font:italic 600 21px/1.35 Georgia,serif}
+.press-popup-diary .press-popup-label,.press-popup-diary small{color:#98715e}
+@keyframes pressPopupReveal{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.press-lyric-popup{animation:none}}
+@media(max-width:650px){.press-lyric-popup{margin:12px 0;padding:15px}.press-popup-floating{margin:12px 0}}
