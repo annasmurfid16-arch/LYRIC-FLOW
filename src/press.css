@@ -84,3 +84,18 @@
 .press-live-image figcaption{padding:7px 2px 2px;color:#70685d;font:8px/1.35 'DM Sans',sans-serif}
 @media(max-width:800px){.press-live-collage{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.press-live-collage{grid-template-columns:1fr}.press-live-status>small{width:100%;margin-left:0}}
+
+/* Contextual LIVE news cards use article-provided images, never unrelated stock search results. */
+.press-lyric-highlight{background:#e7bd62;color:#211d18;padding:0 .08em;border-radius:2px;font-weight:800;box-shadow:0 0 0 1px rgba(145,94,26,.18)}
+.press-live-collage{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.press-live-story{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:13px;min-height:176px;padding:10px;background:#f7f2e8;border:1px solid #d2c8b8;box-shadow:2px 3px 0 rgba(65,54,39,.08);overflow:hidden}
+.press-live-story-image{display:block;min-height:150px;background:#d8d0c2;overflow:hidden}
+.press-live-story-image img{display:block;width:100%;height:100%;min-height:150px;object-fit:cover;filter:grayscale(1) contrast(.95)}
+.press-live-story-no-image{display:flex;align-items:center;justify-content:center;min-height:150px;padding:12px;background:#e2dacb;color:#7a7164;text-align:center;font:700 8px/1.5 'DM Sans',sans-serif;letter-spacing:1px}
+.press-live-story-copy{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.press-live-story-copy>span{font:700 8px/1.4 'DM Sans',sans-serif;letter-spacing:1px;color:#a43b30}
+.press-live-story-title{display:block;color:#29251f;text-decoration:none;font:700 clamp(15px,1.5vw,21px)/1.16 Georgia,serif}
+.press-live-story-title:hover{text-decoration:underline}
+.press-live-story-copy>small{margin-top:auto;color:#777064;font:9px/1.4 'DM Sans',sans-serif}
+@media(max-width:760px){.press-live-collage{grid-template-columns:1fr}.press-live-story{grid-template-columns:34% minmax(0,1fr)}}
+@media(max-width:430px){.press-live-story{grid-template-columns:1fr}.press-live-story-image img,.press-live-story-no-image{height:150px}}
