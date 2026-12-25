@@ -78,6 +78,8 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
   const category = useMemo(() => understandLyric(lyric), [lyric]);
   const story = PRESS_LIBRARY[category];
   const hasLyric = Boolean(lyric && lyric.trim());
+  const lyricHeadline = lyric.trim().replace(/\\s+/g, ' ');
+  const collageKey = `${category}-${lyricHeadline}-${refresh}`;
   const moodLabel = mood === 'hiphop' ? 'HIP-HOP' : mood.toUpperCase();
 
   return (
@@ -118,11 +120,11 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
               <span className="press-connection-state">NOT CONNECTED</span>
             </div>
           ) : (
-            <div className={`press-collage press-density-${density}`} key={category + refresh}>
+            <div className={`press-collage press-density-${density}`} key={collageKey}>
               <div className="press-paper-masthead"><span>THE LYRIC ARCHIVE</span><span>VOL. 001 · EDITORIAL NOTES</span></div>
               <article className="press-headline-card">
-                <span className="press-kicker">{story.label}</span>
-                <h3>{story.headline}</h3>
+                <span className="press-kicker">{hasLyric ? `ACTIVE LYRIC · ${story.label}` : story.label}</span>
+                <h3>{hasLyric ? lyricHeadline : story.headline}</h3>
                 <p>{story.deck}</p>
                 <span className="press-rule"></span>
                 <small>THEME DETECTED · {story.emotion}</small>
