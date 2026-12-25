@@ -1208,6 +1208,35 @@ export default function App() {
           <div className="player-footnote"><Headphones size={14} /> Audio is processed locally in your browser.</div>
 
           <audio ref={audioRef} src={fileUrl || undefined} />
+          {visualMode === "mood" && (
+                              <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
+                      <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
+                    </button>
+                    {lyricsSettingsOpen && (
+                      <div className="lyrics-settings-panel">
+                        <div className="lyrics-settings-heading"><strong>LYRICS SETTINGS</strong><small>{lyricsSource}</small></div>
+                        <div className="lyrics-settings-fields">
+                          <label>Judul lagu<input type="text" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Masukkan judul lagu" /></label>
+                          <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
+                        </div>
+                        <div className="lyrics-settings-actions">
+                          <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { skipLyricsLookupRef.current = false; setLyricsRefresh((value) => value + 1); } }}>Cari lirik</button>
+                          <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
+                          <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
+                        </div>
+                        <div className="lyric-sync-adjust">
+                          <div><strong>SYNC ADJUSTMENT</strong><small>Geser timing lirik tanpa AI</small></div>
+                          <div className="lyric-sync-controls">
+                            <button type="button" onClick={() => setLyricOffset((value) => Math.max(-10, Number((value - 0.25).toFixed(2))))} disabled={!lyrics.length}>−0.25s</button>
+                            <span>{lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(2)}s</span>
+                            <button type="button" onClick={() => setLyricOffset((value) => Math.min(10, Number((value + 0.25).toFixed(2))))} disabled={!lyrics.length}>+0.25s</button>
+                            <button type="button" onClick={() => setLyricOffset(0)} disabled={!lyricOffset}>Reset</button>
+                          </div>
+                        </div>
+                        <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
+                        <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
+                      </div>
+          )}
         </div>
         <div className="mood-right-column">
           <div className="visual-mode-switch" role="tablist" aria-label="Visual lyric mode">
@@ -1348,6 +1377,7 @@ export default function App() {
           )}
           </div>
           )}
+          {visualMode === "press" && (
                     <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
             <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
           </button>
@@ -1375,6 +1405,7 @@ export default function App() {
               <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
               <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
             </div>
+          )}
           )}
         </div>
 
