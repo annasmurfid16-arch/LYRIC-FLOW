@@ -1,4 +1,5 @@
 import React from 'react';
+import PressMode from './PressMode.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, AppWindow, Mic2, Pause, Play, SkipBack, SkipForward, Repeat, Repeat1, ListMusic, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
 
@@ -154,6 +155,7 @@ export default function App() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
   const [mood, setMood] = useState('romantic');
+  const [visualMode, setVisualMode] = useState('mood');
   const [manualMood, setManualMood] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0.12);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -1185,7 +1187,7 @@ export default function App() {
 
       </section>
 
-      <section className="workspace">
+      <section className={`workspace ${visualMode === "press" ? "workspace-press-mode" : ""}`}>
         <div className="player-card">
           <div className="section-heading"><span><Disc3 size={16} /> THE LISTENING ROOM</span><span className="subtle-label">YOUR LOCAL MUSIC</span></div>
           <div className="track-info">
@@ -1204,37 +1206,49 @@ export default function App() {
           </div>
           <div className="queue-hint"><ListMusic size={13}/><span>QUEUE · {librarySongs.length} SONG{librarySongs.length === 1 ? '' : 'S'} IN MY LIBRARY</span><span className="queue-loop-label">{loopMode === 'off' ? 'LOOP OFF' : loopMode === 'all' ? 'LOOP QUEUE' : 'REPEAT ONE'}</span></div>
           <div className="player-footnote"><Headphones size={14} /> Audio is processed locally in your browser.</div>
-          <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
-            <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
-          </button>
-          {lyricsSettingsOpen && (
-            <div className="lyrics-settings-panel">
-              <div className="lyrics-settings-heading"><strong>LYRICS SETTINGS</strong><small>{lyricsSource}</small></div>
-              <div className="lyrics-settings-fields">
-                <label>Judul lagu<input type="text" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Masukkan judul lagu" /></label>
-                <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
-              </div>
-              <div className="lyrics-settings-actions">
-                <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { skipLyricsLookupRef.current = false; setLyricsRefresh((value) => value + 1); } }}>Cari lirik</button>
-                <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
-                <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
-              </div>
-              <div className="lyric-sync-adjust">
-                <div><strong>SYNC ADJUSTMENT</strong><small>Geser timing lirik tanpa AI</small></div>
-                <div className="lyric-sync-controls">
-                  <button type="button" onClick={() => setLyricOffset((value) => Math.max(-10, Number((value - 0.25).toFixed(2))))} disabled={!lyrics.length}>−0.25s</button>
-                  <span>{lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(2)}s</span>
-                  <button type="button" onClick={() => setLyricOffset((value) => Math.min(10, Number((value + 0.25).toFixed(2))))} disabled={!lyrics.length}>+0.25s</button>
-                  <button type="button" onClick={() => setLyricOffset(0)} disabled={!lyricOffset}>Reset</button>
-                </div>
-              </div>
-              <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
-              <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
-            </div>
-          )}
+
           <audio ref={audioRef} src={fileUrl || undefined} />
+          {visualMode === "mood" && (
+            <>
+                              <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
+                      <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
+                    </button>
+                    {lyricsSettingsOpen && (
+                      <div className="lyrics-settings-panel">
+                        <div className="lyrics-settings-heading"><strong>LYRICS SETTINGS</strong><small>{lyricsSource}</small></div>
+                        <div className="lyrics-settings-fields">
+                          <label>Judul lagu<input type="text" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Masukkan judul lagu" /></label>
+                          <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
+                        </div>
+                        <div className="lyrics-settings-actions">
+                          <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { skipLyricsLookupRef.current = false; setLyricsRefresh((value) => value + 1); } }}>Cari lirik</button>
+                          <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
+                          <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
+                        </div>
+                        <div className="lyric-sync-adjust">
+                          <div><strong>SYNC ADJUSTMENT</strong><small>Geser timing lirik tanpa AI</small></div>
+                          <div className="lyric-sync-controls">
+                            <button type="button" onClick={() => setLyricOffset((value) => Math.max(-10, Number((value - 0.25).toFixed(2))))} disabled={!lyrics.length}>−0.25s</button>
+                            <span>{lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(2)}s</span>
+                            <button type="button" onClick={() => setLyricOffset((value) => Math.min(10, Number((value + 0.25).toFixed(2))))} disabled={!lyrics.length}>+0.25s</button>
+                            <button type="button" onClick={() => setLyricOffset(0)} disabled={!lyricOffset}>Reset</button>
+                          </div>
+                        </div>
+                        <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
+                        <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
+                      </div>
+          )}
+            </>
+          )}
         </div>
         <div className="mood-right-column">
+          <div className="visual-mode-switch" role="tablist" aria-label="Visual lyric mode">
+            <button type="button" role="tab" aria-selected={visualMode === 'mood'} className={visualMode === 'mood' ? 'is-active' : ''} onClick={() => setVisualMode('mood')}>CINEMATIC MOODS</button>
+            <button type="button" role="tab" aria-selected={visualMode === 'press'} className={visualMode === 'press' ? 'is-active' : ''} onClick={() => setVisualMode('press')}>PRESS · LYRIC ARCHIVE</button>
+          </div>
+          {visualMode === 'press' ? (
+            <PressMode standalone lyric={activeIndex >= 0 ? lyrics[activeIndex]?.text || '' : ''} contextLines={activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 2), Math.min(lyrics.length, activeIndex + 3)).map((line) => line.text) : []} trackTitle={trackTitle || (file?.name || '').replace(/\\.[^/.]+$/, '')} trackArtist={trackArtist} mood={mood} />
+          ) : (
           <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
 
             {cinematicScene && mood !== 'sad' && mood !== 'romantic' ? <div className="cinematic-frame-stage"><video ref={cinematicVideoRef} className="cinematic-frame-video" src={cinematicScene.clip.url} muted playsInline preload="auto" aria-label={`${currentMood.label} cinematic scene`} /></div> : (
@@ -1365,7 +1379,39 @@ export default function App() {
             )
           )}
           </div>
-
+          )}
+          {visualMode === "press" && (
+            <>
+                    <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
+            <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
+          </button>
+          {lyricsSettingsOpen && (
+            <div className="lyrics-settings-panel">
+              <div className="lyrics-settings-heading"><strong>LYRICS SETTINGS</strong><small>{lyricsSource}</small></div>
+              <div className="lyrics-settings-fields">
+                <label>Judul lagu<input type="text" value={trackTitle} onChange={(event) => setTrackTitle(event.target.value)} placeholder="Masukkan judul lagu" /></label>
+                <label>Artis<input type="text" value={trackArtist} onChange={(event) => setTrackArtist(event.target.value)} placeholder="Masukkan nama artis" /></label>
+              </div>
+              <div className="lyrics-settings-actions">
+                <button type="button" onClick={() => { if (!trackTitle.trim()) setLyricsStatus('Isi judul lagu terlebih dahulu.'); else { skipLyricsLookupRef.current = false; setLyricsRefresh((value) => value + 1); } }}>Cari lirik</button>
+                <button type="button" onClick={() => lrcRef.current?.click()}>Import .LRC</button>
+                <button type="button" onClick={saveCurrentSongToLibrary} disabled={!file}>{savedSongId ? 'Update Library' : 'Simpan ke Library'}</button>
+              </div>
+              <div className="lyric-sync-adjust">
+                <div><strong>SYNC ADJUSTMENT</strong><small>Geser timing lirik tanpa AI</small></div>
+                <div className="lyric-sync-controls">
+                  <button type="button" onClick={() => setLyricOffset((value) => Math.max(-10, Number((value - 0.25).toFixed(2))))} disabled={!lyrics.length}>−0.25s</button>
+                  <span>{lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(2)}s</span>
+                  <button type="button" onClick={() => setLyricOffset((value) => Math.min(10, Number((value + 0.25).toFixed(2))))} disabled={!lyrics.length}>+0.25s</button>
+                  <button type="button" onClick={() => setLyricOffset(0)} disabled={!lyricOffset}>Reset</button>
+                </div>
+              </div>
+              <p className="lyrics-settings-status">{lyricsLoading ? 'Sedang mencari lirik…' : lyricsStatus}</p>
+              <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
+            </div>
+          )}
+            </>
+          )}
         </div>
 
 
