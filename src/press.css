@@ -27,3 +27,11 @@
 .press-feature-footnote{display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:7px}
 @keyframes pressReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.press-feature{margin:32px auto 22px;padding:16px}.press-intro-row{display:block}.press-mode-tag{margin-top:10px}.press-workspace{padding:10px}.press-collage{grid-template-columns:1fr;gap:9px;padding:12px}.press-paper-masthead,.press-paper-footer{grid-column:1}.press-headline-card,.press-photo-card,.press-fragment-card,.press-editor-note{grid-column:1;grid-row:auto}.press-photo-card{min-height:190px}.press-stamp-card{right:8%;bottom:28%}.press-analysis-meta{gap:13px}.press-live-notice{flex-wrap:wrap}.press-connection-state{margin-left:48px}.press-feature-heading{align-items:flex-start}.press-brand-lockup h2{font-size:20px}.press-brand-lockup h2 small{display:block;margin-top:3px}.press-feature-footnote{font-size:6px}}
+
+/* Primary visual mode selector: existing moods and PRESS remain separate modes. */
+.visual-mode-switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:6px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.025)}
+.visual-mode-switch button{flex:1;min-width:150px;padding:11px 14px;border:1px solid transparent;border-radius:8px;background:transparent;color:#9e96a7;font:700 9px 'DM Sans',sans-serif;letter-spacing:1.2px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.visual-mode-switch button.is-active{border-color:rgba(225,166,127,.32);background:rgba(225,166,127,.11);color:#f0c9a9}
+.mood-right-column>.press-feature{max-width:none;margin:0 0 14px;padding:20px}
+.mood-right-column>.lyrics-settings-toggle{width:100%;margin-top:12px}
+.mood-right-column>.lyrics-settings-panel{margin-top:0}
