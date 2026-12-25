@@ -1237,6 +1237,7 @@ export default function App() {
                         <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
                       </div>
           )}
+          )}
         </div>
         <div className="mood-right-column">
           <div className="visual-mode-switch" role="tablist" aria-label="Visual lyric mode">
