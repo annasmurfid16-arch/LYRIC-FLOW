@@ -60,10 +60,19 @@ const PRESS_LIBRARY = {
   },
 };
 
-const STOP_WORDS = new Set(['the','and','you','your','youre','you\'re','are','was','were','for','with','from','that','this','but','not','all','any','its','it\'s','im','i\'m','ive','i\'ve','we','our','they','them','his','her','she','him','have','has','had','will','would','could','should','can','cant','don\'t','dont','did','does','into','over','under','when','where','what','who','why','how','then','than','just','like','about','there','here','too','very','again','away','out','off','on','in','to','of','a','an','is','be','my','me','i']);
-function makeSearchQuery(text = '') {
+const STOP_WORDS = new Set(['the','and','you','your','are','was','were','for','with','from','that','this','but','not','all','any','its','im','ive','we','our','they','them','his','her','she','him','have','has','had','will','would','could','should','can','did','does','into','over','under','when','where','what','who','why','how','then','than','just','like','about','there','here','too','very','again','away','out','off','on','in','to','of','a','an','is','be','my','me','i']);
+function makeSearchQuery(context = '', trackTitle = '', trackArtist = '') {
+  const text = [context, trackTitle, trackArtist].filter(Boolean).join(' ');
   const words = (text.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !STOP_WORDS.has(word));
-  return [...new Set(words)].slice(0, 5).join(' ');
+  const counts = new Map();
+  words.forEach((word) => counts.set(word, (counts.get(word) || 0) + 1));
+  return [...new Set([...counts.entries()].sort((a, b) => b[1] - a[1]).map(([word]) => word))].slice(0, 7).join(' ');
+}
+function highlightLyricWords(text = '', lyric = '') {
+  const terms = [...new Set((lyric.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !STOP_WORDS.has(word)))];
+  if (!terms.length || !text) return text;
+  const pattern = new RegExp('(' + terms.join('|') + ')', 'ig');
+  return String(text).split(pattern).map((part, index) => terms.includes(part.toLowerCase()) ? <mark className="press-lyric-highlight" key={index}>{part}</mark> : part);
 }
 
 function understandLyric(text = '') {
@@ -76,7 +85,7 @@ function understandLyric(text = '') {
   return 'memory';
 }
 
-export default function PressMode({ lyric = '', trackTitle = '', mood = 'romantic', standalone = false }) {
+export default function PressMode({ lyric = '', contextLines = [], trackTitle = '', trackArtist = '', mood = 'romantic', standalone = false }) {
   const [enabled, setEnabled] = useState(standalone);
   const [tab, setTab] = useState('archive');
   const [density, setDensity] = useState('balanced');
@@ -102,35 +111,30 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
   const moodLabel = mood === 'hiphop' ? 'HIP-HOP' : mood.toUpperCase();
   useEffect(() => {
     if (tab !== 'live') return undefined;
-    const query = makeSearchQuery(lyric);
-    if (!query) {
-      setLiveArticles([]);
-      setLiveImages([]);
-      setLiveQuery('');
-      setLiveStatus('Waiting for an active lyric with searchable words…');
-      return undefined;
-    }
+    const context = (contextLines.length ? contextLines : [lyric]).join(' ');
+    const query = makeSearchQuery(context, trackTitle, trackArtist);
+    if (!query) { setLiveArticles([]); setLiveImages([]); setLiveQuery(''); setLiveStatus('Waiting for an active lyric and song context…'); return undefined; }
     const controller = new AbortController();
-    setLiveStatus('Searching the web for: ' + query);
+    setLiveStatus('Reading surrounding lyrics and searching related news…');
     const timer = window.setTimeout(async () => {
       setLiveQuery(query);
-      const encoded = encodeURIComponent(query);
-      const newsUrl = 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encoded + '&mode=ArtList&maxrecords=6&format=json&sort=DateDesc';
-      const imageUrl = 'https://api.openverse.org/v1/images/?q=' + encoded + '&page_size=6';
-      const [newsResult, imageResult] = await Promise.allSettled([
-        fetch(newsUrl, { signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('News search unavailable'); return response.json(); }),
-        fetch(imageUrl, { signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('Image search unavailable'); return response.json(); })
-      ]);
-      if (controller.signal.aborted) return;
-      const articles = newsResult.status === 'fulfilled' && Array.isArray(newsResult.value.articles) ? newsResult.value.articles : [];
-      const images = imageResult.status === 'fulfilled' && Array.isArray(imageResult.value.results) ? imageResult.value.results : [];
-      setLiveArticles(articles);
-      setLiveImages(images);
-      if (articles.length || images.length) setLiveStatus('Found ' + articles.length + ' news results and ' + images.length + ' images.');
-      else setLiveStatus('No matching live results found. Try another lyric line or use ARCHIVE.');
-    }, 1400);
+      const url = 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(query) + '&mode=ArtList&maxrecords=12&format=json&sort=DateDesc';
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error('News search unavailable (' + response.status + ')');
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        const articles = Array.isArray(data.articles) ? data.articles.filter((item) => item.title && item.url) : [];
+        setLiveArticles(articles); setLiveImages([]);
+        setLiveStatus(articles.length ? 'Found ' + articles.length + ' related news stories. Matching lyric words are highlighted.' : 'No related news found for this context. Try another lyric section or use ARCHIVE.');
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setLiveArticles([]); setLiveImages([]);
+        setLiveStatus('Live news search could not be reached. ' + (error?.message || 'Check your connection.'));
+      }
+    }, 2200);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [tab, lyric, refresh]);
+  }, [tab, lyric, contextLines, trackTitle, trackArtist, refresh]);
 
 
 
