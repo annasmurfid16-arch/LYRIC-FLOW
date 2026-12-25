@@ -66,7 +66,7 @@ function makeSearchQuery(context = '', trackTitle = '', trackArtist = '') {
   const words = (text.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !STOP_WORDS.has(word));
   const counts = new Map();
   words.forEach((word) => counts.set(word, (counts.get(word) || 0) + 1));
-  return [...new Set([...counts.entries()].sort((a, b) => b[1] - a[1]).map(([word]) => word))].slice(0, 7).join(' ');
+  return [...new Set([...counts.entries()].sort((a, b) => b[1] - a[1]).map(([word]) => word))].slice(0, 7).join(' OR ');
 }
 function highlightLyricWords(text = '', lyric = '') {
   const terms = [...new Set((lyric.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !STOP_WORDS.has(word)))];
@@ -134,7 +134,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
       }
     }, 2200);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [tab, lyric, contextLines, trackTitle, trackArtist, refresh]);
+  }, [tab, lyric, contextLines.join(' '), trackTitle, trackArtist, refresh]);
 
 
 
@@ -188,14 +188,14 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
                         {imageUrl ? <a className="press-live-story-image" href={article.url} target="_blank" rel="noreferrer"><img src={imageUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }}/></a> : <div className="press-live-story-no-image">EDITORIAL IMAGE NOT PROVIDED BY SOURCE</div>}
                         <div className="press-live-story-copy">
                           <span>LIVE NEWS · {article.domain || 'WEB SOURCE'} · {date}</span>
-                          <a className="press-live-story-title" href={article.url} target="_blank" rel="noreferrer">{highlightLyricWords(title, contextLines.join(' ') || lyric)} <ExternalLink size={11}/></a>
+                          <a className="press-live-story-title" href={article.url} target="_blank" rel="noreferrer">{highlightLyricWords(title, lyric)} <ExternalLink size={11}/></a>
                           <small>Matching lyric words are highlighted. Related coverage is not presented as a lyric quotation.</small>
                         </div>
                       </article>
                     );
                   })}
                 </div>
-              )
+              ) : (
                 <div className="press-live-notice">
                   <div className="press-live-icon"><Search size={18}/></div>
                   <div><strong>{liveStatus}</strong><p>PRESS searches news using the current lyric, nearby lines, song title and artist. No AI is used. If no related story is found, it will not fill the page with unrelated stock illustrations.</p></div>
