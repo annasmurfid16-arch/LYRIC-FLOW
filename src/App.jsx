@@ -1187,7 +1187,7 @@ export default function App() {
 
       </section>
 
-      <section className="workspace">
+      <section className={`workspace ${visualMode === "press" ? "workspace-press-mode" : ""}`}>
         <div className="player-card">
           <div className="section-heading"><span><Disc3 size={16} /> THE LISTENING ROOM</span><span className="subtle-label">YOUR LOCAL MUSIC</span></div>
           <div className="track-info">
