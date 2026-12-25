@@ -89,6 +89,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
   const [enabled, setEnabled] = useState(standalone);
   const [tab, setTab] = useState('archive');
   const [density, setDensity] = useState('balanced');
+  const [archiveStyle, setArchiveStyle] = useState('newspaper');
   const [refresh, setRefresh] = useState(0);
   const [videoUrl, setVideoUrl] = useState('');
   const [liveArticles, setLiveArticles] = useState([]);
@@ -159,13 +160,24 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
         <div className="press-workspace">
           <div className="press-toolbar">
             <div className="press-tabs" role="tablist" aria-label="PRESS content source">
-              <button type="button" className={tab === 'live' ? 'active' : ''} onClick={() => setTab('live')}><Radio size={13}/> LIVE</button>
-              <button type="button" className={tab === 'archive' ? 'active' : ''} onClick={() => setTab('archive')}><Archive size={13}/> ARCHIVE</button>
+              <button type="button" className="active" aria-selected="true"><Archive size={13}/> ARCHIVE</button>
+              <span className="press-live-paused">LIVE · COMING LATER</span>
             </div>
             <div className="press-toolbar-actions">
               <button type="button" className="press-video-pick" onClick={() => videoInputRef.current?.click()}><ImageIcon size={12}/>{videoUrl ? "Change video" : "Use video"}</button>
               {videoUrl && <button type="button" className="press-video-clear" onClick={() => setVideoUrl("")}>Use photo</button>}
-              <label className="press-density">LAYOUT
+              <label className="press-density">STYLE
+                <select value={archiveStyle} onChange={(event) => setArchiveStyle(event.target.value)}>
+                  <option value="newspaper">Classic Newspaper</option>
+                  <option value="scrapbook">Memory Scrapbook</option>
+                  <option value="magazine">Editorial Magazine</option>
+                  <option value="polaroid">Polaroid Journal</option>
+                  <option value="contact">Film Contact Sheet</option>
+                  <option value="minimal">Minimal Gallery</option>
+                  <option value="noir">Noir Press</option>
+                </select>
+              </label>
+              <label className="press-density">DENSITY
                 <select value={density} onChange={(event) => setDensity(event.target.value)}>
                   <option value="compact">Compact</option><option value="balanced">Balanced</option><option value="editorial">Editorial</option>
                 </select>
@@ -174,7 +186,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
             </div>
           </div>
 
-          {tab === 'live' ? (
+          {false ? (
             <div className="press-live-results">
               <div className="press-live-status"><span><Radio size={13}/> LIVE NEWS CONTEXT</span><strong>{liveStatus}</strong>{liveQuery && <small>SEARCH · {liveQuery}</small>}</div>
               {liveArticles.length > 0 ? (
@@ -203,7 +215,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
               )}
             </div>
           ) : (
-            <div className={`press-collage press-density-${density}`} key={collageKey}>
+            <div className={`press-collage press-density-${density} press-style-${archiveStyle}`} key={`${collageKey}-${archiveStyle}`}>
               <div className="press-paper-masthead"><span>THE LYRIC ARCHIVE</span><span>VOL. 001 · EDITORIAL NOTES</span></div>
               <article className="press-headline-card">
                 <span className="press-kicker">{hasLyric ? `ACTIVE LYRIC · ${story.label}` : story.label}</span>
