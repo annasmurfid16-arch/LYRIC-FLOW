@@ -1247,7 +1247,7 @@ export default function App() {
             <button type="button" role="tab" aria-selected={visualMode === 'press'} className={visualMode === 'press' ? 'is-active' : ''} onClick={() => setVisualMode('press')}>PRESS · LYRIC ARCHIVE</button>
           </div>
           {visualMode === 'press' ? (
-            <PressMode standalone lyric={activeIndex >= 0 ? lyrics[activeIndex]?.text || '' : ''} trackTitle={trackTitle || (file?.name || '').replace(/\\.[^/.]+$/, '')} mood={mood} />
+            <PressMode standalone lyric={activeIndex >= 0 ? lyrics[activeIndex]?.text || '' : ''} contextLines={activeIndex >= 0 ? lyrics.slice(Math.max(0, activeIndex - 2), Math.min(lyrics.length, activeIndex + 3)).map((line) => line.text) : []} trackTitle={trackTitle || (file?.name || '').replace(/\\.[^/.]+$/, '')} trackArtist={trackArtist} mood={mood} />
           ) : (
           <div className={`romantic-panel mood-lyrics-panel mood-lyrics-${mood}`}>
 
