@@ -176,27 +176,29 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
 
           {tab === 'live' ? (
             <div className="press-live-results">
-              <div className="press-live-status"><span><Radio size={13}/> LIVE WEB SEARCH</span><strong>{liveStatus}</strong>{liveQuery && <small>QUERY · {liveQuery}</small>}</div>
-              {(liveArticles.length > 0 || liveImages.length > 0) ? (
+              <div className="press-live-status"><span><Radio size={13}/> LIVE NEWS CONTEXT</span><strong>{liveStatus}</strong>{liveQuery && <small>SEARCH · {liveQuery}</small>}</div>
+              {liveArticles.length > 0 ? (
                 <div className="press-live-collage">
-                  {liveArticles.slice(0, 4).map((article, index) => (
-                    <article className="press-live-article" key={article.url || index}>
-                      <span>LIVE NEWS · {article.domain || 'WEB SOURCE'}</span>
-                      <a href={article.url} target="_blank" rel="noreferrer">{article.title || 'Open article'} <ExternalLink size={11}/></a>
-                      <small>{article.seendate ? new Date(article.seendate.slice(0,4)+'-'+article.seendate.slice(4,6)+'-'+article.seendate.slice(6,8)).toLocaleDateString() : 'Publication date unavailable'}</small>
-                    </article>
-                  ))}
-                  {liveImages.slice(0, 6).map((image, index) => (
-                    <figure className="press-live-image" key={image.id || image.url || index}>
-                      <a href={image.foreign_landing_url || image.url} target="_blank" rel="noreferrer"><img src={image.thumbnail || image.url} alt={image.title || 'Search result image'} loading="lazy"/></a>
-                      <figcaption>{image.title || 'Untitled image'} · {image.creator || 'Creator not listed'} · {image.license || 'License not listed'}</figcaption>
-                    </figure>
-                  ))}
+                  {liveArticles.slice(0, 8).map((article, index) => {
+                    const title = article.title || 'Open article';
+                    const imageUrl = article.socialimage || article.image || '';
+                    const date = article.seendate ? new Date(article.seendate.slice(0,4)+'-'+article.seendate.slice(4,6)+'-'+article.seendate.slice(6,8)).toLocaleDateString() : 'Date unavailable';
+                    return (
+                      <article className="press-live-story" key={article.url || index}>
+                        {imageUrl ? <a className="press-live-story-image" href={article.url} target="_blank" rel="noreferrer"><img src={imageUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }}/></a> : <div className="press-live-story-no-image">EDITORIAL IMAGE NOT PROVIDED BY SOURCE</div>}
+                        <div className="press-live-story-copy">
+                          <span>LIVE NEWS · {article.domain || 'WEB SOURCE'} · {date}</span>
+                          <a className="press-live-story-title" href={article.url} target="_blank" rel="noreferrer">{highlightLyricWords(title, contextLines.join(' ') || lyric)} <ExternalLink size={11}/></a>
+                          <small>Matching lyric words are highlighted. Related coverage is not presented as a lyric quotation.</small>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-              ) : (
+              )
                 <div className="press-live-notice">
                   <div className="press-live-icon"><Search size={18}/></div>
-                  <div><strong>{liveStatus}</strong><p>Search runs automatically from the active lyric using keyword matching. No AI interpretation is used. If the browser cannot reach a provider or no results match, switch to ARCHIVE.</p></div>
+                  <div><strong>{liveStatus}</strong><p>PRESS searches news using the current lyric, nearby lines, song title and artist. No AI is used. If no related story is found, it will not fill the page with unrelated stock illustrations.</p></div>
                 </div>
               )}
             </div>
