@@ -1209,6 +1209,7 @@ export default function App() {
 
           <audio ref={audioRef} src={fileUrl || undefined} />
           {visualMode === "mood" && (
+            <>
                               <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
                       <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
                     </button>
@@ -1237,6 +1238,7 @@ export default function App() {
                         <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
                       </div>
           )}
+            </>
           )}
         </div>
         <div className="mood-right-column">
@@ -1379,6 +1381,7 @@ export default function App() {
           </div>
           )}
           {visualMode === "press" && (
+            <>
                     <button className="lyrics-settings-toggle" type="button" onClick={() => setLyricsSettingsOpen((open) => !open)} aria-expanded={lyricsSettingsOpen}>
             <span>♫</span> {lyricsSettingsOpen ? 'Tutup pengaturan lirik' : 'Pengaturan lirik'} <span className="lyrics-settings-chevron">{lyricsSettingsOpen ? '−' : '+'}</span>
           </button>
@@ -1407,6 +1410,7 @@ export default function App() {
               <input ref={lrcRef} type="file" accept=".lrc,text/plain" hidden onChange={loadLyrics} />
             </div>
           )}
+            </>
           )}
         </div>
 
