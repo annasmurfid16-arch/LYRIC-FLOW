@@ -109,10 +109,10 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
   const lyricHeadline = lyric.trim().replace(/\\s+/g, ' ');
   const collageKey = `${category}-${lyricHeadline}-${refresh}`;
   const moodLabel = mood === 'hiphop' ? 'HIP-HOP' : mood.toUpperCase();
+  const liveContext = (contextLines.length ? contextLines : [lyric]).join(' ');
   useEffect(() => {
     if (tab !== 'live') return undefined;
-    const context = (contextLines.length ? contextLines : [lyric]).join(' ');
-    const query = makeSearchQuery(context, trackTitle, trackArtist);
+    const query = makeSearchQuery(liveContext, trackTitle, trackArtist);
     if (!query) { setLiveArticles([]); setLiveImages([]); setLiveQuery(''); setLiveStatus('Waiting for an active lyric and song context…'); return undefined; }
     const controller = new AbortController();
     setLiveStatus('Reading surrounding lyrics and searching related news…');
@@ -134,7 +134,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
       }
     }, 2200);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [tab, lyric, contextLines.join(' '), trackTitle, trackArtist, refresh]);
+  }, [tab, lyric, liveContext, trackTitle, trackArtist, refresh]);
 
 
 
