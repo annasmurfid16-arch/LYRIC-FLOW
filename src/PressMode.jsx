@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Newspaper, Sparkles, RefreshCw, Radio, Archive, ExternalLink, Image as ImageIcon, Search, ChevronDown } from 'lucide-react';
 import './press.css';
 
@@ -75,6 +75,15 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
   const [tab, setTab] = useState('archive');
   const [density, setDensity] = useState('balanced');
   const [refresh, setRefresh] = useState(0);
+  const [videoUrl, setVideoUrl] = useState('');
+  const videoInputRef = useRef(null);
+  useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
+  const handleVideoFile = (event) => {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    setVideoUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return URL.createObjectURL(selected); });
+    event.target.value = '';
+  };
   const category = useMemo(() => understandLyric(lyric), [lyric]);
   const story = PRESS_LIBRARY[category];
   const hasLyric = Boolean(lyric && lyric.trim());
@@ -106,11 +115,16 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
               <button type="button" className={tab === 'live' ? 'active' : ''} onClick={() => setTab('live')}><Radio size={13}/> LIVE</button>
               <button type="button" className={tab === 'archive' ? 'active' : ''} onClick={() => setTab('archive')}><Archive size={13}/> ARCHIVE</button>
             </div>
-            <label className="press-density">LAYOUT
-              <select value={density} onChange={(event) => setDensity(event.target.value)}>
-                <option value="compact">Compact</option><option value="balanced">Balanced</option><option value="editorial">Editorial</option>
-              </select>
-            </label>
+            <div className="press-toolbar-actions">
+              <button type="button" className="press-video-pick" onClick={() => videoInputRef.current?.click()}><ImageIcon size={12}/>{videoUrl ? "Change video" : "Use video"}</button>
+              {videoUrl && <button type="button" className="press-video-clear" onClick={() => setVideoUrl("")}>Use photo</button>}
+              <label className="press-density">LAYOUT
+                <select value={density} onChange={(event) => setDensity(event.target.value)}>
+                  <option value="compact">Compact</option><option value="balanced">Balanced</option><option value="editorial">Editorial</option>
+                </select>
+              </label>
+              <input ref={videoInputRef} className="press-video-input" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" onChange={handleVideoFile} />
+            </div>
           </div>
 
           {tab === 'live' ? (
@@ -129,10 +143,12 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
                 <span className="press-rule"></span>
                 <small>THEME DETECTED · {story.emotion}</small>
               </article>
-              <figure className="press-photo-card">
-                <img src={story.image} alt="Editorial mood photograph illustrating the lyric theme" />
-                <figcaption><ImageIcon size={11}/> EDITORIAL MOOD IMAGE · ILLUSTRATIVE</figcaption>
+              <figure className={"press-photo-card " + (videoUrl ? "has-video" : "")}>
+                {videoUrl ? <video key={videoUrl} src={videoUrl} autoPlay muted loop playsInline controls aria-label="Your selected editorial video" /> : <img src={story.image} alt="Editorial mood photograph illustrating the lyric theme" />}
+                <figcaption><ImageIcon size={11}/> {videoUrl ? "LOCAL VIDEO · LOOPING PREVIEW" : "EDITORIAL MOOD IMAGE · ILLUSTRATIVE"}</figcaption>
               </figure>
+              <aside className="press-floating-clipping press-floating-one"><span>FIELD NOTE / 01</span><strong>{story.keywords[0]?.toUpperCase()} IN MOTION</strong><p>{story.deck}</p></aside>
+              <aside className="press-floating-clipping press-floating-two"><span>LYRIC FRAGMENT</span><p>“{hasLyric ? lyricHeadline : story.fragment}”</p></aside>
               <article className="press-fragment-card">
                 <span>FOUND IN THE ARCHIVE / 0{(refresh % 4) + 1}</span>
                 <blockquote>“{story.fragment}”</blockquote>
