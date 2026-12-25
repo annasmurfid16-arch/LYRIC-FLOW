@@ -1,4 +1,5 @@
 import React from 'react';
+import PressMode from './PressMode.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioLines, Disc3, FileText, FolderOpen, Headphones, Maximize2, AppWindow, Mic2, Pause, Play, SkipBack, SkipForward, Repeat, Repeat1, ListMusic, Sparkles, Volume2, Waves, Film as FilmIcon } from 'lucide-react';
 
@@ -1445,6 +1446,8 @@ export default function App() {
           <p className="library-note">MP4 files are stored locally in your browser (IndexedDB), not uploaded to a server. Smart random scene playback uses long timestamp gaps (10 seconds or more). Clips are muted; mood-wide clips can play on any song, while assigned clips only play on their selected song.</p>
         </div>
       </section>
+
+      <PressMode lyric={activeIndex >= 0 ? lyrics[activeIndex]?.text || '' : ''} trackTitle={trackTitle || (file?.name || '').replace(/\\.[^/.]+$/, '')} mood={mood} />
 
       <section className="app-update-panel" aria-label="App updates">
         <div className="app-update-copy">
