@@ -60,6 +60,12 @@ const PRESS_LIBRARY = {
   },
 };
 
+const STOP_WORDS = new Set(['the','and','you','your','youre','you\'re','are','was','were','for','with','from','that','this','but','not','all','any','its','it\'s','im','i\'m','ive','i\'ve','we','our','they','them','his','her','she','him','have','has','had','will','would','could','should','can','cant','don\'t','dont','did','does','into','over','under','when','where','what','who','why','how','then','than','just','like','about','there','here','too','very','again','away','out','off','on','in','to','of','a','an','is','be','my','me','i']);
+function makeSearchQuery(text = '') {
+  const words = (text.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((word) => !STOP_WORDS.has(word));
+  return [...new Set(words)].slice(0, 5).join(' ');
+}
+
 function understandLyric(text = '') {
   const value = text.toLowerCase();
   if (/remember|memory|memories|yesterday|past|used to|once|again/.test(value)) return 'memory';
@@ -76,6 +82,10 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
   const [density, setDensity] = useState('balanced');
   const [refresh, setRefresh] = useState(0);
   const [videoUrl, setVideoUrl] = useState('');
+  const [liveArticles, setLiveArticles] = useState([]);
+  const [liveImages, setLiveImages] = useState([]);
+  const [liveStatus, setLiveStatus] = useState('Waiting for lyric…');
+  const [liveQuery, setLiveQuery] = useState('');
   const videoInputRef = useRef(null);
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
   const handleVideoFile = (event) => {
@@ -90,6 +100,39 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
   const lyricHeadline = lyric.trim().replace(/\\s+/g, ' ');
   const collageKey = `${category}-${lyricHeadline}-${refresh}`;
   const moodLabel = mood === 'hiphop' ? 'HIP-HOP' : mood.toUpperCase();
+  useEffect(() => {
+    if (tab !== 'live') return undefined;
+    const query = makeSearchQuery(lyric);
+    if (!query) {
+      setLiveArticles([]);
+      setLiveImages([]);
+      setLiveQuery('');
+      setLiveStatus('Waiting for an active lyric with searchable words…');
+      return undefined;
+    }
+    const controller = new AbortController();
+    setLiveStatus('Searching the web for: ' + query);
+    const timer = window.setTimeout(async () => {
+      setLiveQuery(query);
+      const encoded = encodeURIComponent(query);
+      const newsUrl = 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encoded + '&mode=ArtList&maxrecords=6&format=json&sort=DateDesc';
+      const imageUrl = 'https://api.openverse.org/v1/images/?q=' + encoded + '&page_size=6';
+      const [newsResult, imageResult] = await Promise.allSettled([
+        fetch(newsUrl, { signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('News search unavailable'); return response.json(); }),
+        fetch(imageUrl, { signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('Image search unavailable'); return response.json(); })
+      ]);
+      if (controller.signal.aborted) return;
+      const articles = newsResult.status === 'fulfilled' && Array.isArray(newsResult.value.articles) ? newsResult.value.articles : [];
+      const images = imageResult.status === 'fulfilled' && Array.isArray(imageResult.value.results) ? imageResult.value.results : [];
+      setLiveArticles(articles);
+      setLiveImages(images);
+      if (articles.length || images.length) setLiveStatus('Found ' + articles.length + ' news results and ' + images.length + ' images.');
+      else setLiveStatus('No matching live results found. Try another lyric line or use ARCHIVE.');
+    }, 1400);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [tab, lyric, refresh]);
+
+
 
   return (
     <section className={`press-feature ${enabled ? 'press-enabled' : ''} press-${story.color}`} aria-label="PRESS lyric archive">
@@ -128,10 +171,30 @@ export default function PressMode({ lyric = '', trackTitle = '', mood = 'romanti
           </div>
 
           {tab === 'live' ? (
-            <div className="press-live-notice">
-              <div className="press-live-icon"><Search size={18}/></div>
-              <div><strong>Live search connector is not connected yet.</strong><p>PRESS is reading the active lyric and preparing search keywords. Current headlines and photos will only appear after a news/image provider is connected. No sample content is presented as breaking news.</p></div>
-              <span className="press-connection-state">NOT CONNECTED</span>
+            <div className="press-live-results">
+              <div className="press-live-status"><span><Radio size={13}/> LIVE WEB SEARCH</span><strong>{liveStatus}</strong>{liveQuery && <small>QUERY · {liveQuery}</small>}</div>
+              {(liveArticles.length > 0 || liveImages.length > 0) ? (
+                <div className="press-live-collage">
+                  {liveArticles.slice(0, 4).map((article, index) => (
+                    <article className="press-live-article" key={article.url || index}>
+                      <span>LIVE NEWS · {article.domain || 'WEB SOURCE'}</span>
+                      <a href={article.url} target="_blank" rel="noreferrer">{article.title || 'Open article'} <ExternalLink size={11}/></a>
+                      <small>{article.seendate ? new Date(article.seendate.slice(0,4)+'-'+article.seendate.slice(4,6)+'-'+article.seendate.slice(6,8)).toLocaleDateString() : 'Publication date unavailable'}</small>
+                    </article>
+                  ))}
+                  {liveImages.slice(0, 6).map((image, index) => (
+                    <figure className="press-live-image" key={image.id || image.url || index}>
+                      <a href={image.foreign_landing_url || image.url} target="_blank" rel="noreferrer"><img src={image.thumbnail || image.url} alt={image.title || 'Search result image'} loading="lazy"/></a>
+                      <figcaption>{image.title || 'Untitled image'} · {image.creator || 'Creator not listed'} · {image.license || 'License not listed'}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ) : (
+                <div className="press-live-notice">
+                  <div className="press-live-icon"><Search size={18}/></div>
+                  <div><strong>{liveStatus}</strong><p>Search runs automatically from the active lyric using keyword matching. No AI interpretation is used. If the browser cannot reach a provider or no results match, switch to ARCHIVE.</p></div>
+                </div>
+              )}
             </div>
           ) : (
             <div className={`press-collage press-density-${density}`} key={collageKey}>
