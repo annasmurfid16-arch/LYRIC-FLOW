@@ -49,3 +49,20 @@
 @media(max-width:850px){.workspace.workspace-press-mode{gap:16px!important}.workspace.workspace-press-mode>.mood-right-column>.press-feature{padding:14px!important}.workspace.workspace-press-mode>.mood-right-column>.press-feature .press-collage{min-height:0!important}}
 
 .workspace.workspace-press-mode>.music-library-panel{order:3!important;width:100%!important;max-width:1180px!important;margin:0 auto!important}
+
+/* Editorial floating pop-up clippings fill the open paper space without covering the main headline. */
+.press-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.press-video-pick,.press-video-clear{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(225,166,127,.3);border-radius:7px;background:rgba(225,166,127,.08);color:#e9c5a8;font:600 9px 'DM Sans',sans-serif;cursor:pointer}
+.press-video-clear{border-color:rgba(255,255,255,.13);background:transparent;color:#b7aebc}
+.press-video-input{display:none}
+.press-photo-card img,.press-photo-card video{display:block;width:100%;height:calc(100% - 20px);min-height:165px;object-fit:cover;filter:grayscale(1) contrast(.94)}
+.press-photo-card video{filter:grayscale(1) contrast(.94);background:#141414}
+.press-photo-card.has-video{transform:rotate(0deg)}
+.press-floating-clipping{position:absolute;z-index:4;width:clamp(150px,22%,250px);padding:12px 14px;background:#f6f0e5;color:#29251f;border:1px solid #cfc5b4;box-shadow:0 12px 24px rgba(37,30,20,.2);pointer-events:none;animation:pressPopupIn .55s cubic-bezier(.2,.8,.2,1) both}
+.press-floating-clipping span{display:block;margin-bottom:7px;color:#a6382d;font:700 7px 'DM Sans',sans-serif;letter-spacing:1.4px}
+.press-floating-clipping strong{display:block;font:900 17px/1 Georgia,serif;letter-spacing:-.3px}
+.press-floating-clipping p{margin:6px 0 0;font:italic 11px/1.35 Georgia,serif;color:#5c554a}
+.press-floating-one{left:3.2%;top:43%;transform:rotate(-3deg)}
+.press-floating-two{left:11%;top:65%;width:clamp(155px,24%,270px);transform:rotate(2.2deg);animation-delay:.12s}
+@keyframes pressPopupIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(max-width:650px){.press-toolbar-actions{justify-content:flex-start}.press-floating-clipping{position:relative;inset:auto!important;transform:none!important;width:auto;grid-column:1;grid-row:auto;pointer-events:auto}.press-floating-two{width:auto}.press-photo-card video,.press-photo-card img{min-height:165px}}
