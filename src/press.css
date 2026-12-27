@@ -183,19 +183,42 @@
 
 
 
-/* Quiet scattered words sit in the empty paper area BEHIND the two floating clippings. */
+/* Editorial scrapbook fill behind the two existing floating lyric popups. */
 .press-collage{isolation:isolate}
 .press-collage::before{
-  content:"STAY A LITTLE LONGER   /   BETWEEN THE LINES   /   SOMEWHERE IN TIME   /   SOFT MEMORIES   /   AFTER THE RAIN   /   WORDS LEFT UNSAID   /   A PLACE TO RETURN   /   STILL HERE   /   QUIET MOMENTS   /   DISTANT LIGHTS";
-  position:absolute;z-index:1;left:35%;top:37%;width:29%;height:35%;
-  display:block;overflow:hidden;padding:10px 8px;
-  color:rgba(92,78,61,.19);font:700 clamp(10px,1.25vw,17px)/2.15 Georgia,serif;
-  letter-spacing:2.5px;word-spacing:8px;text-align:center;
-  overflow-wrap:anywhere;transform:rotate(-7deg);pointer-events:none;
-  user-select:none;
+  content:"A SMALL ARCHIVE OF QUIET FEELINGS\\A\\A ON DISTANCE AND CONNECTION\\A Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.\\A\\A BETWEEN THE LINES\\A In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.\\A\\A PEOPLE CROSS PATHS FOR A REASON\\A\\A SOME PEOPLE FEEL LIKE A PLACE, NOT A PERSON.";
+  white-space:pre-wrap;
+  position:absolute;z-index:0;left:34%;top:35%;width:31%;height:39%;
+  overflow:hidden;padding:8px 10px;
+  color:rgba(76,65,52,.76);
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%),
+    repeating-linear-gradient(0deg,transparent 0 27px,rgba(130,111,83,.10) 28px);
+  border-top:1px solid rgba(120,101,76,.22);
+  border-bottom:1px solid rgba(120,101,76,.18);
+  font:clamp(9px,.95vw,13px)/1.55 Georgia,serif;
+  letter-spacing:.12px;text-align:left;
+  transform:rotate(-1.2deg);
+  pointer-events:none;user-select:none;
 }
-.press-style-noir::before,.press-style-contact::before{color:rgba(232,218,192,.18)}
-.press-style-minimal::before{color:rgba(92,86,74,.12)}
+.press-collage::after{
+  content:"✳   ARCHIVE NOTE / 04     ·     LETTERS, PLACES & MEMORY     ·     KEEP THIS PAGE";
+  position:absolute;z-index:0;left:36%;top:76%;width:30%;
+  color:rgba(145,65,48,.62);
+  font:700 6px 'DM Sans',sans-serif;letter-spacing:1.2px;
+  transform:rotate(-2deg);pointer-events:none;
+}
+.press-floating-clipping{z-index:4}
+.press-style-noir::before,.press-style-contact::before{
+  color:rgba(232,218,192,.78);
+  background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(232,218,192,.10) 28px);
+  border-color:rgba(232,218,192,.22);
+}
+.press-style-noir::after,.press-style-contact::after{color:rgba(196,155,104,.72)}
+.press-style-minimal::before{
+  color:rgba(92,86,74,.52);background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(92,86,74,.07) 28px);
+}
 @media(max-width:650px){
-  .press-collage::before{left:5%;top:36%;width:90%;height:auto;font-size:12px;line-height:2;transform:rotate(-3deg)}
+  .press-collage::before{left:4%;top:37%;width:92%;height:27%;font-size:11px;line-height:1.5}
+  .press-collage::after{left:5%;top:68%;width:88%;font-size:5px}
 }
