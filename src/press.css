@@ -183,42 +183,26 @@
 
 
 
-/* Editorial scrapbook fill behind the two existing floating lyric popups. */
-.press-collage{isolation:isolate}
-.press-collage::before{
-  content:"A SMALL ARCHIVE OF QUIET FEELINGS\A\A ON DISTANCE AND CONNECTION\A Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.\A\A BETWEEN THE LINES\A In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.\A\A PEOPLE CROSS PATHS FOR A REASON\A\A SOME PEOPLE FEEL LIKE A PLACE, NOT A PERSON.";
-  white-space:pre-wrap;
-  position:absolute;z-index:0;left:31%;top:34%;width:22%;height:40%;
-  overflow:hidden;padding:8px 10px;
-  color:rgba(76,65,52,.76);
-  background:
-    linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%),
-    repeating-linear-gradient(0deg,transparent 0 27px,rgba(130,111,83,.10) 28px);
-  border-top:1px solid rgba(120,101,76,.22);
-  border-bottom:1px solid rgba(120,101,76,.18);
-  font:clamp(9px,.95vw,13px)/1.55 Georgia,serif;
-  letter-spacing:.12px;text-align:left;
-  transform:rotate(-1.2deg);
-  pointer-events:none;user-select:none;
-}
-.press-collage::after{
-  content:"✳   ARCHIVE NOTE / 04     ·     LETTERS, PLACES & MEMORY     ·     KEEP THIS PAGE";
-  position:absolute;z-index:0;left:31%;top:76%;width:22%;
-  color:rgba(145,65,48,.62);
-  font:700 6px 'DM Sans',sans-serif;letter-spacing:1.2px;
-  transform:rotate(-2deg);pointer-events:none;
-}
+
+/* Structured newspaper scrapbook filler, kept in the left paper column. */
+.press-editorial-fill{position:absolute;z-index:1;left:2%;top:31%;width:49%;height:48%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:12px 18px;overflow:hidden;color:#4d4438;pointer-events:none;user-select:none}
+.press-fill-note{font:italic 20px/1.05 Georgia,serif;color:#74695a;transform:rotate(-5deg);padding:6px 8px}
+.press-fill-column{padding:8px 8px 6px;border-left:2px solid #a6382d;background:rgba(245,240,230,.32)}
+.press-fill-column strong{display:block;color:#8e3329;font:800 9px/1.35 'DM Sans',sans-serif;letter-spacing:1.15px}
+.press-fill-column p{margin:6px 0 0;color:#51483c;font:11px/1.42 Georgia,serif}
+.press-fill-second{grid-column:2;grid-row:2}
+.press-fill-mini{align-self:end;padding:8px 5px;font:700 15px/1.05 Georgia,serif;color:#51483c}
+.press-fill-quote{grid-column:2;grid-row:3;align-self:end;font-size:17px;line-height:1.1}
+.press-fill-mark{grid-column:1/-1;align-self:end;padding-top:6px;border-top:1px solid rgba(120,101,76,.28);color:#a05b4b;font:700 6px 'DM Sans',sans-serif;letter-spacing:1px}
 .press-floating-clipping{z-index:4}
-.press-style-noir::before,.press-style-contact::before{
-  color:rgba(232,218,192,.78);
-  background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(232,218,192,.10) 28px);
-  border-color:rgba(232,218,192,.22);
-}
-.press-style-noir::after,.press-style-contact::after{color:rgba(196,155,104,.72)}
-.press-style-minimal::before{
-  color:rgba(92,86,74,.52);background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(92,86,74,.07) 28px);
-}
+.press-photo-card{position:relative;z-index:2}
+.press-style-noir .press-editorial-fill,.press-style-contact .press-editorial-fill{color:#e6d9c6}
+.press-style-noir .press-fill-note,.press-style-noir .press-fill-mini,.press-style-noir .press-fill-quote,.press-style-contact .press-fill-note,.press-style-contact .press-fill-mini,.press-style-contact .press-fill-quote{color:#e6d9c6}
+.press-style-noir .press-fill-column p,.press-style-contact .press-fill-column p{color:#d5c7b2}
+.press-style-minimal .press-editorial-fill{opacity:.72}
 @media(max-width:650px){
-  .press-collage::before{left:4%;top:37%;width:42%;height:27%;font-size:10px;line-height:1.5}
-  .press-collage::after{left:5%;top:68%;width:42%;font-size:5px}
+ .press-editorial-fill{left:3%;top:32%;width:48%;height:43%;gap:8px 9px}
+ .press-fill-note{font-size:13px}.press-fill-column{padding:5px}
+ .press-fill-column strong{font-size:7px}.press-fill-column p{font-size:8px}
+ .press-fill-mini{font-size:11px}.press-fill-quote{font-size:12px}.press-fill-mark{font-size:5px}
 }
