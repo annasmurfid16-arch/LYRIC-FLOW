@@ -188,7 +188,7 @@
 .press-collage::before{
   content:"A SMALL ARCHIVE OF QUIET FEELINGS\A\A ON DISTANCE AND CONNECTION\A Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.\A\A BETWEEN THE LINES\A In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.\A\A PEOPLE CROSS PATHS FOR A REASON\A\A SOME PEOPLE FEEL LIKE A PLACE, NOT A PERSON.";
   white-space:pre-wrap;
-  position:absolute;z-index:0;left:34%;top:35%;width:31%;height:39%;
+  position:absolute;z-index:0;left:31%;top:34%;width:22%;height:40%;
   overflow:hidden;padding:8px 10px;
   color:rgba(76,65,52,.76);
   background:
@@ -203,7 +203,7 @@
 }
 .press-collage::after{
   content:"✳   ARCHIVE NOTE / 04     ·     LETTERS, PLACES & MEMORY     ·     KEEP THIS PAGE";
-  position:absolute;z-index:0;left:36%;top:76%;width:30%;
+  position:absolute;z-index:0;left:31%;top:76%;width:22%;
   color:rgba(145,65,48,.62);
   font:700 6px 'DM Sans',sans-serif;letter-spacing:1.2px;
   transform:rotate(-2deg);pointer-events:none;
@@ -219,6 +219,6 @@
   color:rgba(92,86,74,.52);background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(92,86,74,.07) 28px);
 }
 @media(max-width:650px){
-  .press-collage::before{left:4%;top:37%;width:92%;height:27%;font-size:11px;line-height:1.5}
-  .press-collage::after{left:5%;top:68%;width:88%;font-size:5px}
+  .press-collage::before{left:4%;top:37%;width:42%;height:27%;font-size:10px;line-height:1.5}
+  .press-collage::after{left:5%;top:68%;width:42%;font-size:5px}
 }
