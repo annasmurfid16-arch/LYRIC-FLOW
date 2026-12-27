@@ -184,14 +184,11 @@
 
 
 
-/* Editorial snippets occupy only the clear paper strip below the headline. */
-.press-editorial-fill{position:absolute;z-index:1;left:2%;top:49%;width:48%;height:14%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px 14px;overflow:hidden;color:#4d4438;pointer-events:none;user-select:none}
-.press-fill-note{display:none}
-.press-fill-column{padding:4px 7px;border-left:2px solid #a6382d;background:rgba(245,240,230,.3);overflow:hidden}
-.press-fill-column strong{display:block;color:#8e3329;font:800 8px/1.25 'DM Sans',sans-serif;letter-spacing:.9px}
-.press-fill-column p{margin:3px 0 0;color:#51483c;font:9px/1.25 Georgia,serif}
-.press-fill-second{grid-column:2;grid-row:1}
-.press-fill-mini,.press-fill-quote{display:none}
+/* Dense editorial copy fills the open paper strip behind the two floating clippings. */
+.press-editorial-fill{position:absolute;z-index:1;left:2%;top:45%;width:48%;height:28%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:7px 12px;overflow:hidden;color:#4d4438;pointer-events:none;user-select:none}
+.press-fill-column{padding:4px 7px;border-left:2px solid rgba(166,56,45,.72);background:rgba(245,240,230,.28);overflow:hidden}
+.press-fill-column strong{display:block;color:#8e3329;font:800 7px/1.25 'DM Sans',sans-serif;letter-spacing:.85px}
+.press-fill-column p{margin:3px 0 0;color:#51483c;font:9px/1.3 Georgia,serif}
 .press-fill-mark{grid-column:1/-1;align-self:end;padding-top:3px;border-top:1px solid rgba(120,101,76,.24);color:#a05b4b;font:700 5px 'DM Sans',sans-serif;letter-spacing:.8px}
 .press-floating-clipping{z-index:5}
 .press-photo-card{position:relative;z-index:2}
@@ -199,8 +196,8 @@
 .press-style-noir .press-fill-column p,.press-style-contact .press-fill-column p{color:#d5c7b2}
 .press-style-minimal .press-editorial-fill{opacity:.72}
 @media(max-width:650px){
- .press-editorial-fill{left:3%;top:49%;width:46%;height:14%;gap:4px 7px}
- .press-fill-note{font-size:13px}.press-fill-column{padding:3px 4px}
+ .press-editorial-fill{left:3%;top:45%;width:46%;height:28%;gap:5px 7px}
+ .press-fill-column{padding:3px 4px}
  .press-fill-column strong{font-size:6px}.press-fill-column p{font-size:7px}
  .press-fill-mini{font-size:11px}.press-fill-quote{font-size:12px}.press-fill-mark{font-size:4px}
 }
