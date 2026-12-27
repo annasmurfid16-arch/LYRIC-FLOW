@@ -186,7 +186,7 @@
 /* Editorial scrapbook fill behind the two existing floating lyric popups. */
 .press-collage{isolation:isolate}
 .press-collage::before{
-  content:"A SMALL ARCHIVE OF QUIET FEELINGS\\A\\A ON DISTANCE AND CONNECTION\\A Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.\\A\\A BETWEEN THE LINES\\A In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.\\A\\A PEOPLE CROSS PATHS FOR A REASON\\A\\A SOME PEOPLE FEEL LIKE A PLACE, NOT A PERSON.";
+  content:"A SMALL ARCHIVE OF QUIET FEELINGS\A\A ON DISTANCE AND CONNECTION\A Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.\A\A BETWEEN THE LINES\A In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.\A\A PEOPLE CROSS PATHS FOR A REASON\A\A SOME PEOPLE FEEL LIKE A PLACE, NOT A PERSON.";
   white-space:pre-wrap;
   position:absolute;z-index:0;left:34%;top:35%;width:31%;height:39%;
   overflow:hidden;padding:8px 10px;
