@@ -230,12 +230,13 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
             <div className={`press-collage press-density-${density} press-style-${archiveStyle}`} key={`${collageKey}-${archiveStyle}`}>
               <div className="press-paper-masthead"><span>THE LYRIC ARCHIVE</span><span>VOL. 001 · EDITORIAL NOTES</span></div>
               <div className="press-editorial-fill" aria-hidden="true">
-                <section className="press-fill-note press-fill-hand">A small archive<br/>of everyday places.</section>
-                <section className="press-fill-column"><strong>ON DISTANCE AND CONNECTION</strong><p>Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.</p></section>
-                <section className="press-fill-column press-fill-second"><strong>BETWEEN THE LINES</strong><p>In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.</p></section>
-                <section className="press-fill-mini">PEOPLE CROSS PATHS<br/>FOR A REASON</section>
-                <section className="press-fill-hand press-fill-quote">Some places stay<br/>with us longer than<br/>we expect.</section>
-                <span className="press-fill-mark">✳ ARCHIVE NOTE / 04 · LETTERS, PLACES & MEMORY</span>
+                <section className="press-fill-column"><strong>NOTES FROM THE CITY</strong><p>Somewhere between familiar streets and unfamiliar faces, small stories keep unfolding.</p></section>
+                <section className="press-fill-column"><strong>THE THINGS WE KEEP</strong><p>A folded note. An old photograph. A voice remembered long after the room falls quiet.</p></section>
+                <section className="press-fill-column"><strong>FRAGMENTS OF A DAY</strong><p>Morning light on empty windows, footsteps fading down the hall, the last train heading home.</p></section>
+                <section className="press-fill-column"><strong>IN THE MARGINS</strong><p>Not every thought needs an ending. Some are meant to stay here, between one page and the next.</p></section>
+                <section className="press-fill-column"><strong>AFTER THE MOMENT</strong><p>Time moves on; little details remain, waiting to be noticed again.</p></section>
+                <section className="press-fill-column"><strong>ARCHIVE / DAILY LIFE</strong><p>Collected impressions, passing feelings, and ordinary moments worth keeping.</p></section>
+                <span className="press-fill-mark">✳ EDITORIAL NOTES · MEMORY / PLACES / PEOPLE / TIME · VOL. 001</span>
               </div>
               <article className="press-headline-card">
                 <span className="press-kicker">{hasLyric ? `ACTIVE LYRIC · ${story.label}` : story.label}</span>
