@@ -229,6 +229,14 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
           ) : (
             <div className={`press-collage press-density-${density} press-style-${archiveStyle}`} key={`${collageKey}-${archiveStyle}`}>
               <div className="press-paper-masthead"><span>THE LYRIC ARCHIVE</span><span>VOL. 001 · EDITORIAL NOTES</span></div>
+              <div className="press-editorial-fill" aria-hidden="true">
+                <section className="press-fill-note press-fill-hand">A small archive<br/>of everyday places.</section>
+                <section className="press-fill-column"><strong>ON DISTANCE AND CONNECTION</strong><p>Distance does not always mean absence. Sometimes it is a space that makes us realize how much someone means.</p></section>
+                <section className="press-fill-column press-fill-second"><strong>BETWEEN THE LINES</strong><p>In between the noise of everyday life, there are still small moments that feel like home — a look, a laugh, or simply being understood.</p></section>
+                <section className="press-fill-mini">PEOPLE CROSS PATHS<br/>FOR A REASON</section>
+                <section className="press-fill-hand press-fill-quote">Some places stay<br/>with us longer than<br/>we expect.</section>
+                <span className="press-fill-mark">✳ ARCHIVE NOTE / 04 · LETTERS, PLACES & MEMORY</span>
+              </div>
               <article className="press-headline-card">
                 <span className="press-kicker">{hasLyric ? `ACTIVE LYRIC · ${story.label}` : story.label}</span>
                 <h3>{hasLyric ? lyricHeadline : story.headline}</h3>
