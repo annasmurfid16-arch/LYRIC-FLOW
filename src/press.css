@@ -180,3 +180,17 @@
 @keyframes pressPopupReveal{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.press-lyric-popup{animation:none}}
 @media(max-width:650px){.press-lyric-popup{margin:12px 0;padding:15px}.press-popup-floating{margin:12px 0}}
+
+
+/* Fill the open paper space with small decorative editorial copy.
+   This is visual filler only; existing collage cards and controls stay unchanged. */
+.press-random-copy{position:absolute;z-index:2;left:43%;top:47%;width:17%;max-width:190px;padding:10px 11px;border-top:2px solid #a6382d;border-bottom:1px solid #bdb4a4;color:#554d42;background:rgba(245,240,230,.72);pointer-events:none}
+.press-random-copy>span{display:block;color:#a6382d;font:700 6px/1.4 'DM Sans',sans-serif;letter-spacing:1px}
+.press-random-copy h4{margin:7px 0 6px;font:900 clamp(10px,1vw,14px)/1.02 Georgia,serif;letter-spacing:-.25px;text-transform:uppercase}
+.press-random-copy p{margin:0;color:#6a6257;font:italic 8px/1.45 Georgia,serif}
+.press-random-copy small{display:block;margin-top:8px;color:#958979;font:600 5px 'DM Sans',sans-serif;letter-spacing:.8px}
+.press-style-noir .press-random-copy,.press-style-contact .press-random-copy{color:#e9dfce;background:rgba(34,33,30,.72);border-color:#927653}
+.press-style-noir .press-random-copy p,.press-style-contact .press-random-copy p{color:#c8bca7}
+.press-style-noir .press-random-copy>span,.press-style-contact .press-random-copy>span{color:#c49b68}
+.press-style-minimal .press-random-copy{background:rgba(247,245,239,.78);border-color:#c9c2b6}
+@media(max-width:650px){.press-random-copy{position:relative;left:auto;top:auto;width:auto;max-width:none;grid-column:1;grid-row:auto;margin:2px 0;padding:12px;pointer-events:auto}.press-random-copy h4{font-size:15px}.press-random-copy p{font-size:11px}.press-random-copy small{font-size:7px}}
