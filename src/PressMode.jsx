@@ -242,6 +242,26 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
               </figure>
               <aside className="press-floating-clipping press-floating-one"><span>FIELD NOTE / 01</span><strong>{story.keywords[0]?.toUpperCase()} IN MOTION</strong><p>{story.deck}</p></aside>
               <aside className="press-floating-clipping press-floating-two"><span>LYRIC FRAGMENT</span><p>“{hasLyric ? lyricHeadline : story.fragment}”</p></aside>
+              <aside className="press-random-copy" aria-label="Decorative archive text">
+                <span>NOTES FROM THE MARGINS · 0{(refresh % 8) + 1}</span>
+                <h4>{[
+                  'THE SMALL THINGS STAY',
+                  'A MOMENT OUT OF TIME',
+                  'SOMEWHERE BETWEEN THEN & NOW',
+                  'THE CITY KEEPS ITS SECRETS',
+                  'EVERY MEMORY HAS A SOUND',
+                  'A LETTER WITHOUT AN ADDRESS',
+                  'THE SPACE BETWEEN TWO WORDS',
+                  'ANOTHER PAGE, ANOTHER DAY'
+                ][refresh % 8]}</h4>
+                <p>{[
+                  'There are stories hidden in ordinary afternoons, in familiar streets and in the quiet details we almost miss.',
+                  'Time moves forward, but certain moments return in fragments: a voice, a photograph, a place we used to know.',
+                  'Not every feeling needs a name. Some remain as passing thoughts, soft echoes and unfinished sentences.',
+                  'A thousand windows glow at night, each holding a different story that may never be told.'
+                ][refresh % 4]}</p>
+                <small>ARCHIVE COLUMN · {story.keywords.slice(0, 2).join(' / ').toUpperCase()}</small>
+              </aside>
               <article className="press-fragment-card">
                 <span>FOUND IN THE ARCHIVE / 0{(refresh % 4) + 1}</span>
                 <blockquote>“{story.fragment}”</blockquote>
