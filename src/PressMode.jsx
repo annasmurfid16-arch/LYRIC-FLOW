@@ -242,7 +242,6 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
               </figure>
               <aside className="press-floating-clipping press-floating-one"><span>FIELD NOTE / 01</span><strong>{story.keywords[0]?.toUpperCase()} IN MOTION</strong><p>{story.deck}</p></aside>
               <aside className="press-floating-clipping press-floating-two"><span>LYRIC FRAGMENT</span><p>“{hasLyric ? lyricHeadline : story.fragment}”</p></aside>
-      </aside>
               <article className="press-fragment-card">
                 <span>FOUND IN THE ARCHIVE / 0{(refresh % 4) + 1}</span>
                 <blockquote>“{story.fragment}”</blockquote>
