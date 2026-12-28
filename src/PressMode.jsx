@@ -113,7 +113,7 @@ function understandLyric(text = '') {
   return 'memory';
 }
 
-export default function PressMode({ lyric = '', contextLines = [], trackTitle = '', trackArtist = '', mood = 'romantic', standalone = false }) {
+export default function PressMode({ lyric = '', lyricIndex = null, contextLines = [], trackTitle = '', trackArtist = '', mood = 'romantic', standalone = false }) {
   const [enabled, setEnabled] = useState(standalone);
   const [tab, setTab] = useState('archive');
   const [density, setDensity] = useState('balanced');
@@ -158,20 +158,23 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
     event.target.value = '';
   };
   const activeUserImage = userImages.find((item) => item.id === activeUserImageId);
-  const previousLyricRef = useRef(lyric);
+  const previousLyricIndexRef = useRef(lyricIndex);
+  const previousLyricTextRef = useRef(lyric);
   useEffect(() => {
-    const nextLyric = String(lyric || '').trim();
-    const previousLyric = String(previousLyricRef.current || '').trim();
-    if (nextLyric && nextLyric !== previousLyric && userImages.length > 1) {
+    const indexChanged = lyricIndex !== null && lyricIndex !== undefined &&
+      previousLyricIndexRef.current !== null && previousLyricIndexRef.current !== undefined &&
+      lyricIndex !== previousLyricIndexRef.current;
+    const textChanged = String(lyric || '').trim() !== String(previousLyricTextRef.current || '').trim();
+    if ((indexChanged || textChanged) && userImages.length > 1) {
       setActiveUserImageId((currentId) => {
         const currentIndex = userImages.findIndex((item) => item.id === currentId);
-        const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % userImages.length;
-        return userImages[nextIndex].id;
+        return userImages[(currentIndex + 1 + userImages.length) % userImages.length].id;
       });
       setVideoUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return ''; });
     }
-    previousLyricRef.current = lyric;
-  }, [lyric, userImages]);
+    previousLyricIndexRef.current = lyricIndex;
+    previousLyricTextRef.current = lyric;
+  }, [lyric, lyricIndex, userImages]);
 
 
   const [liveArticles, setLiveArticles] = useState([]);
