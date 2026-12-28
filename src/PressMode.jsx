@@ -158,6 +158,21 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
     event.target.value = '';
   };
   const activeUserImage = userImages.find((item) => item.id === activeUserImageId);
+  const previousLyricRef = useRef(lyric);
+  useEffect(() => {
+    const nextLyric = String(lyric || '').trim();
+    const previousLyric = String(previousLyricRef.current || '').trim();
+    if (nextLyric && nextLyric !== previousLyric && userImages.length > 1) {
+      setActiveUserImageId((currentId) => {
+        const currentIndex = userImages.findIndex((item) => item.id === currentId);
+        const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % userImages.length;
+        return userImages[nextIndex].id;
+      });
+      setVideoUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return ''; });
+    }
+    previousLyricRef.current = lyric;
+  }, [lyric, userImages]);
+
 
   const [liveArticles, setLiveArticles] = useState([]);
   const [liveImages, setLiveImages] = useState([]);
