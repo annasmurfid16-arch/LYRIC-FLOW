@@ -269,6 +269,7 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
               <input ref={videoInputRef} className="press-video-input" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" onChange={handleVideoFile} />
             </div>
           </div>
+          {imageMessage && <p className="press-image-message" role="status">{imageMessage}</p>}
 
           {false ? (
             <div className="press-live-results">
