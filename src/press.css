@@ -246,3 +246,9 @@
   .press-collage .press-photo-card img,.press-collage .press-photo-card video{height:calc(100% - 20px);min-height:0}
   .press-headline-card h3{-webkit-line-clamp:4}
 }
+
+.press-image-select{max-width:170px;min-width:115px;padding:7px 9px;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:#211e22;color:#e8dfd4;font:700 8px 'DM Sans',sans-serif;letter-spacing:.35px}
+.press-image-select option{background:#211e22;color:#e8dfd4}
+.press-image-message{margin:7px 0 0;color:#b8aa98;font:8px 'DM Sans',sans-serif;letter-spacing:.35px}
+.press-toolbar-actions .press-video-pick{white-space:nowrap}
+@media(max-width:650px){.press-image-select{max-width:100%;min-width:130px}.press-image-message{font-size:9px}}
