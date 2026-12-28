@@ -354,7 +354,16 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
           </div>
           <div className="press-footer-actions">
             <span>{trackTitle ? `NOW PLAYING · ${trackTitle}` : 'NO TRACK TITLE PROVIDED'}</span>
-            <button type="button" onClick={() => setRefresh((value) => value + 1)}><RefreshCw size={13}/> Rearrange collage</button>
+            <button type="button" onClick={() => {
+              setRefresh((value) => value + 1);
+              if (userImages.length > 1) {
+                const currentIndex = userImages.findIndex((item) => item.id === activeUserImageId);
+                const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % userImages.length;
+                setActiveUserImageId(userImages[nextIndex].id);
+                setVideoUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return ''; });
+                setImageMessage(`Showing image ${nextIndex + 1} of ${userImages.length}: ${userImages[nextIndex].name}`);
+              }
+            }}><RefreshCw size={13}/> Rearrange collage</button>
           </div>
         </div>
       )}
