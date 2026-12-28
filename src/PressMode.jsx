@@ -75,6 +75,34 @@ function highlightLyricWords(text = '', lyric = '') {
   return String(text).split(pattern).map((part, index) => terms.includes(part.toLowerCase()) ? <mark className="press-lyric-highlight" key={index}>{part}</mark> : part);
 }
 
+const PRESS_IMAGE_DB = 'lyric-flow-press-images';
+function openPressImageDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PRESS_IMAGE_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains('images')) db.createObjectStore('images', { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function readPressImages() {
+  const db = await openPressImageDB();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('images', 'readonly').objectStore('images').getAll();
+    request.onsuccess = () => { db.close(); resolve(request.result || []); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+async function savePressImage(record) {
+  const db = await openPressImageDB();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('images', 'readwrite').objectStore('images').put(record);
+    request.onsuccess = () => { db.close(); resolve(); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
 function understandLyric(text = '') {
   const value = text.toLowerCase();
   if (/remember|memory|memories|yesterday|past|used to|once|again/.test(value)) return 'memory';
@@ -93,6 +121,44 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
   const [popupStyle, setPopupStyle] = useState('headline');
   const [refresh, setRefresh] = useState(0);
   const [videoUrl, setVideoUrl] = useState('');
+  const [userImages, setUserImages] = useState([]);
+  const [activeUserImageId, setActiveUserImageId] = useState('');
+  const [imageMessage, setImageMessage] = useState('');
+  const imageInputRef = useRef(null);
+  useEffect(() => {
+    let active = true;
+    let urls = [];
+    readPressImages().then((records) => {
+      if (!active) return;
+      const mapped = records.map((record) => ({ ...record, url: URL.createObjectURL(record.blob) }));
+      urls = mapped.map((record) => record.url);
+      setUserImages(mapped);
+      if (mapped.length) setActiveUserImageId((current) => current || mapped[0].id);
+    }).catch(() => { if (active) setImageMessage('Could not load saved images from this browser.'); });
+    return () => { active = false; urls.forEach((url) => URL.revokeObjectURL(url)); };
+  }, []);
+  const handleImageFiles = async (event) => {
+    const files = Array.from(event.target.files || []).filter((file) => file.type.startsWith('image/'));
+    if (!files.length) { event.target.value = ''; return; }
+    try {
+      const additions = [];
+      for (const file of files) {
+        const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2);
+        const record = { id, name: file.name, type: file.type, blob: file, createdAt: Date.now() };
+        await savePressImage(record);
+        additions.push({ ...record, url: URL.createObjectURL(file) });
+      }
+      setUserImages((current) => [...current, ...additions]);
+      setActiveUserImageId(additions[0].id);
+      setVideoUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return ''; });
+      setImageMessage(additions.length + ' image' + (additions.length > 1 ? 's' : '') + ' added to your archive.');
+    } catch {
+      setImageMessage('Image could not be saved. Try a smaller image or another format.');
+    }
+    event.target.value = '';
+  };
+  const activeUserImage = userImages.find((item) => item.id === activeUserImageId);
+
   const [liveArticles, setLiveArticles] = useState([]);
   const [liveImages, setLiveImages] = useState([]);
   const [liveStatus, setLiveStatus] = useState('Waiting for lyric…');
@@ -165,7 +231,13 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
               <span className="press-live-paused">LIVE · COMING LATER</span>
             </div>
             <div className="press-toolbar-actions">
-              <button type="button" className="press-video-pick" onClick={() => videoInputRef.current?.click()}><ImageIcon size={12}/>{videoUrl ? "Change video" : "Use video"}</button>
+              <button type="button" className="press-video-pick" onClick={() => imageInputRef.current?.click()}><ImageIcon size={12}/>Add image</button>
+              <input ref={imageInputRef} className="press-video-input" type="file" accept="image/*" multiple onChange={handleImageFiles} />
+              <select className="press-image-select" aria-label="Choose archive image" value={activeUserImageId} onChange={(event) => setActiveUserImageId(event.target.value)}>
+                <option value="">Built-in image</option>
+                {userImages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+                            <button type="button" className="press-video-pick" onClick={() => videoInputRef.current?.click()}><ImageIcon size={12}/>{videoUrl ? "Change video" : "Use video"}</button>
               {videoUrl && <button type="button" className="press-video-clear" onClick={() => setVideoUrl("")}>Use photo</button>}
               <label className="press-density">STYLE
                 <select value={archiveStyle} onChange={(event) => setArchiveStyle(event.target.value)}>
@@ -246,8 +318,8 @@ export default function PressMode({ lyric = '', contextLines = [], trackTitle = 
                 <small>THEME DETECTED · {story.emotion}</small>
               </article>
               <figure className={"press-photo-card " + (videoUrl ? "has-video" : "")}>
-                {videoUrl ? <video key={videoUrl} src={videoUrl} autoPlay muted loop playsInline controls aria-label="Your selected editorial video" /> : <img src={story.image} alt="Editorial mood photograph illustrating the lyric theme" />}
-                <figcaption><ImageIcon size={11}/> {videoUrl ? "LOCAL VIDEO · LOOPING PREVIEW" : "EDITORIAL MOOD IMAGE · ILLUSTRATIVE"}</figcaption>
+                {videoUrl ? <video key={videoUrl} src={videoUrl} autoPlay muted loop playsInline controls aria-label="Your selected editorial video" /> : <img src={activeUserImage?.url || story.image} alt={activeUserImage?.name || "Editorial mood photograph illustrating the lyric theme"} />}
+                <figcaption><ImageIcon size={11}/> {videoUrl ? "LOCAL VIDEO · LOOPING PREVIEW" : activeUserImage ? "YOUR IMAGE · LOCAL ARCHIVE" : "EDITORIAL MOOD IMAGE · ILLUSTRATIVE"}</figcaption>
               </figure>
               <aside className="press-floating-clipping press-floating-one"><span>FIELD NOTE / 01</span><strong>{story.keywords[0]?.toUpperCase()} IN MOTION</strong><p>{story.deck}</p></aside>
               <aside className="press-floating-clipping press-floating-two"><span>LYRIC FRAGMENT</span><p>“{hasLyric ? lyricHeadline : story.fragment}”</p></aside>
