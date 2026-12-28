@@ -201,3 +201,48 @@
  .press-fill-column strong{font-size:6px}.press-fill-column p{font-size:7px}
  .press-fill-mini{font-size:11px}.press-fill-quote{font-size:12px}.press-fill-mark{font-size:4px}
 }
+
+
+/* FIXED PRESS ARCHIVE CANVAS — identical dimensions regardless of lyric length. */
+.press-collage{
+  width:100%;
+  aspect-ratio: 3 / 2;
+  min-height:0;
+  height:auto;
+  box-sizing:border-box;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  grid-template-rows:24px minmax(0,1fr) minmax(0,.38fr) 18px;
+  align-content:stretch;
+}
+.press-collage > *{min-width:0;min-height:0}
+.press-headline-card{overflow:hidden;max-height:100%}
+.press-headline-card h3{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;
+  overflow:hidden;overflow-wrap:anywhere;
+}
+.press-headline-card p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;
+}
+.press-photo-card{height:100%;min-height:0;overflow:hidden;aspect-ratio:4/5}
+.press-photo-card img,.press-photo-card video{
+  width:100%;height:calc(100% - 20px);min-height:0;object-fit:cover;
+}
+.press-fragment-card,.press-editor-note{max-height:100%;overflow:hidden}
+.press-fragment-card blockquote,.press-editor-note p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+}
+.press-density-compact,.press-density-editorial{min-height:0}
+.press-density-compact .press-photo-card,.press-density-editorial .press-photo-card{min-height:0}
+@media(max-width:650px){
+  .press-collage{
+    aspect-ratio:auto;
+    height:auto;
+    min-height:760px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:22px auto minmax(220px,auto) auto auto 18px;
+  }
+  .press-collage .press-photo-card{aspect-ratio:16/9;height:auto;min-height:0}
+  .press-collage .press-photo-card img,.press-collage .press-photo-card video{height:calc(100% - 20px);min-height:0}
+  .press-headline-card h3{-webkit-line-clamp:4}
+}
